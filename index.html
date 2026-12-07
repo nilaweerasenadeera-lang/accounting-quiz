@@ -11,7 +11,7 @@
         p.sub { text-align: center; color: #666; font-size: 14px; margin-bottom: 20px; }
         input { width: 100%; padding: 12px; margin: 8px 0; border: 1px solid #ccc; border-radius: 8px; box-sizing: border-box; font-size: 15px; }
         button { width: 100%; padding: 12px; background: #1a73e8; color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 12px; }
-        button:hover { background: #1557b0; }
+        button:disabled { background: #99c2ff; }
         .toggle { text-align: center; margin-top: 18px; color: #1a73e8; cursor: pointer; font-size: 14px; font-weight: bold; }
     </style>
 </head>
@@ -22,7 +22,7 @@
     <p class="sub">ශිෂ්‍ය පිවිසුම (Student Login)</p>
     <input type="email" id="loginEmail" placeholder="ඔබේ Email ලිපිනය">
     <input type="password" id="loginPass" placeholder="මුරපදය (Password)">
-    <button onclick="loginUser()">ඇතුළු වන්න (Login)</button>
+    <button id="loginBtn" onclick="loginUser()">ඇතුළු වන්න (Login)</button>
     <div class="toggle" onclick="showRegister()">ගිණුමක් නැද්ද? නොමිලේ ලියාපදිංචි වන්න</div>
 </div>
 
@@ -35,7 +35,7 @@
     <input type="tel" id="regPhone" placeholder="WhatsApp දුරකථන අංකය">
     <input type="email" id="regEmail" placeholder="Email ලිපිනය">
     <input type="password" id="regPass" placeholder="මුරපදය (අකුරු 6කට වැඩි)">
-    <button onclick="registerUser()">ලියාපදිංචි වන්න (Register)</button>
+    <button id="regBtn" onclick="registerUser()">ලියාපදිංචි වන්න (Register)</button>
     <div class="toggle" onclick="showLogin()">දැනටමත් ගිණුමක් තිබේද? Login වන්න</div>
 </div>
 
@@ -59,16 +59,20 @@
   const db = getFirestore(app);
 
   window.registerUser = async function() {
-      const name = document.getElementById('regName').value;
-      const school = document.getElementById('regSchool').value;
-      const district = document.getElementById('regDistrict').value;
-      const phone = document.getElementById('regPhone').value;
-      const email = document.getElementById('regEmail').value;
+      const name = document.getElementById('regName').value.trim();
+      const school = document.getElementById('regSchool').value.trim();
+      const district = document.getElementById('regDistrict').value.trim();
+      const phone = document.getElementById('regPhone').value.trim();
+      const email = document.getElementById('regEmail').value.trim();
       const pass = document.getElementById('regPass').value;
+      const btn = document.getElementById('regBtn');
 
       if(!name || !school || !district || !email || !pass) {
           return alert("කරුණාකර සියලු විස්තර නිවැරදිව පුරවන්න!");
       }
+
+      btn.disabled = true;
+      btn.innerText = "ලියාපදිංචි වෙමින් පවතී...";
 
       try {
           const userCred = await createUserWithEmailAndPassword(auth, email, pass);
@@ -90,19 +94,28 @@
           window.location.href = "dashboard.html";
       } catch (error) {
           alert("දෝෂයක්: " + error.message);
+          btn.disabled = false;
+          btn.innerText = "ලියාපදිංචි වන්න (Register)";
       }
   }
 
   window.loginUser = async function() {
-      const email = document.getElementById('loginEmail').value;
+      const email = document.getElementById('loginEmail').value.trim();
       const pass = document.getElementById('loginPass').value;
+      const btn = document.getElementById('loginBtn');
+
       if(!email || !pass) return alert("Email සහ Password ඇතුළත් කරන්න!");
+
+      btn.disabled = true;
+      btn.innerText = "පිවිසෙමින් පවතී...";
 
       try {
           await signInWithEmailAndPassword(auth, email, pass);
           window.location.href = "dashboard.html";
       } catch (error) {
           alert("Login දෝෂයක්: Email හෝ Password වැරදියි.");
+          btn.disabled = false;
+          btn.innerText = "ඇතුළු වන්න (Login)";
       }
   }
 </script>
