@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A/L ගිණුම්කරණය - Student Portal</title>
+    <style>
+        body { font-family: sans-serif; background: #f0f2f5; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; padding: 15px; box-sizing: border-box; }
+        .box { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); width: 100%; max-width: 400px; }
+        h2 { text-align: center; color: #1a73e8; margin-bottom: 5px; }
+        p.sub { text-align: center; color: #666; font-size: 14px; margin-bottom: 20px; }
+        input { width: 100%; padding: 12px; margin: 8px 0; border: 1px solid #ccc; border-radius: 8px; box-sizing: border-box; font-size: 15px; }
+        button { width: 100%; padding: 12px; background: #1a73e8; color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 12px; }
+        button:hover { background: #1557b0; }
+        .toggle { text-align: center; margin-top: 18px; color: #1a73e8; cursor: pointer; font-size: 14px; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="box" id="loginBox">
+    <h2>A/L ගිණුම්කරණය</h2>
+    <p class="sub">ශිෂ්‍ය පිවිසුම (Student Login)</p>
+    <input type="email" id="loginEmail" placeholder="ඔබේ Email ලිපිනය">
+    <input type="password" id="loginPass" placeholder="මුරපදය (Password)">
+    <button onclick="loginUser()">ඇතුළු වන්න (Login)</button>
+    <div class="toggle" onclick="showRegister()">ගිණුමක් නැද්ද? නොමිලේ ලියාපදිංචි වන්න</div>
+</div>
+
+<div class="box" id="registerBox" style="display:none;">
+    <h2>නොමිලේ ලියාපදිංචි වන්න</h2>
+    <p class="sub">ඔබේ Digital ID Card එක දැන්ම ලබාගන්න</p>
+    <input type="text" id="regName" placeholder="සම්පූර්ණ නම">
+    <input type="text" id="regSchool" placeholder="පාසල">
+    <input type="text" id="regDistrict" placeholder="දිස්ත්‍රික්කය (උදා: අනුරාධපුර)">
+    <input type="tel" id="regPhone" placeholder="WhatsApp දුරකථන අංකය">
+    <input type="email" id="regEmail" placeholder="Email ලිපිනය">
+    <input type="password" id="regPass" placeholder="මුරපදය (අකුරු 6කට වැඩි)">
+    <button onclick="registerUser()">ලියාපදිංචි වන්න (Register)</button>
+    <div class="toggle" onclick="showLogin()">දැනටමත් ගිණුමක් තිබේද? Login වන්න</div>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://gstatic.com";
+  import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword } from "https://gstatic.com";
+  import { getFirestore, doc, setDoc } from "https://gstatic.com";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyA5lAa5ENufPeqKsZ2fGwFvKDcWBR2Itwg",
+    authDomain: "https://firebaseapp.com",
+    projectId: "al-accounting-ba07f",
+    storageBucket: "al-accounting-ba07f.firebasestorage.app",
+    messagingSenderId: "362474589768",
+    appId: "1:362474589768:web:1270d78fc12bf46725927d",
+    measurementId: "G-VLX4G8DDNM"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+
+  window.registerUser = async function() {
+      const name = document.getElementById('regName').value;
+      const school = document.getElementById('regSchool').value;
+      const district = document.getElementById('regDistrict').value;
+      const phone = document.getElementById('regPhone').value;
+      const email = document.getElementById('regEmail').value;
+      const pass = document.getElementById('regPass').value;
+
+      if(!name || !school || !district || !email || !pass) {
+          return alert("කරුණාකර සියලු විස්තර නිවැරදිව පුරවන්න!");
+      }
+
+      try {
+          const userCred = await createUserWithEmailAndPassword(auth, email, pass);
+          const uid = userCred.user.uid;
+          const studentId = "ACC-" + Math.floor(1000 + Math.random() * 9000);
+
+          await setDoc(doc(db, "students", uid), {
+              name: name,
+              school: school,
+              district: district,
+              phone: phone,
+              email: email,
+              studentId: studentId,
+              totalScore: 0,
+              quizzesCompleted: 0
+          });
+
+          alert("ලියාපදිංචිය සාර්ථකයි! ඔබේ ශිෂ්‍ය අංකය: " + studentId);
+          window.location.href = "dashboard.html";
+      } catch (error) {
+          alert("දෝෂයක්: " + error.message);
+      }
+  }
+
+  window.loginUser = async function() {
+      const email = document.getElementById('loginEmail').value;
+      const pass = document.getElementById('loginPass').value;
+      if(!email || !pass) return alert("Email සහ Password ඇතුළත් කරන්න!");
+
+      try {
+          await signInWithEmailAndPassword(auth, email, pass);
+          window.location.href = "dashboard.html";
+      } catch (error) {
+          alert("Login දෝෂයක්: Email හෝ Password වැරදියි.");
+      }
+  }
+</script>
+
+<script>
+    function showRegister() {
+        document.getElementById('loginBox').style.display = 'none';
+        document.getElementById('registerBox').style.display = 'block';
+    }
+    function showLogin() {
+        document.getElementById('registerBox').style.display = 'none';
+        document.getElementById('loginBox').style.display = 'block';
+    }
+</script>
+
+</body>
+</html>
+
