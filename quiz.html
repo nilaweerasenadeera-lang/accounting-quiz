@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>O/L ගණිතය - ප්‍රශ්න පත්‍රය 01</title>
+    <style>
+        body { font-family: sans-serif; background: #eef2f6; margin: 0; padding: 15px; }
+        .container { max-width: 600px; margin: auto; background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        .top-bar { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #f0f2f5; padding-bottom: 10px; margin-bottom: 20px; font-weight: bold; color: #0b57d0; }
+        .q-text { font-size: 18px; font-weight: bold; color: #222; margin-bottom: 15px; line-height: 1.5; }
+        .option { display: block; width: 100%; text-align: left; padding: 12px 15px; margin: 10px 0; border: 2px solid #e0e0e0; border-radius: 8px; background: white; font-size: 16px; cursor: pointer; }
+        .option.correct { background: #d4edda; border-color: #28a745; color: #155724; font-weight: bold; }
+        .option.wrong { background: #f8d7da; border-color: #dc3545; color: #721c24; }
+        .explanation { background: #e3f2fd; border-left: 4px solid #0b57d0; padding: 12px; margin-top: 15px; border-radius: 4px; font-size: 14px; color: #003380; display: none; line-height: 1.5; }
+        .next-btn { width: 100%; padding: 14px; background: #0b57d0; color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 20px; display: none; }
+        .result-box { text-align: center; display: none; padding: 20px 0; }
+        .score-circle { font-size: 36px; font-weight: bold; color: #198754; margin: 15px 0; }
+        .dash-btn { padding: 14px 25px; background: #0b57d0; color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; text-decoration: none; display: inline-block; margin-top: 15px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="quizArea">
+        <div class="top-bar">
+            <span id="qCounter">ප්‍රශ්නය 1 / 10</span>
+            <span>ලකුණු: <span id="liveScore">0</span></span>
+        </div>
+        <div class="q-text" id="questionText">ප්‍රශ්නය පූරණය වෙමින්...</div>
+        <div id="optionsContainer"></div>
+        <div class="explanation" id="explanationBox"></div>
+        <button class="next-btn" id="nextBtn">ඊළඟ ප්‍රශ්නය ➔</button>
+    </div>
+
+    <div class="result-box" id="resultArea">
+        <h2>🎉 ප්‍රශ්න පත්‍රය අවසන්!</h2>
+        <p>ඔබ ලබාගත් මුළු ලකුණු ප්‍රමාණය:</p>
+        <div class="score-circle" id="finalScore">0 / 100</div>
+        <p id="saveStatus" style="color: #666; font-size: 14px;">ලකුණු ගිණුමට එකතු වෙමින් පවතී...</p>
+        <a href="dashboard.html" class="dash-btn">Dashboard වෙත යන්න</a>
+    </div>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://gstatic.com";
+  import { getAuth, onAuthStateChanged } from "https://gstatic.com";
+  import { getFirestore, doc, updateDoc, increment } from "https://gstatic.com";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyA5lAa5ENufPeqKsZ2fGwFvKDcWBR2Itwg",
+    authDomain: "https://firebaseapp.com",
+    projectId: "al-accounting-ba07f",
+    storageBucket: "al-accounting-ba07f.firebasestorage.app",
+    messagingSenderId: "362474589768",
+    appId: "1:362474589768:web:1270d78fc12bf46725927d",
+    measurementId: "G-VLX4G8DDNM"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+  let currentUser = null;
+
+  onAuthStateChanged(auth, (user) => {
+      if (user) { currentUser = user; } 
+      else { window.location.href = "index.html"; }
+  });
+
+  const questions = [
+    {
+      q: "1. රු. 5,000 ක භාණ්ඩයකට 10% ක වැට් (VAT) බද්දක් එකතු කළ විට ගෙවිය යුතු මුළු මුදල කීයද?",
+      opts: ["A) රු. 5,050", "B) රු. 5,500", "C) රු. 4,500", "D) රු. 5,100"],
+      ans: 1,
+      exp: "5,000 × (10/100) = රු. 500 කි. එවිට මුළු මුදල = 5,000 + 500 = රු. 5,500 කි."
+    },
+    {
+      q: "2. 2x + 5 = 17 සමීකරණයේ x හි අගය කීයද?",
+      opts: ["A) 5", "B) 6", "C) 11", "D) 12"],
+      ans: 1,
+      exp: "2x = 17 - 5 => 2x = 12 => x = 12 / 2 = 6."
+    },
+    {
+      q: "3. අරය 7 cm වන වෘත්තයක පරිධිය කීයද? (π = 22/7 ලෙස ගන්න)",
+      opts: ["A) 22 cm", "B) 44 cm", "C) 154 cm", "D) 14 cm"],
+      ans: 1,
+      exp: "පරිධිය = 2πr = 2 × (22/7) × 7 = 44 cm."
+    },
+    {
+      q: "4. 3, 7, 11, 15, ... යන සමාන්තර ශ්‍රේඪියේ 10 වන පදය කීයද?",
+      opts: ["A) 39", "B) 43", "C) 35", "D) 40"],
+      ans: 0,
+      exp: "Tn = a + (n-1)d => T10 = 3 + (10-1)×4 = 3 + 36 = 39."
+    },
+    {
+      q: "5. x² - 9 හි සාධක මොනවාද?",
+      opts: ["A) (x - 3)(x - 3)", "B) (x + 3)(x + 3)", "C) (x - 3)(x + 3)", "D) (x - 9)(x + 1)"],
+      ans: 2,
+      exp: "වර්ග දෙකක අන්තරය: a² - b² = (a - b)(a + b). එනම් (x - 3)(x + 3)."
+    },
+    {
+      q: "6. ත්‍රිකෝණයක අභ්‍යන්තර කෝණ දෙකක් 45° සහ 65° නම් තුන්වන කෝණය කීයද?",
+      opts: ["A) 60°", "B) 70°", "C) 80°", "D) 90°"],
+      ans: 1,
+      exp: "ත්‍රිකෝණයක අභ්‍යන්තර කෝණ ඓක්‍යය 180° කි. 180° - (45° + 65°) = 180° - 110° = 70°."
+    },
+    {
+      q: "7. සුළු කරන්න: 2³ × 2²",
+      opts: ["A) 2⁵", "B) 2⁶", "C) 4⁵", "D) 4⁶"],
+      ans: 0,
+      exp: "පාද සමාන ගුණ කිරීමේදී දර්ශක එකතු වේ: 2^(3+2) = 2⁵."
+    },
+    {
+      q: "8. පැයට කිලෝමීටර 60 ක වේගයෙන් ගමන් කරන වාහනයකට කිලෝමීටර 150 ක් යාමට ගතවන කාලය කීයද?",
+      opts: ["A) පැය 2", "B) පැය 2.5", "C) පැය 3", "D) පැය 1.5"],
+      ans: 1,
+      exp: "කාලය = දුර / වේගය = 150 / 60 = පැය 2.5 (පැය 2යි මිනිත්තු 30)."
+    },
+    {
+      q: "9. 2, 5, 8, 2, 9, 2, 7 යන දත්ත සමූහයේ මාතය (Mode) කීයද?",
+      opts: ["A) 5", "B) 7", "C) 2", "D) 8"],
+      ans: 2,
+      exp: "වැඩිම වාර ගණනක් යෙදී ඇති සංඛ්‍යාව මාතයයි. මෙහි 2 තුන් වරක් යෙදී ඇත."
+    },
+    {
+      q: "10. සමචතුරස්‍රයක පරිමිතිය 36 cm නම් එහි වර්ගඵලය කීයද?",
+      opts: ["A) 36 cm²", "B) 81 cm²", "C) 72 cm²", "D) 18 cm²"],
+      ans: 1,
+      exp: "එක් පාදයක දිග = 36 / 4 = 9 cm. වර්ගඵලය = 9 × 9 = 81 cm²."
+    }
+  ];
+
+  let currentIdx = 0;
+  let score = 0;
+
+  function loadQuestion() {
+      const qData = questions[currentIdx];
+      document.getElementById('qCounter').innerText = `ප්‍රශ්නය ${currentIdx + 1} / ${questions.length}`;
+      document.getElementById('questionText').innerText = qData.q;
+      document.getElementById('explanationBox').style.display = 'none';
+      document.getElementById('nextBtn').style.display = 'none';
+
+      const optContainer = document.getElementById('optionsContainer');
+      optContainer.innerHTML = "";
+
+      qData.opts.forEach((opt, index) => {
+          const btn = document.createElement('button');
+          btn.className = 'option';
+          btn.innerText = opt;
+          btn.onclick = () => checkAnswer(index, btn);
+          optContainer.appendChild(btn);
+      });
+  }
+
+  function checkAnswer(selectedIndex, selectedBtn) {
+      const qData = questions[currentIdx];
+      const allBtns = document.querySelectorAll('.option');
+      allBtns.forEach(b => b.disabled = true);
+
+      if (selectedIndex === qData.ans) {
+          selectedBtn.classList.add('correct');
+          score += 10;
+          document.getElementById('liveScore').innerText = score;
+      } else {
+          selectedBtn.classList.add('wrong');
+          allBtns[qData.ans].classList.add('correct');
+      }
+
+      const expBox = document.getElementById('explanationBox');
+      expBox.innerHTML = `<strong>පැහැදිලි කිරීම:</strong> ${qData.exp}`;
+      expBox.style.display = 'block';
+      document.getElementById('nextBtn').style.display = 'block';
+  }
+
+  document.getElementById('nextBtn').addEventListener('click', async function() {
+      currentIdx++;
+      if (currentIdx < questions.length) {
+          loadQuestion();
+      } else {
+          document.getElementById('quizArea').style.display = 'none';
+          document.getElementById('resultArea').style.display = 'block';
+          document.getElementById('finalScore').innerText = `${score} / 100`;
+
+          if (currentUser) {
+              try {
+                  const stRef = doc(db, "students", currentUser.uid);
+                  await updateDoc(stRef, {
+                      totalScore: increment(score),
+                      quizzesCompleted: increment(1)
+                  });
+                  document.getElementById('saveStatus').innerText = "✅ ඔබේ ලකුණු Dashboard සහ Leaderboard වෙත සාර්ථකව එකතු විය!";
+              } catch (e) {
+                  document.getElementById('saveStatus').innerText = "ලකුණු Save කිරීමේ දෝෂයක්.";
+              }
+          }
+      }
+  });
+
+  loadQuestion();
+</script>
+
+</body>
+</html>
