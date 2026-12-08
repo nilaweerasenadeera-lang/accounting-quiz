@@ -22,8 +22,8 @@
     <p class="sub">ශිෂ්‍ය පිවිසුම (Student Login)</p>
     <input type="email" id="loginEmail" placeholder="ඔබේ Email ලිපිනය">
     <input type="password" id="loginPass" placeholder="මුරපදය (Password)">
-    <button type="button" class="btn" id="loginBtn">ඇතුළු වන්න (Login)</button>
-    <div class="toggle" id="toRegBtn">ගිණුමක් නැද්ද? නොමිලේ ලියාපදිංචි වන්න</div>
+    <button type="button" class="btn" id="loginBtn" onclick="doLogin()">ඇතුළු වන්න (Login)</button>
+    <div class="toggle" onclick="showReg()">ගිණුමක් නැද්ද? නොමිලේ ලියාපදිංචි වන්න</div>
     <div class="msg" id="statusMsg"></div>
 </div>
 
@@ -36,112 +36,136 @@
     <input type="tel" id="regPhone" placeholder="WhatsApp දුරකථන අංකය">
     <input type="email" id="regEmail" placeholder="Email ලිපිනය">
     <input type="password" id="regPass" placeholder="මුරපදය (අකුරු 6කට වැඩි)">
-    <button type="button" class="btn" id="regBtn">ලියාපදිංචි වන්න (Register)</button>
-    <div class="toggle" id="toLoginBtn">දැනටමත් ගිණුමක් තිබේද? Login වන්න</div>
+    <button type="button" class="btn" id="regBtn" onclick="doRegister()">ලියාපදිංචි වන්න (Register)</button>
+    <div class="toggle" onclick="showLog()">දැනටමත් ගිණුමක් තිබේද? Login වන්න</div>
     <div class="msg" id="regStatusMsg"></div>
 </div>
 
 <script>
-    document.getElementById('toRegBtn').onclick = function() {
+    function showReg() {
         document.getElementById('loginBox').style.display = 'none';
         document.getElementById('registerBox').style.display = 'block';
-    };
-    document.getElementById('toLoginBtn').onclick = function() {
+    }
+    function showLog() {
         document.getElementById('registerBox').style.display = 'none';
         document.getElementById('loginBox').style.display = 'block';
-    };
-</script>
+    }
 
-<script src="https://gstatic.com"></script>
-<script src="https://gstatic.com"></script>
-<script src="https://gstatic.com"></script>
+    // URL නොකැපෙන ලෙස Firebase සම්බන්ධ කිරීම
+    const base = "https://" + "https://gstatic.com";
+    const scripts = ["firebase-app-compat.js", "firebase-auth-compat.js", "firebase-firestore-compat.js"];
+    let loadedCount = 0;
 
-<script>
-  const firebaseConfig = {
-    apiKey: "AIzaSyA5lAa5ENufPeqKsZ2fGwFvKDcWBR2Itwg",
-    authDomain: "al-accounting-ba07f.firebaseapp.com",
-    projectId: "al-accounting-ba07f",
-    storageBucket: "al-accounting-ba07f.firebasestorage.app",
-    messagingSenderId: "362474589768",
-    appId: "1:362474589768:web:1270d78fc12bf46725927d",
-    measurementId: "G-VLX4G8DDNM"
-  };
+    scripts.forEach(file => {
+        let s = document.createElement('script');
+        s.src = base + file;
+        s.async = false;
+        s.onload = () => {
+            loadedCount++;
+            if (loadedCount === 3) initFB();
+        };
+        document.head.appendChild(s);
+    });
 
-  firebase.initializeApp(firebaseConfig);
-  const auth = firebase.auth();
-  const db = firebase.firestore();
+    let auth = null;
+    let db = null;
 
-  document.getElementById('regBtn').onclick = function() {
-      const name = document.getElementById('regName').value.trim();
-      const school = document.getElementById('regSchool').value.trim();
-      const district = document.getElementById('regDistrict').value.trim();
-      const phone = document.getElementById('regPhone').value.trim();
-      const email = document.getElementById('regEmail').value.trim();
-      const pass = document.getElementById('regPass').value;
-      const msg = document.getElementById('regStatusMsg');
-      const btn = document.getElementById('regBtn');
+    function initFB() {
+        const firebaseConfig = {
+            apiKey: "AIzaSyA5lAa5ENufPeqKsZ2fGwFvKDcWBR2Itwg",
+            authDomain: "al-accounting-ba07f.firebaseapp.com",
+            projectId: "al-accounting-ba07f",
+            storageBucket: "al-accounting-ba07f.firebasestorage.app",
+            messagingSenderId: "362474589768",
+            appId: "1:362474589768:web:1270d78fc12bf46725927d",
+            measurementId: "G-VLX4G8DDNM"
+        };
+        firebase.initializeApp(firebaseConfig);
+        auth = firebase.auth();
+        db = firebase.firestore();
+    }
 
-      if(!name || !school || !district || !email || !pass) {
-          msg.innerText = "⚠️ කරුණාකර සියලු විස්තර පුරවන්න!";
-          return;
-      }
-      if(pass.length < 6) {
-          msg.innerText = "⚠️ මුරපදයට අවම වශයෙන් අකුරු 6ක් දෙන්න!";
-          return;
-      }
+    function doRegister() {
+        const name = document.getElementById('regName').value.trim();
+        const school = document.getElementById('regSchool').value.trim();
+        const district = document.getElementById('regDistrict').value.trim();
+        const phone = document.getElementById('regPhone').value.trim();
+        const email = document.getElementById('regEmail').value.trim();
+        const pass = document.getElementById('regPass').value;
+        const msg = document.getElementById('regStatusMsg');
+        const btn = document.getElementById('regBtn');
 
-      btn.innerText = "ලියාපදිංචි වෙමින් පවතී...";
-      msg.style.color = "blue";
-      msg.innerText = "කරුණාකර මදක් රැඳී සිටින්න...";
+        if (!name || !school || !district || !email || !pass) {
+            alert("⚠️ කරුණාකර සියලු විස්තර පුරවන්න!");
+            msg.innerText = "⚠️ කරුණාකර සියලු විස්තර පුරවන්න!";
+            return;
+        }
+        if (pass.length < 6) {
+            alert("⚠️ මුරපදයට අවම වශයෙන් අකුරු 6ක් දෙන්න!");
+            return;
+        }
+        if (!auth) {
+            alert("පද්ධතිය සූදානම් වෙමින් පවතී. තත්පර 2කින් නැවත ඔබන්න.");
+            return;
+        }
 
-      auth.createUserWithEmailAndPassword(email, pass)
-        .then((userCred) => {
-            const uid = userCred.user.uid;
-            const studentId = "OL-MATH-" + Math.floor(1000 + Math.random() * 9000);
-            return db.collection("students").doc(uid).set({
-                name: name,
-                school: school,
-                district: district,
-                phone: phone,
-                email: email,
-                studentId: studentId,
-                totalScore: 0,
-                quizzesCompleted: 0
-            }).then(() => {
-                alert("ලියාපදිංචිය සාර්ථකයි! ඔබේ ශිෂ්‍ය අංකය: " + studentId);
-                window.location.href = "dashboard.html";
+        btn.innerText = "ලියාපදිංචි වෙමින් පවතී...";
+        msg.style.color = "blue";
+        msg.innerText = "කරුණාකර මදක් රැඳී සිටින්න...";
+
+        auth.createUserWithEmailAndPassword(email, pass)
+            .then((userCred) => {
+                const uid = userCred.user.uid;
+                const studentId = "OL-MATH-" + Math.floor(1000 + Math.random() * 9000);
+                return db.collection("students").doc(uid).set({
+                    name: name,
+                    school: school,
+                    district: district,
+                    phone: phone,
+                    email: email,
+                    studentId: studentId,
+                    totalScore: 0,
+                    quizzesCompleted: 0
+                }).then(() => {
+                    alert("ලියාපදිංචිය සාර්ථකයි! ඔබේ ශිෂ්‍ය අංකය: " + studentId);
+                    window.location.href = "dashboard.html";
+                });
+            })
+            .catch((error) => {
+                btn.innerText = "ලියාපදිංචි වන්න (Register)";
+                msg.style.color = "red";
+                msg.innerText = "දෝෂයක්: " + error.message;
+                alert("දෝෂයක්: " + error.message);
             });
-        })
-        .catch((error) => {
-            btn.innerText = "ලියාපදිංචි වන්න (Register)";
-            msg.style.color = "red";
-            msg.innerText = "දෝෂයක්: " + error.message;
-        });
-  };
+    }
 
-  document.getElementById('loginBtn').onclick = function() {
-      const email = document.getElementById('loginEmail').value.trim();
-      const pass = document.getElementById('loginPass').value;
-      const msg = document.getElementById('statusMsg');
-      const btn = document.getElementById('loginBtn');
+    function doLogin() {
+        const email = document.getElementById('loginEmail').value.trim();
+        const pass = document.getElementById('loginPass').value;
+        const msg = document.getElementById('statusMsg');
+        const btn = document.getElementById('loginBtn');
 
-      if(!email || !pass) {
-          msg.innerText = "⚠️ Email සහ Password ඇතුළත් කරන්න!";
-          return;
-      }
+        if (!email || !pass) {
+            alert("⚠️ Email සහ Password ඇතුළත් කරන්න!");
+            return;
+        }
+        if (!auth) {
+            alert("පද්ධතිය සූදානම් වෙමින් පවතී. තත්පර 2කින් නැවත ඔබන්න.");
+            return;
+        }
 
-      btn.innerText = "පිවිසෙමින් පවතී...";
-      auth.signInWithEmailAndPassword(email, pass)
-        .then(() => {
-            window.location.href = "dashboard.html";
-        })
-        .catch((error) => {
-            btn.innerText = "ඇතුළු වන්න (Login)";
-            msg.innerText = "❌ Email හෝ Password වැරදියි!";
-        });
-  };
+        btn.innerText = "පිවිසෙමින් පවතී...";
+        auth.signInWithEmailAndPassword(email, pass)
+            .then(() => {
+                window.location.href = "dashboard.html";
+            })
+            .catch((error) => {
+                btn.innerText = "ඇතුළු වන්න (Login)";
+                msg.innerText = "❌ Email හෝ Password වැරදියි!";
+                alert("❌ Email හෝ Password වැරදියි!");
+            });
+    }
 </script>
 
 </body>
 </html>
-
