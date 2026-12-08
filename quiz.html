@@ -42,14 +42,14 @@
     </div>
 </div>
 
-<script type="module">
-  import { initializeApp } from "https://gstatic.com";
-  import { getAuth, onAuthStateChanged } from "https://gstatic.com";
-  import { getFirestore, doc, updateDoc, increment } from "https://gstatic.com";
+<script src="https://gstatic.com"></script>
+<script src="https://gstatic.com"></script>
+<script src="https://gstatic.com"></script>
 
+<script>
   const firebaseConfig = {
     apiKey: "AIzaSyA5lAa5ENufPeqKsZ2fGwFvKDcWBR2Itwg",
-    authDomain: "https://firebaseapp.com",
+    authDomain: "al-accounting-ba07f.firebaseapp.com",
     projectId: "al-accounting-ba07f",
     storageBucket: "al-accounting-ba07f.firebasestorage.app",
     messagingSenderId: "362474589768",
@@ -57,12 +57,12 @@
     measurementId: "G-VLX4G8DDNM"
   };
 
-  const app = initializeApp(firebaseConfig);
-  const auth = getAuth(app);
-  const db = getFirestore(app);
+  firebase.initializeApp(firebaseConfig);
+  const auth = firebase.auth();
+  const db = firebase.firestore();
   let currentUser = null;
 
-  onAuthStateChanged(auth, (user) => {
+  auth.onAuthStateChanged((user) => {
       if (user) { currentUser = user; } 
       else { window.location.href = "index.html"; }
   });
@@ -172,7 +172,7 @@
       document.getElementById('nextBtn').style.display = 'block';
   }
 
-  document.getElementById('nextBtn').addEventListener('click', async function() {
+  document.getElementById('nextBtn').onclick = function() {
       currentIdx++;
       if (currentIdx < questions.length) {
           loadQuestion();
@@ -182,22 +182,21 @@
           document.getElementById('finalScore').innerText = `${score} / 100`;
 
           if (currentUser) {
-              try {
-                  const stRef = doc(db, "students", currentUser.uid);
-                  await updateDoc(stRef, {
-                      totalScore: increment(score),
-                      quizzesCompleted: increment(1)
-                  });
+              db.collection("students").doc(currentUser.uid).update({
+                  totalScore: firebase.firestore.FieldValue.increment(score),
+                  quizzesCompleted: firebase.firestore.FieldValue.increment(1)
+              }).then(() => {
                   document.getElementById('saveStatus').innerText = "✅ ඔබේ ලකුණු Dashboard සහ Leaderboard වෙත සාර්ථකව එකතු විය!";
-              } catch (e) {
+              }).catch((e) => {
                   document.getElementById('saveStatus').innerText = "ලකුණු Save කිරීමේ දෝෂයක්.";
-              }
+              });
           }
       }
-  });
+  };
 
   loadQuestion();
 </script>
 
 </body>
 </html>
+
