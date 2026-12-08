@@ -10,10 +10,9 @@
         h2 { text-align: center; color: #0b57d0; margin-bottom: 5px; }
         p.sub { text-align: center; color: #555; font-size: 14px; margin-bottom: 20px; }
         input { width: 100%; padding: 12px; margin: 8px 0; border: 1px solid #ccc; border-radius: 8px; box-sizing: border-box; font-size: 15px; }
-        .btn { width: 100%; padding: 14px; background: #0b57d0; color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 12px; display: block; text-align: center; }
-        .btn:active { background: #0842a0; }
+        .btn { width: 100%; padding: 14px; background: #0b57d0; color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 12px; }
         .toggle { text-align: center; margin-top: 18px; color: #0b57d0; cursor: pointer; font-size: 14px; font-weight: bold; padding: 10px; }
-        #statusMsg { text-align: center; color: red; font-size: 14px; margin-top: 10px; font-weight: bold; }
+        .msg { text-align: center; color: red; font-size: 14px; margin-top: 10px; font-weight: bold; }
     </style>
 </head>
 <body>
@@ -25,7 +24,7 @@
     <input type="password" id="loginPass" placeholder="මුරපදය (Password)">
     <button type="button" class="btn" id="loginBtn">ඇතුළු වන්න (Login)</button>
     <div class="toggle" id="toRegBtn">ගිණුමක් නැද්ද? නොමිලේ ලියාපදිංචි වන්න</div>
-    <div id="statusMsg"></div>
+    <div class="msg" id="statusMsg"></div>
 </div>
 
 <div class="box" id="registerBox" style="display:none;">
@@ -39,29 +38,28 @@
     <input type="password" id="regPass" placeholder="මුරපදය (අකුරු 6කට වැඩි)">
     <button type="button" class="btn" id="regBtn">ලියාපදිංචි වන්න (Register)</button>
     <div class="toggle" id="toLoginBtn">දැනටමත් ගිණුමක් තිබේද? Login වන්න</div>
-    <div id="regStatusMsg" style="text-align:center; color:red; font-size:14px; margin-top:10px; font-weight:bold;"></div>
+    <div class="msg" id="regStatusMsg"></div>
 </div>
 
 <script>
-    // පිටු මාරු කිරීම (Firebase නැතුව වුවද වැඩ කරන ලෙස)
-    document.getElementById('toRegBtn').addEventListener('click', function() {
+    document.getElementById('toRegBtn').onclick = function() {
         document.getElementById('loginBox').style.display = 'none';
         document.getElementById('registerBox').style.display = 'block';
-    });
-    document.getElementById('toLoginBtn').addEventListener('click', function() {
+    };
+    document.getElementById('toLoginBtn').onclick = function() {
         document.getElementById('registerBox').style.display = 'none';
         document.getElementById('loginBox').style.display = 'block';
-    });
+    };
 </script>
 
-<script type="module">
-  import { initializeApp } from "https://gstatic.com";
-  import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword } from "https://gstatic.com";
-  import { getFirestore, doc, setDoc } from "https://gstatic.com";
+<script src="https://gstatic.com"></script>
+<script src="https://gstatic.com"></script>
+<script src="https://gstatic.com"></script>
 
+<script>
   const firebaseConfig = {
     apiKey: "AIzaSyA5lAa5ENufPeqKsZ2fGwFvKDcWBR2Itwg",
-    authDomain: "https://firebaseapp.com",
+    authDomain: "al-accounting-ba07f.firebaseapp.com",
     projectId: "al-accounting-ba07f",
     storageBucket: "al-accounting-ba07f.firebasestorage.app",
     messagingSenderId: "362474589768",
@@ -69,12 +67,11 @@
     measurementId: "G-VLX4G8DDNM"
   };
 
-  const app = initializeApp(firebaseConfig);
-  const auth = getAuth(app);
-  const db = getFirestore(app);
+  firebase.initializeApp(firebaseConfig);
+  const auth = firebase.auth();
+  const db = firebase.firestore();
 
-  // Register Button Click
-  document.getElementById('regBtn').addEventListener('click', async function() {
+  document.getElementById('regBtn').onclick = function() {
       const name = document.getElementById('regName').value.trim();
       const school = document.getElementById('regSchool').value.trim();
       const district = document.getElementById('regDistrict').value.trim();
@@ -97,33 +94,32 @@
       msg.style.color = "blue";
       msg.innerText = "කරුණාකර මදක් රැඳී සිටින්න...";
 
-      try {
-          const userCred = await createUserWithEmailAndPassword(auth, email, pass);
-          const uid = userCred.user.uid;
-          const studentId = "OL-MATH-" + Math.floor(1000 + Math.random() * 9000);
+      auth.createUserWithEmailAndPassword(email, pass)
+        .then((userCred) => {
+            const uid = userCred.user.uid;
+            const studentId = "OL-MATH-" + Math.floor(1000 + Math.random() * 9000);
+            return db.collection("students").doc(uid).set({
+                name: name,
+                school: school,
+                district: district,
+                phone: phone,
+                email: email,
+                studentId: studentId,
+                totalScore: 0,
+                quizzesCompleted: 0
+            }).then(() => {
+                alert("ලියාපදිංචිය සාර්ථකයි! ඔබේ ශිෂ්‍ය අංකය: " + studentId);
+                window.location.href = "dashboard.html";
+            });
+        })
+        .catch((error) => {
+            btn.innerText = "ලියාපදිංචි වන්න (Register)";
+            msg.style.color = "red";
+            msg.innerText = "දෝෂයක්: " + error.message;
+        });
+  };
 
-          await setDoc(doc(db, "students", uid), {
-              name: name,
-              school: school,
-              district: district,
-              phone: phone,
-              email: email,
-              studentId: studentId,
-              totalScore: 0,
-              quizzesCompleted: 0
-          });
-
-          alert("ලියාපදිංචිය සාර්ථකයි! ඔබේ ශිෂ්‍ය අංකය: " + studentId);
-          window.location.href = "dashboard.html";
-      } catch (error) {
-          btn.innerText = "ලියාපදිංචි වන්න (Register)";
-          msg.style.color = "red";
-          msg.innerText = "දෝෂයක්: " + error.message;
-      }
-  });
-
-  // Login Button Click
-  document.getElementById('loginBtn').addEventListener('click', async function() {
+  document.getElementById('loginBtn').onclick = function() {
       const email = document.getElementById('loginEmail').value.trim();
       const pass = document.getElementById('loginPass').value;
       const msg = document.getElementById('statusMsg');
@@ -135,15 +131,17 @@
       }
 
       btn.innerText = "පිවිසෙමින් පවතී...";
-      try {
-          await signInWithEmailAndPassword(auth, email, pass);
-          window.location.href = "dashboard.html";
-      } catch (error) {
-          btn.innerText = "ඇතුළු වන්න (Login)";
-          msg.innerText = "❌ Email හෝ Password වැරදියි!";
-      }
-  });
+      auth.signInWithEmailAndPassword(email, pass)
+        .then(() => {
+            window.location.href = "dashboard.html";
+        })
+        .catch((error) => {
+            btn.innerText = "ඇතුළු වන්න (Login)";
+            msg.innerText = "❌ Email හෝ Password වැරදියි!";
+        });
+  };
 </script>
 
 </body>
 </html>
+
