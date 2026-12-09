@@ -40,7 +40,7 @@
 <div class="container">
     <div class="header">
         <h3 style="margin:0; color:#0b57d0;">📐 O/L ගණිතය</h3>
-        <button class="logout-btn" id="logoutBtn">පිටවන්න (Logout)</button>
+        <button class="logout-btn" onclick="doLogout()">පිටවන්න (Logout)</button>
     </div>
 
     <div class="id-card">
@@ -71,7 +71,7 @@
         </div>
         <div class="chat-input-area">
             <input type="text" id="chatInput" placeholder="ගණිත ගැටලුවක් හෝ පණිවිඩයක් ලියන්න...">
-            <button id="sendChatBtn">යවන්න</button>
+            <button onclick="sendChat()">යවන්න</button>
         </div>
     </div>
 
@@ -93,103 +93,116 @@
     </div>
 </div>
 
-<script src="https://gstatic.com"></script>
-<script src="https://gstatic.com"></script>
-<script src="https://gstatic.com"></script>
-
 <script>
-  const firebaseConfig = {
-    apiKey: "AIzaSyA5lAa5ENufPeqKsZ2fGwFvKDcWBR2Itwg",
-    authDomain: "al-accounting-ba07f.firebaseapp.com",
-    projectId: "al-accounting-ba07f",
-    storageBucket: "al-accounting-ba07f.firebasestorage.app",
-    messagingSenderId: "362474589768",
-    appId: "1:362474589768:web:1270d78fc12bf46725927d",
-    measurementId: "G-VLX4G8DDNM"
-  };
+    const base = "https://www." + "gstatic" + ".com/firebasejs/10.7.1/";
+    const scripts = ["firebase-app-compat.js", "firebase-auth-compat.js", "firebase-firestore-compat.js"];
+    let loadedCount = 0;
 
-  firebase.initializeApp(firebaseConfig);
-  const auth = firebase.auth();
-  const db = firebase.firestore();
+    scripts.forEach(file => {
+        let s = document.createElement('script');
+        s.src = base + file;
+        s.async = false;
+        s.onload = () => {
+            loadedCount++;
+            if (loadedCount === 3) initFB();
+        };
+        document.head.appendChild(s);
+    });
 
-  let currentStudent = null;
-  let currentUid = null;
+    let auth = null;
+    let db = null;
+    let currentStudent = null;
+    let currentUid = null;
 
-  auth.onAuthStateChanged((user) => {
-      if (user) {
-          currentUid = user.uid;
-          db.collection("students").doc(user.uid).get().then((docSnap) => {
-              if (docSnap.exists) {
-                  currentStudent = docSnap.data();
-                  document.getElementById('stName').innerText = currentStudent.name;
-                  document.getElementById('stSchool').innerText = "පාසල: " + currentStudent.school;
-                  document.getElementById('stDistrict').innerText = "දිස්ත්‍රික්කය: " + currentStudent.district;
-                  document.getElementById('stId').innerText = "ID: " + currentStudent.studentId;
-                  document.getElementById('stScore').innerText = currentStudent.totalScore || 0;
-                  document.getElementById('stQuizzes').innerText = currentStudent.quizzesCompleted || 0;
-              }
-          });
-          loadLeaderboard();
-          listenToChat();
-      } else {
-          window.location.href = "index.html";
-      }
-  });
+    function initFB() {
+        const firebaseConfig = {
+            apiKey: "AIzaSyA5lAa5ENufPeqKsZ2fGwFvKDcWBR2Itwg",
+            authDomain: "https://firebaseapp.com",
+            projectId: "al-accounting-ba07f",
+            storageBucket: "al-accounting-ba07f.firebasestorage.app",
+            messagingSenderId: "362474589768",
+            appId: "1:362474589768:web:1270d78fc12bf46725927d",
+            measurementId: "G-VLX4G8DDNM"
+        };
+        firebase.initializeApp(firebaseConfig);
+        auth = firebase.auth();
+        db = firebase.firestore();
 
-  function listenToChat() {
-      db.collection("messages").orderBy("timestamp", "asc").limit(30).onSnapshot((snapshot) => {
-          const chatBox = document.getElementById('chatBox');
-          chatBox.innerHTML = "";
-          snapshot.forEach((doc) => {
-              const m = doc.data();
-              const isMine = m.uid === currentUid;
-              const div = document.createElement('div');
-              div.className = "msg" + (isMine ? " mine" : "");
-              div.innerHTML = `<div class="msg-sender">${m.senderName} (${m.district})</div>${m.text}`;
-              chatBox.appendChild(div);
-          });
-          chatBox.scrollTop = chatBox.scrollHeight;
-      });
-  }
+        auth.onAuthStateChanged((user) => {
+            if (user) {
+                currentUid = user.uid;
+                db.collection("students").doc(user.uid).get().then((docSnap) => {
+                    if (docSnap.exists) {
+                        currentStudent = docSnap.data();
+                        document.getElementById('stName').innerText = currentStudent.name;
+                        document.getElementById('stSchool').innerText = "පාසල: " + currentStudent.school;
+                        document.getElementById('stDistrict').innerText = "දිස්ත්‍රික්කය: " + currentStudent.district;
+                        document.getElementById('stId').innerText = "ID: " + currentStudent.studentId;
+                        document.getElementById('stScore').innerText = currentStudent.totalScore || 0;
+                        document.getElementById('stQuizzes').innerText = currentStudent.quizzesCompleted || 0;
+                    }
+                });
+                loadLeaderboard();
+                listenToChat();
+            } else {
+                window.location.href = "index.html";
+            }
+        });
+    }
 
-  document.getElementById('sendChatBtn').onclick = function() {
-      const input = document.getElementById('chatInput');
-      const text = input.value.trim();
-      if (!text || !currentStudent) return;
-      input.value = "";
-      db.collection("messages").add({
-          uid: currentUid,
-          senderName: currentStudent.name,
-          district: currentStudent.district,
-          text: text,
-          timestamp: firebase.firestore.FieldValue.serverTimestamp()
-      });
-  };
+    function listenToChat() {
+        db.collection("messages").orderBy("timestamp", "asc").limit(30).onSnapshot((snapshot) => {
+            const chatBox = document.getElementById('chatBox');
+            chatBox.innerHTML = "";
+            snapshot.forEach((doc) => {
+                const m = doc.data();
+                const isMine = m.uid === currentUid;
+                const div = document.createElement('div');
+                div.className = "msg" + (isMine ? " mine" : "");
+                div.innerHTML = `<div class="msg-sender">${m.senderName} (${m.district})</div>${m.text}`;
+                chatBox.appendChild(div);
+            });
+            chatBox.scrollTop = chatBox.scrollHeight;
+        });
+    }
 
-  function loadLeaderboard() {
-      db.collection("students").orderBy("totalScore", "desc").limit(10).get().then((querySnapshot) => {
-          const tbody = document.getElementById('leaderboardBody');
-          tbody.innerHTML = "";
-          let rank = 1;
-          querySnapshot.forEach((doc) => {
-              const st = doc.data();
-              const row = `<tr>
-                  <td class="${rank === 1 ? 'rank-1' : ''}">${rank === 1 ? '🥇 1' : rank}</td>
-                  <td>${st.name}</td>
-                  <td>${st.district}</td>
-                  <td><strong>${st.totalScore || 0}</strong></td>
-              </tr>`;
-              tbody.innerHTML += row;
-              rank++;
-          });
-      });
-  }
+    function sendChat() {
+        const input = document.getElementById('chatInput');
+        const text = input.value.trim();
+        if (!text || !currentStudent) return;
+        input.value = "";
+        db.collection("messages").add({
+            uid: currentUid,
+            senderName: currentStudent.name,
+            district: currentStudent.district,
+            text: text,
+            timestamp: firebase.firestore.FieldValue.serverTimestamp()
+        });
+    }
 
-  document.getElementById('logoutBtn').onclick = function() {
-      auth.signOut().then(() => { window.location.href = "index.html"; });
-  };
+    function loadLeaderboard() {
+        db.collection("students").orderBy("totalScore", "desc").limit(10).get().then((querySnapshot) => {
+            const tbody = document.getElementById('leaderboardBody');
+            tbody.innerHTML = "";
+            let rank = 1;
+            querySnapshot.forEach((doc) => {
+                const st = doc.data();
+                const row = `<tr>
+                    <td class="${rank === 1 ? 'rank-1' : ''}">${rank === 1 ? '🥇 1' : rank}</td>
+                    <td>${st.name}</td>
+                    <td>${st.district}</td>
+                    <td><strong>${st.totalScore || 0}</strong></td>
+                </tr>`;
+                tbody.innerHTML += row;
+                rank++;
+            });
+        });
+    }
+
+    function doLogout() {
+        if(auth) auth.signOut().then(() => { window.location.href = "index.html"; });
+    }
 </script>
 
 </body>
 </html>
-
