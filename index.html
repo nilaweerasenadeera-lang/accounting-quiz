@@ -210,6 +210,50 @@ function togglePass(inputId, icon) {
     icon.innerText = "👁️";
   }
 }
+const translations = {
+  si: {
+    loginTitle: "ශිෂ්‍ය පිවිසුම (Student Login)",
+    emailPlace: "විද්‍යුත් තැපෑල (Email)",
+    passPlace: "මුරපදය (Password)",
+    loginBtn: "ඇතුළු වන්න (Login)",
+    regTitle: "නොමිලේ ලියාපදිංචි වන්න",
+    regBtn: "ලියාපදිංචි වන්න (Register)"
+  },
+  ta: {
+    loginTitle: "மாணவர் உள்நுழைவு (Student Login)",
+    emailPlace: "மின்னஞ்சல் (Email)",
+    passPlace: "கடவுச்சொல் (Password)",
+    loginBtn: "உள்நுழைக (Login)",
+    regTitle: "இலவசமாக பதிவு செய்யுங்கள்",
+    regBtn: "பதிவு செய்க (Register)"
+  },
+  en: {
+    loginTitle: "Student Login",
+    emailPlace: "Email Address",
+    passPlace: "Password",
+    loginBtn: "Login",
+    regTitle: "Register for Free",
+    regBtn: "Register"
+  }
+};
+
+function setLang(lang) {
+  localStorage.setItem("selectedLang", lang); // තෝරාගත් භාෂාව මතක තබා ගැනීම
+  const t = translations[lang];
+
+  if (document.getElementById("loginTitle")) document.getElementById("loginTitle").innerText = t.loginTitle;
+  if (document.getElementById("loginEmail")) document.getElementById("loginEmail").placeholder = t.emailPlace;
+  if (document.getElementById("loginPass")) document.getElementById("loginPass").placeholder = t.passPlace;
+  if (document.getElementById("loginBtn")) document.getElementById("loginBtn").innerText = t.loginBtn;
+  if (document.getElementById("regTitle")) document.getElementById("regTitle").innerText = t.regTitle;
+  if (document.getElementById("regBtn")) document.getElementById("regBtn").innerText = t.regBtn;
+}
+
+// පිටුව විවෘත වන විට කලින් තෝරාගත් භාෂාව තිබේ නම් එය ක්‍රියාත්මක කිරීම
+window.addEventListener("DOMContentLoaded", () => {
+  const savedLang = localStorage.getItem("selectedLang") || "si";
+  setLang(savedLang);
+});
 
 </script>
 
