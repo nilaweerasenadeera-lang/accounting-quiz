@@ -22,7 +22,8 @@
     <p class="sub">ශිෂ්‍ය පිවිසුම (Student Login)</p>
     <input type="email" id="loginEmail" placeholder="ඔබේ Email ලිපිනය">
     <input type="password" id="loginPass" placeholder="මුරපදය (Password)">
-    <button type="button" class="btn" id="loginBtn" onclick="doLogin()">ඇතුළු වන්න (Login)</button> <div class="toggle" onclick="resetPassword()" style="margin-top: 12px; color: #2563eb;">මුරපදය අමතකද? (Forgot Password?)</div>
+    <button type="button" class="btn" id="loginBtn" onclick="doLogin()">ඇතුළු වන්න (Login)</button>  
+    <div class="toggle" onclick="resetPassword()" style="margin-top: 12px; color: #2563eb;">මුරපදය අමතකද? (Forgot Password?)</div>
 
     <div class="toggle" onclick="showReg()">ගිණුමක් නැද්ද? නොමිලේ ලියාපදිංචි වන්න</div>
     <div class="msg" id="statusMsg"></div>
@@ -165,7 +166,28 @@
                 msg.innerText = "❌ Email හෝ Password වැරදියි!";
                 alert("❌ Email හෝ Password වැරදියි!");
             });
-    }
+    } 
+    function resetPassword() {
+  const email = document.getElementById('loginEmail').value.trim();
+  const statusMsg = document.getElementById('statusMsg');
+
+  if (!email) {
+    statusMsg.style.color = "red";
+    statusMsg.innerText = "කරුණාකර පළමුව ඉහත කොටුවේ ඔබේ Email ලිපිනය ඇතුළත් කරන්න!";
+    return;
+  }
+
+  firebase.auth().sendPasswordResetEmail(email)
+    .then(() => {
+      statusMsg.style.color = "green";
+      statusMsg.innerText = "මුරපදය අලුත් කිරීමේ ලින්ක් එකක් ඔබේ Email ලිපිනයට එවා ඇත. (Spam folder එකද බලන්න).";
+    })
+    .catch((error) => {
+      statusMsg.style.color = "red";
+      statusMsg.innerText = "දෝෂයක්: " + error.message;
+    });
+}
+
 </script>
 
 </body>
