@@ -17,44 +17,47 @@
 </head>
 <body>
 
-<div class="box" id="loginBox"> 
-    <div style="text-align: center; margin-bottom: 15px;">
-  <button type="button" onclick="setLang('si')" style="padding: 6px 12px; border-radius: 6px; border: 1px solid #2563eb; background: #2563eb; color: white; cursor: pointer; font-weight: bold;">සිංහල</button>
-  <button type="button" onclick="setLang('ta')" style="padding: 6px 12px; border-radius: 6px; border: 1px solid #2563eb; background: white; color: #2563eb; cursor: pointer; font-weight: bold; margin: 0 5px;">தமிழ்</button>
-  <button type="button" onclick="setLang('en')" style="padding: 6px 12px; border-radius: 6px; border: 1px solid #2563eb; background: white; color: #2563eb; cursor: pointer; font-weight: bold;">English</button>
-</div>
-    <h2>📐 O/L ගණිතය</h2>
-    <p class="sub">ශිෂ්‍ය පිවිසුම (Student Login)</p>
-    <input type="email" id="loginEmail" placeholder="ඔබේ Email ලිපිනය">
-<div style="position: relative; width: 100%;">
-  <input type="password" id="loginPass" placeholder="මුරපදය (Password)" style="padding-right: 40px; box-sizing: border-box;">
-  <span onclick="togglePass('loginPass', this)" style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); cursor: pointer; font-size: 18px; user-select: none;">👁️</span>
-</div>
-
-    <button type="button" class="btn" id="loginBtn" onclick="doLogin()">ඇතුළු වන්න (Login)</button>  
-    <div class="toggle" onclick="resetPassword()" style="margin-top: 12px; color: #2563eb;">මුරපදය අමතකද? (Forgot Password?)</div>
-
-    <div class="toggle" onclick="showReg()">ගිණුමක් නැද්ද? නොමිලේ ලියාපදිංචි වන්න</div>
-    <div class="msg" id="statusMsg"></div>
+<div class="box" id="loginBox">
+  <div style="text-align: center; margin-bottom: 15px;">
+    <button type="button" onclick="setLang('si')" style="padding: 6px 12px; border-radius: 6px; border: 1px solid #2563eb; background: #2563eb; color: white; cursor: pointer; font-weight: bold;">සිංහල</button>
+    <button type="button" onclick="setLang('ta')" style="padding: 6px 12px; border-radius: 6px; border: 1px solid #2563eb; background: white; color: #2563eb; cursor: pointer; font-weight: bold; margin: 0 5px;">தமிழ்</button>
+    <button type="button" onclick="setLang('en')" style="padding: 6px 12px; border-radius: 6px; border: 1px solid #2563eb; background: white; color: #2563eb; cursor: pointer; font-weight: bold;">English</button>
+  </div>
+  <h2 id="mainTitle">📐 O/L ගණිතය</h2>
+  <p class="sub" id="loginSub">ශිෂ්‍ය පිවිසුම (Student Login)</p>
+  <input type="email" id="loginEmail" placeholder="ඔබේ Email ලිපිනය">
+  <div style="position: relative; width: 100%;">
+    <input type="password" id="loginPass" placeholder="මුරපදය (Password)" style="padding-right: 40px; box-sizing: border-box;">
+    <span onclick="togglePass('loginPass', this)" style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); cursor: pointer; font-size: 18px; user-select: none;">👁️</span>
+  </div>
+  <button type="button" class="btn" id="loginBtn" onclick="doLogin()">ඇතුළු වන්න (Login)</button>
+  <div class="toggle" id="forgotBtn" onclick="resetPassword()" style="margin-top: 12px; color: #2563eb;">මුරපදය අමතකද? (Forgot Password?)</div>
+  <div class="toggle" id="toRegBtn" onclick="showReg()">ගිණුමක් නැද්ද? නොමිලේ ලියාපදිංචි වන්න</div>
+  <div class="msg" id="statusMsg"></div>
 </div>
 
 <div class="box" id="registerBox" style="display:none;">
-    <h2>📐 නොමිලේ ලියාපදිංචි වන්න</h2>
-    <p class="sub">O/L ගණිතය Digital ID Card එක ලබාගන්න</p>
-    <input type="text" id="regName" placeholder="සම්පූර්ණ නම">
-    <input type="text" id="regSchool" placeholder="පාසල">
-    <input type="text" id="regDistrict" placeholder="දිස්ත්‍රික්කය (උදා: අනුරාධපුර)">
-    <input type="tel" id="regPhone" placeholder="WhatsApp දුරකථන අංකය">
-    <input type="email" id="regEmail" placeholder="Email ලිපිනය">
-<div style="position: relative; width: 100%;">
-  <input type="password" id="regPass" placeholder="මුරපදය (අකුරු 6කට වැඩි)" style="padding-right: 40px; box-sizing: border-box;">
-  <span onclick="togglePass('regPass', this)" style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); cursor: pointer; font-size: 18px; user-select: none;">👁️</span>
+  <div style="text-align: center; margin-bottom: 15px;">
+    <button type="button" onclick="setLang('si')" style="padding: 6px 12px; border-radius: 6px; border: 1px solid #2563eb; background: #2563eb; color: white; cursor: pointer; font-weight: bold;">සිංහල</button>
+    <button type="button" onclick="setLang('ta')" style="padding: 6px 12px; border-radius: 6px; border: 1px solid #2563eb; background: white; color: #2563eb; cursor: pointer; font-weight: bold; margin: 0 5px;">தமிழ்</button>
+    <button type="button" onclick="setLang('en')" style="padding: 6px 12px; border-radius: 6px; border: 1px solid #2563eb; background: white; color: #2563eb; cursor: pointer; font-weight: bold;">English</button>
+  </div>
+  <h2 id="regTitle">📐 නොමිලේ ලියාපදිංචි වන්න</h2>
+  <p class="sub" id="regSub">O/L ගණිතය Digital ID Card එක ලබාගන්න</p>
+  <input type="text" id="regName" placeholder="සම්පූර්ණ නම">
+  <input type="text" id="regSchool" placeholder="පාසල">
+  <input type="text" id="regDistrict" placeholder="දිස්ත්‍රික්කය (උදා: අනුරාධපුර)">
+  <input type="tel" id="regPhone" placeholder="WhatsApp දුරකථන අංකය">
+  <input type="email" id="regEmail" placeholder="Email ලිපිනය">
+  <div style="position: relative; width: 100%;">
+    <input type="password" id="regPass" placeholder="මුරපදය (අකුරු 6කට වැඩි)" style="padding-right: 40px; box-sizing: border-box;">
+    <span onclick="togglePass('regPass', this)" style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); cursor: pointer; font-size: 18px; user-select: none;">👁️</span>
+  </div>
+  <button type="button" class="btn" id="regBtn" onclick="doRegister()">ලියාපදිංචි වන්න (Register)</button>
+  <div class="toggle" id="toLogBtn" onclick="showLog()">දැනටමත් ගිණුමක් තිබේද? Login වන්න</div>
+  <div class="msg" id="regStatusMsg"></div>
 </div>
 
-    <button type="button" class="btn" id="regBtn" onclick="doRegister()">ලියාපදිංචි වන්න (Register)</button>
-    <div class="toggle" onclick="showLog()">දැනටමත් ගිණුමක් තිබේද? Login වන්න</div>
-    <div class="msg" id="regStatusMsg"></div>
-</div>
 
 <script>
     function showReg() {
@@ -212,48 +215,93 @@ function togglePass(inputId, icon) {
 }
 const translations = {
   si: {
-    loginTitle: "ශිෂ්‍ය පිවිසුම (Student Login)",
-    emailPlace: "විද්‍යුත් තැපෑල (Email)",
-    passPlace: "මුරපදය (Password)",
+    mainTitle: "📐 O/L ගණිතය",
+    loginSub: "ශිෂ්‍ය පිවිසුම (Student Login)",
+    loginEmail: "ඔබේ Email ලිපිනය",
+    loginPass: "මුරපදය (Password)",
     loginBtn: "ඇතුළු වන්න (Login)",
-    regTitle: "නොමිලේ ලියාපදිංචි වන්න",
-    regBtn: "ලියාපදිංචි වන්න (Register)"
+    forgotBtn: "මුරපදය අමතකද? (Forgot Password?)",
+    toRegBtn: "ගිණුමක් නැද්ද? නොමිලේ ලියාපදිංචි වන්න",
+    regTitle: "📐 නොමිලේ ලියාපදිංචි වන්න",
+    regSub: "O/L ගණිතය Digital ID Card එක ලබාගන්න",
+    regName: "සම්පූර්ණ නම",
+    regSchool: "පාසල",
+    regDistrict: "දිස්ත්‍රික්කය (උදා: අනුරාධපුර)",
+    regPhone: "WhatsApp දුරකථන අංකය",
+    regEmail: "Email ලිපිනය",
+    regPass: "මුරපදය (අකුරු 6කට වැඩි)",
+    regBtn: "ලියාපදිංචි වන්න (Register)",
+    toLogBtn: "දැනටමත් ගිණුමක් තිබේද? Login වන්න"
   },
   ta: {
-    loginTitle: "மாணவர் உள்நுழைவு (Student Login)",
-    emailPlace: "மின்னஞ்சல் (Email)",
-    passPlace: "கடவுச்சொல் (Password)",
+    mainTitle: "📐 O/L கணிதம்",
+    loginSub: "மாணவர் உள்நுழைவு (Student Login)",
+    loginEmail: "உங்கள் மின்னஞ்சல் (Email)",
+    loginPass: "கடவுச்சொல் (Password)",
     loginBtn: "உள்நுழைக (Login)",
-    regTitle: "இலவசமாக பதிவு செய்யுங்கள்",
-    regBtn: "பதிவு செய்க (Register)"
+    forgotBtn: "கடவுச்சொல் மறந்துவிட்டதா?",
+    toRegBtn: "கணக்கு இல்லையா? இலவசமாக பதிவு செய்யுங்கள்",
+    regTitle: "📐 இலவசமாக பதிவு செய்யுங்கள்",
+    regSub: "O/L கணிதம் Digital ID Card பெற்றுக்கொள்ளுங்கள்",
+    regName: "முழுப் பெயர்",
+    regSchool: "பாடசாலை",
+    regDistrict: "மாவட்டம் (உதா: அனுராதபுரம்)",
+    regPhone: "WhatsApp தொலைபேசி இலக்கம்",
+    regEmail: "மின்னஞ்சல் முகவரி (Email)",
+    regPass: "கடவுச்சொல் (6 எழுத்துக்களுக்கு மேல்)",
+    regBtn: "பதிவு செய்க (Register)",
+    toLogBtn: "ஏற்கனவே கணக்கு உள்ளதா? Login செய்க"
   },
   en: {
-    loginTitle: "Student Login",
-    emailPlace: "Email Address",
-    passPlace: "Password",
+    mainTitle: "📐 O/L Mathematics",
+    loginSub: "Student Login",
+    loginEmail: "Your Email Address",
+    loginPass: "Password",
     loginBtn: "Login",
-    regTitle: "Register for Free",
-    regBtn: "Register"
+    forgotBtn: "Forgot Password?",
+    toRegBtn: "Don't have an account? Register for Free",
+    regTitle: "📐 Register for Free",
+    regSub: "Get your O/L Mathematics Digital ID Card",
+    regName: "Full Name",
+    regSchool: "School",
+    regDistrict: "District (e.g., Anuradhapura)",
+    regPhone: "WhatsApp Phone Number",
+    regEmail: "Email Address",
+    regPass: "Password (More than 6 characters)",
+    regBtn: "Register",
+    toLogBtn: "Already have an account? Login"
   }
 };
 
 function setLang(lang) {
-  localStorage.setItem("selectedLang", lang); // තෝරාගත් භාෂාව මතක තබා ගැනීම
+  localStorage.setItem("selectedLang", lang);
   const t = translations[lang];
 
-  if (document.getElementById("loginTitle")) document.getElementById("loginTitle").innerText = t.loginTitle;
-  if (document.getElementById("loginEmail")) document.getElementById("loginEmail").placeholder = t.emailPlace;
-  if (document.getElementById("loginPass")) document.getElementById("loginPass").placeholder = t.passPlace;
-  if (document.getElementById("loginBtn")) document.getElementById("loginBtn").innerText = t.loginBtn;
-  if (document.getElementById("regTitle")) document.getElementById("regTitle").innerText = t.regTitle;
-  if (document.getElementById("regBtn")) document.getElementById("regBtn").innerText = t.regBtn;
+  document.getElementById("mainTitle").innerText = t.mainTitle;
+  document.getElementById("loginSub").innerText = t.loginSub;
+  document.getElementById("loginEmail").placeholder = t.loginEmail;
+  document.getElementById("loginPass").placeholder = t.loginPass;
+  document.getElementById("loginBtn").innerText = t.loginBtn;
+  document.getElementById("forgotBtn").innerText = t.forgotBtn;
+  document.getElementById("toRegBtn").innerText = t.toRegBtn;
+
+  document.getElementById("regTitle").innerText = t.regTitle;
+  document.getElementById("regSub").innerText = t.regSub;
+  document.getElementById("regName").placeholder = t.regName;
+  document.getElementById("regSchool").placeholder = t.regSchool;
+  document.getElementById("regDistrict").placeholder = t.regDistrict;
+  document.getElementById("regPhone").placeholder = t.regPhone;
+  document.getElementById("regEmail").placeholder = t.regEmail;
+  document.getElementById("regPass").placeholder = t.regPass;
+  document.getElementById("regBtn").innerText = t.regBtn;
+  document.getElementById("toLogBtn").innerText = t.toLogBtn;
 }
 
-// පිටුව විවෘත වන විට කලින් තෝරාගත් භාෂාව තිබේ නම් එය ක්‍රියාත්මක කිරීම
 window.addEventListener("DOMContentLoaded", () => {
   const savedLang = localStorage.getItem("selectedLang") || "si";
   setLang(savedLang);
 });
+
 
 </script>
 
