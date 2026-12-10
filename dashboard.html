@@ -1,208 +1,270 @@
 <!DOCTYPE html>
 <html lang="si">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>O/L ගණිතය - ශිෂ්‍ය පුවරුව</title>
-    <style>
-        body { font-family: sans-serif; background: #eef2f6; margin: 0; padding: 15px; }
-        .container { max-width: 600px; margin: auto; }
-        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
-        .logout-btn { background: #dc3545; color: white; border: none; padding: 8px 15px; border-radius: 6px; cursor: pointer; font-weight: bold; }
-        .id-card { background: linear-gradient(135deg, #0b57d0, #003380); color: white; padding: 20px; border-radius: 15px; box-shadow: 0 6px 15px rgba(11,87,208,0.3); margin-bottom: 20px; }
-        .id-badge { background: rgba(255,255,255,0.2); padding: 4px 10px; border-radius: 20px; font-size: 12px; display: inline-block; margin-bottom: 10px; }
-        .id-card h2 { margin: 5px 0; font-size: 22px; }
-        .id-card p { margin: 4px 0; font-size: 14px; opacity: 0.9; }
-        .id-number { font-size: 18px; font-weight: bold; letter-spacing: 2px; margin-top: 15px; background: rgba(0,0,0,0.25); padding: 8px; border-radius: 8px; text-align: center; }
-        .stats { display: flex; gap: 10px; margin-bottom: 20px; }
-        .stat-box { flex: 1; background: white; padding: 15px; border-radius: 10px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
-        .stat-num { font-size: 24px; font-weight: bold; color: #0b57d0; }
-        .stat-label { font-size: 13px; color: #666; margin-top: 5px; }
-        .quiz-btn { width: 100%; padding: 15px; background: #198754; color: white; border: none; border-radius: 10px; font-size: 18px; font-weight: bold; cursor: pointer; margin-bottom: 20px; }
-        .card { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); margin-bottom: 20px; }
-        .card h3 { margin-top: 0; color: #333; border-bottom: 2px solid #f0f2f5; padding-bottom: 10px; }
-        .chat-box { height: 220px; overflow-y: auto; border: 1px solid #e0e0e0; border-radius: 8px; padding: 10px; background: #fafafa; margin-bottom: 10px; display: flex; flex-direction: column; gap: 8px; }
-        .msg { background: #e3f2fd; padding: 8px 12px; border-radius: 8px; max-width: 85%; font-size: 14px; }
-        .msg.mine { background: #dcf8c6; align-self: flex-end; }
-        .msg-sender { font-size: 11px; font-weight: bold; color: #0b57d0; margin-bottom: 3px; }
-        .msg.mine .msg-sender { color: #2e7d32; }
-        .chat-input-area { display: flex; gap: 8px; }
-        .chat-input-area input { flex: 1; padding: 10px; border: 1px solid #ccc; border-radius: 8px; font-size: 14px; }
-        .chat-input-area button { background: #0b57d0; color: white; border: none; padding: 0 18px; border-radius: 8px; font-weight: bold; cursor: pointer; }
-        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
-        th, td { padding: 10px; text-align: left; border-bottom: 1px solid #eee; font-size: 14px; }
-        th { color: #666; }
-        .rank-1 { color: #d4af37; font-weight: bold; }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>O/L ගණිතය - Dashboard</title>
+  <style>
+    body { font-family: sans-serif; background: #f1f5f9; margin: 0; padding: 15px; display: flex; justify-content: center; }
+    .container { width: 100%; max-width: 480px; }
+    .lang-bar { display: flex; justify-content: center; gap: 8px; margin-bottom: 12px; }
+    .lang-btn { padding: 6px 14px; border-radius: 20px; border: 1px solid #1d4ed8; background: white; color: #1d4ed8; font-weight: bold; cursor: pointer; font-size: 13px; }
+    .lang-btn.active { background: #1d4ed8; color: white; }
+    .header { display: flex; justify-content: space-between; align-items: center; background: white; padding: 12px 16px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); margin-bottom: 15px; }
+    .header h3 { margin: 0; color: #0f766e; font-size: 18px; }
+    .logout-btn { background: #ef4444; color: white; border: none; padding: 8px 14px; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 13px; }
+    .id-card { background: linear-gradient(135deg, #1e40af, #2563eb); color: white; padding: 20px; border-radius: 16px; box-shadow: 0 8px 20px rgba(0,0,0,0.2); margin-bottom: 15px; transition: 0.3s; }
+    .card-top-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .id-badge { background: rgba(255,255,255,0.2); padding: 4px 10px; border-radius: 6px; font-size: 11px; font-weight: bold; }
+    .color-dots { display: flex; gap: 6px; }
+    .c-dot { width: 18px; height: 18px; border-radius: 50%; border: 2px solid white; cursor: pointer; }
+    .card-body-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .student-details { flex: 1; }
+    .student-name { font-size: 20px; font-weight: bold; margin: 4px 0 8px 0; }
+    .student-info { font-size: 13px; margin: 3px 0; opacity: 0.95; }
+    .photo-box { position: relative; width: 72px; height: 72px; border-radius: 50%; border: 3px solid rgba(255,255,255,0.8); overflow: hidden; cursor: pointer; background: rgba(255,255,255,0.15); flex-shrink: 0; }
+    .photo-box img { width: 100%; height: 100%; object-fit: cover; }
+    .cam-tag { position: absolute; bottom: 0; width: 100%; background: rgba(0,0,0,0.55); font-size: 10px; text-align: center; padding: 2px 0; color: white; }
+    .id-number { background: rgba(0,0,0,0.25); text-align: center; padding: 8px; border-radius: 8px; margin-top: 14px; font-weight: bold; font-size: 14px; }
+    .notice-card { background: #fefce8; border: 1.5px solid #fde047; padding: 14px 16px; border-radius: 14px; margin-bottom: 15px; }
+    .notice-header { font-weight: bold; color: #854d0e; font-size: 15px; margin-bottom: 6px; }
+    .notice-body { font-size: 14px; color: #422006; line-height: 1.5; white-space: pre-wrap; }
+    .admin-notice-box { margin-top: 10px; padding-top: 10px; border-top: 1px dashed #eab308; display: none; }
+    .admin-notice-input { width: 100%; padding: 8px; border: 1px solid #eab308; border-radius: 8px; font-size: 13px; box-sizing: border-box; margin-bottom: 6px; }
+    .admin-pub-btn { background: #ca8a04; color: white; border: none; padding: 7px 14px; border-radius: 8px; font-weight: bold; font-size: 13px; cursor: pointer; }
+    .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 15px; }
+    .stat-box { background: white; padding: 16px; border-radius: 14px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+    .stat-num { font-size: 28px; font-weight: bold; color: #1d4ed8; margin-bottom: 4px; }
+    .stat-label { font-size: 13px; color: #64748b; font-weight: bold; }
+    .quiz-btn { width: 100%; background: linear-gradient(135deg, #059669, #10b981); color: white; border: none; padding: 16px; border-radius: 14px; font-size: 16px; font-weight: bold; cursor: pointer; margin-bottom: 15px; }
+    .chat-card { background: white; padding: 16px; border-radius: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+    .chat-title { margin: 0 0 12px 0; font-size: 16px; color: #1e293b; }
+    .chat-box { height: 220px; overflow-y: auto; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px; background: #f8fafc; margin-bottom: 10px; }
+    .msg-item { background: #dcfce7; padding: 8px 12px; border-radius: 10px; margin-bottom: 8px; font-size: 14px; display: flex; justify-content: space-between; align-items: center; }
+    .msg-sender { font-size: 12px; font-weight: bold; color: #166534; margin-bottom: 2px; }
+    .chat-input-row { display: flex; gap: 8px; }
+    .chat-input { flex: 1; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; }
+    .send-btn { background: #2563eb; color: white; border: none; padding: 10px 16px; border-radius: 8px; font-weight: bold; cursor: pointer; }
+  </style>
 </head>
 <body>
-
 <div class="container">
-    <div class="header">
-        <h3 style="margin:0; color:#0b57d0;">📐 O/L ගණිතය</h3>
-        <button class="logout-btn" onclick="doLogout()">පිටවන්න (Logout)</button>
+  <div class="lang-bar">
+    <button class="lang-btn" id="btn-si" onclick="setDashLang('si')">සිංහල</button>
+    <button class="lang-btn" id="btn-ta" onclick="setDashLang('ta')">தமிழ்</button>
+    <button class="lang-btn" id="btn-en" onclick="setDashLang('en')">English</button>
+  </div>
+
+  <div class="header">
+    <h3 id="navTitle">📐 O/L ගණිතය</h3>
+    <button class="logout-btn" id="logoutBtn" onclick="doLogout()">පිටවන්න (Logout)</button>
+  </div>
+
+  <div class="id-card" id="studentIdCard">
+    <div class="card-top-row">
+      <div class="id-badge">O/L MATHS STUDENT ID</div>
+      <div class="color-dots">
+        <div class="c-dot" style="background:#2563eb;" onclick="changeCardTheme('linear-gradient(135deg, #1e40af, #2563eb)')"></div>
+        <div class="c-dot" style="background:#059669;" onclick="changeCardTheme('linear-gradient(135deg, #065f46, #10b981)')"></div>
+        <div class="c-dot" style="background:#7c3aed;" onclick="changeCardTheme('linear-gradient(135deg, #5b21b6, #8b5cf6)')"></div>
+        <div class="c-dot" style="background:#ea580c;" onclick="changeCardTheme('linear-gradient(135deg, #9a3412, #f97316)')"></div>
+        <div class="c-dot" style="background:#1e293b;" onclick="changeCardTheme('linear-gradient(135deg, #0f172a, #334155)')"></div>
+      </div>
     </div>
 
-    <div class="id-card">
-        <div class="id-badge">O/L MATHS STUDENT ID</div>
-        <h2 id="stName">පූරණය වෙමින්...</h2>
-        <p id="stSchool">පාසල: -</p>
-        <p id="stDistrict">දිස්ත්‍රික්කය: -</p>
-        <div class="id-number" id="stId">ID: OL-MATH-0000</div>
+    <div class="card-body-row">
+      <div class="student-details">
+        <div class="student-name" id="stName">පූරණය වෙමින්...</div>
+        <div class="student-info" id="stSchool">පාසල: -</div>
+        <div class="student-info" id="stDistrict">දිස්ත්‍රික්කය: -</div>
+      </div>
+      <div class="photo-box" onclick="document.getElementById('photoUpload').click()">
+        <img id="stPhoto" src="data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 24 24' fill='white'><path d='M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z'/></svg>" alt="Photo">
+        <div class="cam-tag">📷 Photo</div>
+      </div>
+      <input type="file" id="photoUpload" accept="image/*" style="display:none;" onchange="handlePhotoUpload(event)">
     </div>
+    <div class="id-number" id="stId">ID: OL-MATH-0000</div>
+  </div>
 
-    <div class="stats">
-        <div class="stat-box">
-            <div class="stat-num" id="stScore">0</div>
-            <div class="stat-label">මුළු ලකුණු (Total Score)</div>
-        </div>
-        <div class="stat-box">
-            <div class="stat-num" id="stQuizzes">0</div>
-            <div class="stat-label">කළ ප්‍රශ්න පත්‍ර</div>
-        </div>
+  <div class="notice-card">
+    <div class="notice-header" id="noticeTitle">📢 විශේෂ නිවේදන (Notice Board)</div>
+    <div class="notice-body" id="noticeText">නිවේදන පූරණය වෙමින්...</div>
+    <div class="admin-notice-box" id="adminNoticeBox">
+      <textarea class="admin-notice-input" id="adminNoticeInput" rows="2" placeholder="අලුත් විශේෂ නිවේදනය මෙතැන ලියන්න..."></textarea>
+      <button class="admin-pub-btn" onclick="publishNotice()">📢 නිවේදනය පළ කරන්න</button>
     </div>
+  </div>
 
-    <button class="quiz-btn" onclick="window.location.href='quiz.html'">📐 O/L ගණිතය - 01 ප්‍රශ්න පත්‍රය කරන්න</button>
-
-    <div class="card">
-        <h3>💬 ගණිත ගැටලු සාකච්ඡා කවුළුව (Chat)</h3>
-        <div class="chat-box" id="chatBox">
-            <div style="text-align:center; color:#888; font-size:13px;">පණිවිඩ පූරණය වෙමින්...</div>
-        </div>
-        <div class="chat-input-area">
-            <input type="text" id="chatInput" placeholder="ගණිත ගැටලුවක් හෝ පණිවිඩයක් ලියන්න...">
-            <button onclick="sendChat()">යවන්න</button>
-        </div>
+  <div class="stats-grid">
+    <div class="stat-box">
+      <div class="stat-num" id="totalScore">0</div>
+      <div class="stat-label" id="scoreLabel">මුළු ලකුණු (Total Score)</div>
     </div>
-
-    <div class="card">
-        <h3>🏆 වැඩිම ලකුණු ලැබූ සිසුන් (Leaderboard)</h3>
-        <table>
-            <thead>
-                <tr>
-                    <th>#</th>
-                    <th>නම</th>
-                    <th>දිස්ත්‍රික්කය</th>
-                    <th>ලකුණු</th>
-                </tr>
-            </thead>
-            <tbody id="leaderboardBody">
-                <tr><td colspan="4" style="text-align:center;">දත්ත ලබා ගනිමින්...</td></tr>
-            </tbody>
-        </table>
+    <div class="stat-box">
+      <div class="stat-num" id="papersCount">0</div>
+      <div class="stat-label" id="papersLabel">කළ ප්‍රශ්න පත්‍ර</div>
     </div>
+  </div>
+
+  <button class="quiz-btn" id="startQuizBtn" onclick="window.location.href='quiz.html'">
+    📐 O/L ගණිතය - 01 ප්‍රශ්න පත්‍රය කරන්න
+  </button>
+
+  <div class="chat-card">
+    <h4 class="chat-title" id="chatTitle">💬 ගණිත ගැටලු සාකච්ඡා කවුළුව (Chat)</h4>
+    <div class="chat-box" id="chatBox">
+      <p style="text-align:center; color:#94a3b8; font-size:13px;">පණිවිඩ පූරණය වෙමින්...</p>
+    </div>
+    <div class="chat-input-row">
+      <input type="text" class="chat-input" id="chatInput" placeholder="ඔබේ ගැටලුව හෝ පණිවිඩය ලියන්න...">
+      <button class="send-btn" id="sendBtn" onclick="sendChat()">යවන්න</button>
+    </div>
+  </div>
 </div>
-
 <script>
-    const base = "https://www." + "gstatic" + ".com/firebasejs/10.7.1/";
-    const scripts = ["firebase-app-compat.js", "firebase-auth-compat.js", "firebase-firestore-compat.js"];
-    let loadedCount = 0;
+  const dashLangData = {
+    si: { navTitle: "📐 O/L ගණිතය", logoutBtn: "පිටවන්න (Logout)", schoolPrefix: "පාසල: ", districtPrefix: "දිස්ත්‍රික්කය: ", noticeTitle: "📢 විශේෂ නිවේදන (Notice Board)", scoreLabel: "මුළු ලකුණු (Total Score)", papersLabel: "කළ ප්‍රශ්න පත්‍ර", startQuizBtn: "📐 O/L ගණිතය - 01 ප්‍රශ්න පත්‍රය කරන්න", chatTitle: "💬 ගණිත ගැටලු සාකච්ඡා කවුළුව (Chat)", chatInput: "ඔබේ ගැටලුව හෝ පණිවිඩය ලියන්න...", sendBtn: "යවන්න" },
+    ta: { navTitle: "📐 O/L கணிதம்", logoutBtn: "வெளியேறு (Logout)", schoolPrefix: "பாடசாலை: ", districtPrefix: "மாவட்டம்: ", noticeTitle: "📢 விசேட அறிவிப்புகள் (Notice Board)", scoreLabel: "மொத்த புள்ளிகள் (Total Score)", papersLabel: "செய்த வினாத்தாள்கள்", startQuizBtn: "📐 O/L கணிதம் - 01 வினாத்தாள் செய்க", chatTitle: "💬 கணித கலந்துரையாடல் சாளரம் (Chat)", chatInput: "உங்கள் கேள்வி அல்லது செய்தியை எழுதுங்கள்...", sendBtn: "அனுப்பு" },
+    en: { navTitle: "📐 O/L Mathematics", logoutBtn: "Logout", schoolPrefix: "School: ", districtPrefix: "District: ", noticeTitle: "📢 Special Announcements", scoreLabel: "Total Score", papersLabel: "Completed Papers", startQuizBtn: "📐 Start O/L Maths - Paper 01", chatTitle: "💬 Maths Discussion Chat", chatInput: "Type your question or message...", sendBtn: "Send" }
+  };
 
-    scripts.forEach(file => {
-        let s = document.createElement('script');
-        s.src = base + file;
-        s.async = false;
-        s.onload = () => {
-            loadedCount++;
-            if (loadedCount === 3) initFB();
-        };
-        document.head.appendChild(s);
+  let currentLang = localStorage.getItem("selectedLang") || "si";
+  let userSchool = "-", userDistrict = "-", currentUid = null, db, auth, senderDisplay = "Student";
+
+  function changeCardTheme(gradient) {
+    document.getElementById("studentIdCard").style.background = gradient;
+    localStorage.setItem("idCardColor", gradient);
+    if (db && currentUid) db.collection("students").doc(currentUid).update({ cardColor: gradient });
+  }
+
+  function handlePhotoUpload(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const img = new Image();
+      img.onload = function() {
+        const canvas = document.createElement("canvas");
+        canvas.width = 150; canvas.height = 150;
+        canvas.getContext("2d").drawImage(img, 0, 0, 150, 150);
+        const compressed = canvas.toDataURL("image/jpeg", 0.7);
+        document.getElementById("stPhoto").src = compressed;
+        if (db && currentUid) db.collection("students").doc(currentUid).update({ photo: compressed });
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function setDashLang(lang) {
+    currentLang = lang;
+    localStorage.setItem("selectedLang", lang);
+    const t = dashLangData[lang];
+    document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('btn-' + lang).classList.add('active');
+    document.getElementById("navTitle").innerText = t.navTitle;
+    document.getElementById("logoutBtn").innerText = t.logoutBtn;
+    document.getElementById("stSchool").innerText = t.schoolPrefix + userSchool;
+    document.getElementById("stDistrict").innerText = t.districtPrefix + userDistrict;
+    document.getElementById("noticeTitle").innerText = t.noticeTitle;
+    document.getElementById("scoreLabel").innerText = t.scoreLabel;
+    document.getElementById("papersLabel").innerText = t.papersLabel;
+    document.getElementById("startQuizBtn").innerText = t.startQuizBtn;
+    document.getElementById("chatTitle").innerText = t.chatTitle;
+    document.getElementById("chatInput").placeholder = t.chatInput;
+    document.getElementById("sendBtn").innerText = t.sendBtn;
+  }
+
+  const base = "https://www." + "gstatic" + ".com/firebasejs/10.7.1/";
+  const scripts = ["firebase-app-compat.js", "firebase-auth-compat.js", "firebase-firestore-compat.js"];
+  let loaded = 0;
+  scripts.forEach(file => {
+    let s = document.createElement('script');
+    s.src = base + file; s.async = false;
+    s.onload = () => { loaded++; if (loaded === scripts.length) initDashboard(); };
+    document.head.appendChild(s);
+  });
+
+  function initDashboard() {
+    const firebaseConfig = {
+      apiKey: "AIzaSyA5lAa5ENufPeqKsZ2fGwFvKDcWBR2Itwg",
+      authDomain: "al-accounting-ba07f." + "firebaseapp" + ".com",
+      projectId: "al-accounting-ba07f",
+      storageBucket: "al-accounting-ba07f." + "firebasestorage" + ".app",
+      messagingSenderId: "362474589768",
+      appId: "1:362474589768:web:1270d78fc12bf46725927d",
+      measurementId: "G-VLX4G8DDNM"
+    };
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    auth = firebase.auth(); db = firebase.firestore();
+    const savedColor = localStorage.getItem("idCardColor");
+    if (savedColor) document.getElementById("studentIdCard").style.background = savedColor;
+    setDashLang(currentLang);
+
+    auth.onAuthStateChanged(user => {
+      if (user) {
+        currentUid = user.uid;
+        const shortId = user.uid.substring(0, 4).toUpperCase();
+        if (shortId === "4283") document.getElementById("adminNoticeBox").style.display = "block";
+        db.collection("students").doc(user.uid).get().then(doc => {
+          if (doc.exists) {
+            const d = doc.data();
+            document.getElementById("stName").innerText = d.name || "Student";
+            userSchool = d.school || "-"; userDistrict = d.district || "-";
+            senderDisplay = d.name + " (" + userDistrict + ")";
+            setDashLang(currentLang);
+            document.getElementById("stId").innerText = "ID: OL-MATH-" + shortId;
+            document.getElementById("totalScore").innerText = d.score || 0;
+            document.getElementById("papersCount").innerText = d.quizzesCompleted || 0;
+            if (d.cardColor) document.getElementById("studentIdCard").style.background = d.cardColor;
+            if (d.photo) document.getElementById("stPhoto").src = d.photo;
+            if (d.isAdmin) document.getElementById("adminNoticeBox").style.display = "block";
+          }
+        });
+        loadNotice(); loadChat();
+      } else { window.location.href = "index.html"; }
     });
+  }
 
-    let auth = null;
-    let db = null;
-    let currentStudent = null;
-    let currentUid = null;
+  function loadNotice() {
+    db.collection("announcements").doc("latest").onSnapshot(doc => {
+      document.getElementById("noticeText").innerText = (doc.exists && doc.data().text) ? doc.data().text : "O/L ගණිතය Online Quiz පද්ධතියට සාදරයෙන් පිළිගනිමු!";
+    });
+  }
 
-    function initFB() {
-        const firebaseConfig = {
-            apiKey: "AIzaSyA5lAa5ENufPeqKsZ2fGwFvKDcWBR2Itwg",
-            authDomain: "https://firebaseapp.com",
-            projectId: "al-accounting-ba07f",
-            storageBucket: "al-accounting-ba07f.firebasestorage.app",
-            messagingSenderId: "362474589768",
-            appId: "1:362474589768:web:1270d78fc12bf46725927d",
-            measurementId: "G-VLX4G8DDNM"
-        };
-        firebase.initializeApp(firebaseConfig);
-        auth = firebase.auth();
-        db = firebase.firestore();
+  function publishNotice() {
+    const inp = document.getElementById("adminNoticeInput");
+    if (!inp.value.trim() || !db) return;
+    db.collection("announcements").doc("latest").set({ text: inp.value.trim(), updatedAt: firebase.firestore.FieldValue.serverTimestamp() }).then(() => { inp.value = ""; alert("නිවේදනය පළ කළා!"); });
+  }
 
-        auth.onAuthStateChanged((user) => {
-            if (user) {
-                currentUid = user.uid;
-                db.collection("students").doc(user.uid).get().then((docSnap) => {
-                    if (docSnap.exists) {
-                        currentStudent = docSnap.data();
-                        document.getElementById('stName').innerText = currentStudent.name;
-                        document.getElementById('stSchool').innerText = "පාසල: " + currentStudent.school;
-                        document.getElementById('stDistrict').innerText = "දිස්ත්‍රික්කය: " + currentStudent.district;
-                        document.getElementById('stId').innerText = "ID: " + currentStudent.studentId;
-                        document.getElementById('stScore').innerText = currentStudent.totalScore || 0;
-                        document.getElementById('stQuizzes').innerText = currentStudent.quizzesCompleted || 0;
-                    }
-                });
-                loadLeaderboard();
-                listenToChat();
-            } else {
-                window.location.href = "index.html";
-            }
-        });
-    }
+  function loadChat() {
+    db.collection("maths_chat").orderBy("timestamp", "asc").onSnapshot(snap => {
+      const box = document.getElementById("chatBox"); box.innerHTML = "";
+      const isAdmin = currentUid && (currentUid.substring(0, 4).toUpperCase() === "4283");
+      snap.forEach(doc => {
+        const m = doc.data(); const div = document.createElement("div"); div.className = "msg-item";
+        let delBtn = (isAdmin || (currentUid && m.uid === currentUid)) ? '<button onclick="deleteMsg(\'' + doc.id + '\')" style="background:none; border:none; cursor:pointer; font-size:15px; color:#dc2626;">🗑️</button>' : '';
+        div.innerHTML = '<div><div class="msg-sender">' + m.sender + '</div><div>' + m.text + '</div></div>' + delBtn;
+        box.appendChild(div);
+      });
+      box.scrollTop = box.scrollHeight;
+    });
+  }
 
-    function listenToChat() {
-        db.collection("messages").orderBy("timestamp", "asc").limit(30).onSnapshot((snapshot) => {
-            const chatBox = document.getElementById('chatBox');
-            chatBox.innerHTML = "";
-            snapshot.forEach((doc) => {
-                const m = doc.data();
-                const isMine = m.uid === currentUid;
-                const div = document.createElement('div');
-                div.className = "msg" + (isMine ? " mine" : "");
-                div.innerHTML = `<div class="msg-sender">${m.senderName} (${m.district})</div>${m.text}`;
-                chatBox.appendChild(div);
-            });
-            chatBox.scrollTop = chatBox.scrollHeight;
-        });
-    }
+  function deleteMsg(msgId) {
+    if (confirm("මෙම පණිවිඩය මකා දැමීමට අවශ්‍යද?")) db.collection("maths_chat").doc(msgId).delete();
+  }
 
-    function sendChat() {
-        const input = document.getElementById('chatInput');
-        const text = input.value.trim();
-        if (!text || !currentStudent) return;
-        input.value = "";
-        db.collection("messages").add({
-            uid: currentUid,
-            senderName: currentStudent.name,
-            district: currentStudent.district,
-            text: text,
-            timestamp: firebase.firestore.FieldValue.serverTimestamp()
-        });
-    }
+  function sendChat() {
+    const inp = document.getElementById("chatInput");
+    if (!inp.value.trim() || !db) return;
+    db.collection("maths_chat").add({ uid: currentUid, sender: senderDisplay, text: inp.value.trim(), timestamp: firebase.firestore.FieldValue.serverTimestamp() });
+    inp.value = "";
+  }
 
-    function loadLeaderboard() {
-        db.collection("students").orderBy("totalScore", "desc").limit(10).get().then((querySnapshot) => {
-            const tbody = document.getElementById('leaderboardBody');
-            tbody.innerHTML = "";
-            let rank = 1;
-            querySnapshot.forEach((doc) => {
-                const st = doc.data();
-                const row = `<tr>
-                    <td class="${rank === 1 ? 'rank-1' : ''}">${rank === 1 ? '🥇 1' : rank}</td>
-                    <td>${st.name}</td>
-                    <td>${st.district}</td>
-                    <td><strong>${st.totalScore || 0}</strong></td>
-                </tr>`;
-                tbody.innerHTML += row;
-                rank++;
-            });
-        });
-    }
-
-    function doLogout() {
-        if(auth) auth.signOut().then(() => { window.location.href = "index.html"; });
-    }
+  function doLogout() { if (auth) auth.signOut().then(() => window.location.href = "index.html"); }
 </script>
-
 </body>
 </html>
