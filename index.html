@@ -41,7 +41,11 @@
     <input type="text" id="regDistrict" placeholder="දිස්ත්‍රික්කය (උදා: අනුරාධපුර)">
     <input type="tel" id="regPhone" placeholder="WhatsApp දුරකථන අංකය">
     <input type="email" id="regEmail" placeholder="Email ලිපිනය">
-    <input type="password" id="regPass" placeholder="මුරපදය (අකුරු 6කට වැඩි)">
+<div style="position: relative; width: 100%;">
+  <input type="password" id="regPass" placeholder="මුරපදය (අකුරු 6කට වැඩි)" style="padding-right: 40px; box-sizing: border-box;">
+  <span onclick="togglePass('regPass', this)" style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); cursor: pointer; font-size: 18px; user-select: none;">👁️</span>
+</div>
+
     <button type="button" class="btn" id="regBtn" onclick="doRegister()">ලියාපදිංචි වන්න (Register)</button>
     <div class="toggle" onclick="showLog()">දැනටමත් ගිණුමක් තිබේද? Login වන්න</div>
     <div class="msg" id="regStatusMsg"></div>
