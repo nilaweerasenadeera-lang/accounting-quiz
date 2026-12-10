@@ -21,7 +21,11 @@
     <h2>📐 O/L ගණිතය</h2>
     <p class="sub">ශිෂ්‍ය පිවිසුම (Student Login)</p>
     <input type="email" id="loginEmail" placeholder="ඔබේ Email ලිපිනය">
-    <input type="password" id="loginPass" placeholder="මුරපදය (Password)">
+<div style="position: relative; width: 100%;">
+  <input type="password" id="loginPass" placeholder="මුරපදය (Password)" style="padding-right: 40px; box-sizing: border-box;">
+  <span onclick="togglePass('loginPass', this)" style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); cursor: pointer; font-size: 18px; user-select: none;">👁️</span>
+</div>
+
     <button type="button" class="btn" id="loginBtn" onclick="doLogin()">ඇතුළු වන්න (Login)</button>  
     <div class="toggle" onclick="resetPassword()" style="margin-top: 12px; color: #2563eb;">මුරපදය අමතකද? (Forgot Password?)</div>
 
