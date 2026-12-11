@@ -41,19 +41,27 @@
     .stat-label { font-size: 13px; color: #64748b; font-weight: bold; }
     .paper-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .quiz-btn { width: 100%; background: linear-gradient(135deg, #059669, #10b981); color: white; border: none; padding: 14px; border-radius: 12px; font-size: 14px; font-weight: bold; cursor: pointer; }
-    .leader-scroll { max-height: 320px; overflow-y: auto; padding-right: 4px; }
+    .leader-scroll { max-height: 280px; overflow-y: auto; padding-right: 4px; }
     .leader-row { display: flex; justify-content: space-between; align-items: center; padding: 9px 10px; border-radius: 8px; margin-bottom: 6px; font-size: 13.5px; background: #f8fafc; border: 1px solid #e2e8f0; }
     .rank-1 { background: linear-gradient(135deg, #fef08a, #fde047); border: 1.5px solid #eab308; font-weight: bold; color: #713f12; }
     .rank-2 { background: linear-gradient(135deg, #f1f5f9, #e2e8f0); border: 1.5px solid #94a3b8; font-weight: bold; color: #1e293b; }
     .rank-3 { background: linear-gradient(135deg, #ffedd5, #fed7aa); border: 1.5px solid #f97316; font-weight: bold; color: #7c2d12; }
     .rank-top10 { background: #eff6ff; border-left: 4px solid #2563eb; font-weight: 600; color: #1e3a8a; }
     .top10-badge { background: #2563eb; color: white; font-size: 10px; padding: 2px 6px; border-radius: 10px; margin-left: 5px; }
-    .chat-box { height: 220px; overflow-y: auto; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px; background: #f8fafc; margin-bottom: 10px; }
-    .msg-item { background: #dcfce7; padding: 8px 12px; border-radius: 10px; margin-bottom: 8px; font-size: 14px; display: flex; justify-content: space-between; align-items: center; }
-    .msg-sender { font-size: 12px; font-weight: bold; color: #166534; margin-bottom: 2px; }
+    .chat-tabs { display: flex; gap: 8px; margin-bottom: 10px; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; }
+    .c-tab { flex: 1; padding: 9px; border: none; border-radius: 8px; font-weight: bold; font-size: 13px; cursor: pointer; background: #f1f5f9; color: #475569; }
+    .c-tab.active { background: #075e54; color: white; }
+    .chat-box { height: 230px; overflow-y: auto; border: 1px solid #cbd5e1; border-radius: 10px; padding: 10px; background: #efeae2; margin-bottom: 10px; display: flex; flex-direction: column; }
+    .msg-item { background: #ffffff; padding: 8px 12px; border-radius: 10px; margin-bottom: 8px; font-size: 14px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 1px 2px rgba(0,0,0,0.1); }
+    .msg-sender { font-size: 11.5px; font-weight: bold; color: #075e54; margin-bottom: 2px; }
+    .wa-select { width: 100%; padding: 9px; border: 1.5px solid #128c7e; border-radius: 8px; margin-bottom: 8px; font-size: 13.5px; font-weight: bold; background: #f0fdf4; color: #065f46; }
+    .wa-bubble { max-width: 78%; padding: 8px 12px; border-radius: 12px; margin-bottom: 8px; font-size: 13.5px; position: relative; word-wrap: break-word; box-shadow: 0 1px 2px rgba(0,0,0,0.12); }
+    .wa-me { align-self: flex-end; background: #dcf8c6; color: #1e293b; border-bottom-right-radius: 2px; }
+    .wa-other { align-self: flex-start; background: #ffffff; color: #1e293b; border-bottom-left-radius: 2px; }
+    .wa-meta { font-size: 10px; color: #64748b; text-align: right; margin-top: 3px; display: flex; justify-content: flex-end; align-items: center; gap: 5px; }
     .chat-input-row { display: flex; gap: 8px; }
-    .chat-input { flex: 1; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; }
-    .send-btn { background: #2563eb; color: white; border: none; padding: 10px 16px; border-radius: 8px; font-weight: bold; cursor: pointer; }
+    .chat-input { flex: 1; padding: 10px; border: 1px solid #cbd5e1; border-radius: 20px; font-size: 14px; outline: none; }
+    .send-btn { background: #128c7e; color: white; border: none; padding: 10px 16px; border-radius: 20px; font-weight: bold; cursor: pointer; }
   </style>
 </head>
 <body>
@@ -63,12 +71,10 @@
     <button class="lang-btn" id="btn-ta" onclick="setDashLang('ta')">தமிழ்</button>
     <button class="lang-btn" id="btn-en" onclick="setDashLang('en')">English</button>
   </div>
-
   <div class="header">
     <h3 id="navTitle">📐 O/L ගණිතය</h3>
     <button class="logout-btn" id="logoutBtn" onclick="doLogout()">පිටවන්න (Logout)</button>
   </div>
-
   <div class="id-card" id="studentIdCard">
     <div class="card-top-row">
       <div class="id-badge">O/L MATHS STUDENT ID</div>
@@ -80,7 +86,6 @@
         <div class="c-dot" style="background:#1e293b;" onclick="changeCardTheme('linear-gradient(135deg, #0f172a, #334155)')"></div>
       </div>
     </div>
-
     <div class="card-body-row">
       <div class="student-details">
         <div class="student-name" id="stName">පූරණය වෙමින්...</div>
@@ -136,30 +141,51 @@
   </div>
 
   <div class="card-box">
-    <h4 class="box-title" id="chatTitle">💬 ගණිත ගැටලු සාකච්ඡා කවුළුව (Chat)</h4>
-    <div class="chat-box" id="chatBox">
-      <p style="text-align:center; color:#94a3b8; font-size:13px;">පණිවිඩ පූරණය වෙමින්...</p>
+    <div class="chat-tabs">
+      <button class="c-tab active" id="tabPub" onclick="switchChatTab('public')">💬 පොදු Chat</button>
+      <button class="c-tab" id="tabPriv" onclick="switchChatTab('private')">🔒 පෞද්ගලික Chat</button>
     </div>
-    <div class="chat-input-row">
-      <input type="text" class="chat-input" id="chatInput" placeholder="ඔබේ ගැටලුව හෝ පණිවිඩය ලියන්න...">
-      <button class="send-btn" id="sendBtn" onclick="sendChat()">යවන්න</button>
+    <div id="publicChatSection">
+      <div class="chat-box" id="chatBox"></div>
+      <div class="chat-input-row">
+        <input type="text" class="chat-input" id="chatInput" placeholder="පොදු සංවාදයට ලියන්න...">
+        <button class="send-btn" id="sendBtn" onclick="sendChat()">යවන්න</button>
+      </div>
+    </div>
+    <div id="privateChatSection" style="display:none;">
+      <select class="wa-select" id="privRecipient" onchange="loadPrivateMessages()">
+        <option value="ADMIN">👨‍🏫 ගුරුතුමාට (Admin / Teacher)</option>
+      </select>
+      <div class="chat-box" id="privChatBox">
+        <p style="text-align:center; color:#64748b; font-size:12px;">කතා කිරීමට කෙනෙකු තෝරන්න...</p>
+      </div>
+      <div class="chat-input-row">
+        <input type="text" class="chat-input" id="privInput" placeholder="පෞද්ගලික පණිවිඩය ලියන්න...">
+        <button class="send-btn" onclick="sendPrivateMsg()">➤</button>
+      </div>
     </div>
   </div>
 </div>
 
 <script>
   const ADMIN_EMAIL = "admin@maths.lk"; // ඔබගේ සැබෑ Admin Email ලිපිනය මෙතැනට දමන්න
-
   const dashLangData = {
-    si: { navTitle: "📐 O/L ගණිතය", logoutBtn: "පිටවන්න (Logout)", schoolPrefix: "පාසල: ", districtPrefix: "දිස්ත්‍රික්කය: ", noticeTitle: "📢 විශේෂ නිවේදන (Notice Board)", graphTitle: "📈 ප්‍රගති ප්‍රස්තාරය (Progress Graph)", scoreLabel: "මුළු ලකුණු (Total Score)", papersLabel: "කළ ප්‍රශ්න පත්‍ර", selectPaperTitle: "📝 ප්‍රශ්න පත්‍ර තෝරන්න", leaderTitle: "🏆 සියලුම ශිෂ්‍යයන්ගේ ලකුණු (Leaderboard)", chatTitle: "💬 ගණිත ගැටලු සාකච්ඡා කවුළුව (Chat)", chatInput: "ඔබේ ගැටලුව හෝ පණිවිඩය ලියන්න...", sendBtn: "යවන්න" },
-    ta: { navTitle: "📐 O/L கணிதம்", logoutBtn: "வெளியேறு (Logout)", schoolPrefix: "பாடசாலை: ", districtPrefix: "மாவட்டம்: ", noticeTitle: "📢 விசேட அறிவிப்புகள் (Notice Board)", graphTitle: "📈 முன்னேற்ற வரைபடம் (Progress)", scoreLabel: "மொத்த புள்ளிகள் (Total Score)", papersLabel: "செய்த வினாத்தாள்கள்", selectPaperTitle: "📝 வினாத்தாள்களைத் தேர்ந்தெடுக்கவும்", leaderTitle: "🏆 அனைத்து மாணவர்களின் புள்ளிகள்", chatTitle: "💬 கணித கலந்துரையாடல் சாளரம் (Chat)", chatInput: "உங்கள் கேள்வி அல்லது செய்தியை எழுதுங்கள்...", sendBtn: "அனுப்பு" },
-    en: { navTitle: "📐 O/L Mathematics", logoutBtn: "Logout", schoolPrefix: "School: ", districtPrefix: "District: ", noticeTitle: "📢 Special Announcements", graphTitle: "📈 Progress Line Graph", scoreLabel: "Total Score", papersLabel: "Completed Papers", selectPaperTitle: "📝 Select Question Paper", leaderTitle: "🏆 All Students Scoreboard", chatTitle: "💬 Maths Discussion Chat", chatInput: "Type your question or message...", sendBtn: "Send" }
+    si: { navTitle: "📐 O/L ගණිතය", logoutBtn: "පිටවන්න (Logout)", schoolPrefix: "පාසල: ", districtPrefix: "දිස්ත්‍රික්කය: ", noticeTitle: "📢 විශේෂ නිවේදන (Notice Board)", graphTitle: "📈 ප්‍රගති ප්‍රස්තාරය (Progress Graph)", scoreLabel: "මුළු ලකුණු (Total Score)", papersLabel: "කළ ප්‍රශ්න පත්‍ර", selectPaperTitle: "📝 ප්‍රශ්න පත්‍ර තෝරන්න", leaderTitle: "🏆 සියලුම ශිෂ්‍යයන්ගේ ලකුණු (Leaderboard)", tabPub: "💬 පොදු Chat", tabPriv: "🔒 පෞද්ගලික Chat", chatInput: "පොදු සංවාදයට ලියන්න...", sendBtn: "යවන්න" },
+    ta: { navTitle: "📐 O/L கணிதம்", logoutBtn: "வெளியேறு (Logout)", schoolPrefix: "பாடசாலை: ", districtPrefix: "மாவட்டம்: ", noticeTitle: "📢 விசேட அறிவிப்புகள் (Notice Board)", graphTitle: "📈 முன்னேற்ற வரைபடம் (Progress)", scoreLabel: "மொத்த புள்ளிகள் (Total Score)", papersLabel: "செய்த வினாத்தாள்கள்", selectPaperTitle: "📝 வினாத்தாள்களைத் தேர்ந்தெடுக்கவும்", leaderTitle: "🏆 அனைத்து மாணவர்களின் புள்ளிகள்", tabPub: "💬 பொது அரட்டை", tabPriv: "🔒 தனிப்பட்ட அரட்டை", chatInput: "பொது அரட்டையில் எழுதுங்கள்...", sendBtn: "அனுப்பு" },
+    en: { navTitle: "📐 O/L Mathematics", logoutBtn: "Logout", schoolPrefix: "School: ", districtPrefix: "District: ", noticeTitle: "📢 Special Announcements", graphTitle: "📈 Progress Line Graph", scoreLabel: "Total Score", papersLabel: "Completed Papers", selectPaperTitle: "📝 Select Question Paper", leaderTitle: "🏆 All Students Scoreboard", tabPub: "💬 Public Chat", tabPriv: "🔒 Private Chat", chatInput: "Message public group...", sendBtn: "Send" }
   };
-
   let currentLang = localStorage.getItem("selectedLang") || "si";
-  let userSchool = "-", userDistrict = "-", currentUid = null, isUserAdmin = false, db, auth, senderDisplay = "Student";
+  let userSchool = "-", userDistrict = "-", currentUid = null, isUserAdmin = false, db, auth, senderDisplay = "Student", unsubPriv = null;
 
   function openPaper(paperId) { window.location.href = "quiz.html?paper=" + paperId; }
+
+  function switchChatTab(tab) {
+    document.getElementById("tabPub").classList.toggle("active", tab === "public");
+    document.getElementById("tabPriv").classList.toggle("active", tab === "private");
+    document.getElementById("publicChatSection").style.display = (tab === "public") ? "block" : "none";
+    document.getElementById("privateChatSection").style.display = (tab === "private") ? "block" : "none";
+    if (tab === "private") loadPrivateMessages();
+  }
 
   function changeCardTheme(gradient) {
     document.getElementById("studentIdCard").style.background = gradient;
@@ -202,23 +228,21 @@
     document.getElementById("papersLabel").innerText = t.papersLabel;
     document.getElementById("selectPaperTitle").innerText = t.selectPaperTitle;
     document.getElementById("leaderTitle").innerText = t.leaderTitle;
-    document.getElementById("chatTitle").innerText = t.chatTitle;
+    document.getElementById("tabPub").innerText = t.tabPub;
+    document.getElementById("tabPriv").innerText = t.tabPriv;
     document.getElementById("chatInput").placeholder = t.chatInput;
     document.getElementById("sendBtn").innerText = t.sendBtn;
   }
-     const base = "https://www." + "gstatic" + ".com/firebasejs/10.7.1/";
+
+  const base = "https://www." + "gstatic" + ".com/firebasejs/10.7.1/";
   const scripts = new Array("firebase-app-compat.js", "firebase-auth-compat.js", "firebase-firestore-compat.js");
-  
   function loadScript(i) {
     if (i >= scripts.length) { initDashboard(); return; }
-    let s = document.createElement('script');
-    s.src = base + scripts[i];
-    s.onload = () => loadScript(i + 1);
-    document.head.appendChild(s);
+    let s = document.createElement('script'); s.src = base + scripts[i];
+    s.onload = () => loadScript(i + 1); document.head.appendChild(s);
   }
   loadScript(0);
 
-  // පිටුව විවෘත වූ සැණින් Cache එකෙන් දත්ත පෙන්වීම (Instant Load)
   function showCachedData() {
     const cachedUser = localStorage.getItem("dash_user_cache");
     if (cachedUser) {
@@ -278,19 +302,11 @@
             if (d.isAdmin) { isUserAdmin = true; document.getElementById("adminNoticeBox").style.display = "block"; }
             
             const p = d.papers || {};
-            paperScores = new Array(
-              p.paper1 !== undefined ? p.paper1 : (d.score || 0),
-              p.paper2 || 0,
-              p.paper3 || 0,
-              p.paper4 || 0
-            );
+            paperScores = new Array(p.paper1 !== undefined ? p.paper1 : (d.score || 0), p.paper2 || 0, p.paper3 || 0, p.paper4 || 0);
             setDashLang(currentLang);
-
-            // Cache එක Update කිරීම
             localStorage.setItem("dash_user_cache", JSON.stringify({
-              name: d.name, school: userSchool, district: userDistrict,
-              stId: fullId, score: d.score || 0, quizzesCompleted: d.quizzesCompleted || 0,
-              photo: d.photo || "", paperScores: paperScores
+              name: d.name, school: userSchool, district: userDistrict, stId: fullId,
+              score: d.score || 0, quizzesCompleted: d.quizzesCompleted || 0, photo: d.photo || "", paperScores: paperScores
             }));
           }
           drawProgressChart(paperScores);
@@ -299,42 +315,31 @@
       } else { window.location.href = "index.html"; }
     });
   }
-
   function drawProgressChart(marks) {
     const canvas = document.getElementById("progressChart");
     const ctx = canvas.getContext("2d");
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-
     const left = 50, right = canvas.width - 55, top = 30, bottom = canvas.height - 35;
-    const w = right - left, h = bottom - top;
-    const maxMark = 15;
+    const w = right - left, h = bottom - top, maxMark = 15;
 
     ctx.strokeStyle = "#1e293b"; ctx.fillStyle = "#1e293b"; ctx.lineWidth = 2;
-
     ctx.beginPath(); ctx.moveTo(left, bottom); ctx.lineTo(left, top - 12); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(left, top - 16); ctx.lineTo(left - 5, top - 6); ctx.lineTo(left + 5, top - 6); ctx.closePath(); ctx.fill();
-    ctx.font = "bold 12px sans-serif";
-    ctx.fillText("ලකුණු", left - 35, top - 16);
+    ctx.font = "bold 12px sans-serif"; ctx.fillText("ලකුණු", left - 35, top - 16);
 
     ctx.beginPath(); ctx.moveTo(left, bottom); ctx.lineTo(right + 12, bottom); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(right + 16, bottom); ctx.lineTo(right + 6, bottom - 5); ctx.lineTo(right + 6, bottom + 5); ctx.closePath(); ctx.fill();
     ctx.fillText("පේපර", right + 12, bottom + 15);
 
     ctx.font = "12px sans-serif";
-    const yMarks = new Array(5, 10, 15);
-    yMarks.forEach(val => {
+    new Array(5, 10, 15).forEach(val => {
       const y = bottom - (val / maxMark) * h;
       ctx.fillText(val, left - 25, y + 4);
       ctx.beginPath(); ctx.moveTo(left - 5, y); ctx.lineTo(left, y); ctx.stroke();
     });
 
     const stepX = w / 4;
-    const pts = marks.map((m, i) => ({
-      x: left + (i + 1) * stepX,
-      y: bottom - (Math.min(m, 15) / maxMark) * h,
-      val: m
-    }));
-
+    const pts = marks.map((m, i) => ({ x: left + (i + 1) * stepX, y: bottom - (Math.min(m, 15) / maxMark) * h, val: m }));
     ctx.strokeStyle = "#1d4ed8"; ctx.lineWidth = 2.5;
     ctx.beginPath();
     pts.forEach((p, i) => { if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y); });
@@ -345,7 +350,6 @@
       ctx.beginPath(); ctx.moveTo(p.x, bottom); ctx.lineTo(p.x, bottom + 5); ctx.stroke();
       ctx.fillStyle = "#1e293b"; ctx.font = "bold 12px sans-serif";
       ctx.fillText(i + 1, p.x - 4, bottom + 18);
-
       ctx.fillStyle = "#dc2626";
       ctx.beginPath(); ctx.arc(p.x, p.y, 4.5, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = "#1d4ed8";
@@ -356,13 +360,17 @@
   function loadLeaderboard() {
     db.collection("students").orderBy("score", "desc").onSnapshot(snap => {
       const box = document.getElementById("leaderboardBox");
+      const sel = document.getElementById("privRecipient");
+      const prevVal = sel.value;
+      let selHtml = isUserAdmin ? '' : '<option value="ADMIN">👨‍🏫 ගුරුතුමාට (Admin / Teacher)</option>';
       let html = "", rank = 1;
+
       snap.forEach(doc => {
         const d = doc.data();
-        let rowClass = "leader-row";
-        let rankBadge = "#" + rank;
-        let extraTag = "";
-
+        if (doc.id !== currentUid) {
+          selHtml += '<option value="' + doc.id + '">👤 ' + (d.name || "Student") + ' (' + (d.district || "-") + ')</option>';
+        }
+        let rowClass = "leader-row", rankBadge = "#" + rank, extraTag = "";
         if (rank === 1) { rowClass += " rank-1"; rankBadge = "🥇 1"; }
         else if (rank === 2) { rowClass += " rank-2"; rankBadge = "🥈 2"; }
         else if (rank === 3) { rowClass += " rank-3"; rankBadge = "🥉 3"; }
@@ -372,10 +380,56 @@
         html += '<div class="' + rowClass + '"><span><b>' + rankBadge + '</b> &nbsp;' + (d.name || "Student") + isMe + ' <small style="opacity:0.75;">(' + (d.district || "-") + ')</small>' + extraTag + '</span><span style="font-weight:bold;">' + (d.score || 0) + '</span></div>';
         rank++;
       });
+
+      sel.innerHTML = selHtml;
+      if (prevVal) sel.value = prevVal;
       const finalHtml = html || "<p style='font-size:13px; color:#94a3b8;'>තවම ලකුණු වාර්තා වී නොමැත.</p>";
       box.innerHTML = finalHtml;
       localStorage.setItem("dash_leader_cache", finalHtml);
     });
+  }
+
+  function getRoomId(otherId) {
+    const myKey = isUserAdmin ? "ADMIN" : currentUid;
+    return (myKey < otherId) ? (myKey + "_" + otherId) : (otherId + "_" + myKey);
+  }
+
+  function loadPrivateMessages() {
+    if (!db || !currentUid) return;
+    const otherId = document.getElementById("privRecipient").value;
+    if (!otherId) return;
+    const roomId = getRoomId(otherId);
+    if (unsubPriv) unsubPriv();
+    unsubPriv = db.collection("private_chats").doc(roomId).collection("messages").orderBy("timestamp", "asc").onSnapshot(snap => {
+      const box = document.getElementById("privChatBox"); box.innerHTML = "";
+      if (snap.empty) { box.innerHTML = "<p style='text-align:center; color:#64748b; font-size:12px; margin-top:70px;'>පෞද්ගලික සංවාදය ආරම්භ කරන්න 👋</p>"; return; }
+      snap.forEach(doc => {
+        const m = doc.data(); const isMe = (m.senderUid === currentUid);
+        const div = document.createElement("div"); div.className = "wa-bubble " + (isMe ? "wa-me" : "wa-other");
+        const delBtn = isMe ? '<span onclick="delPrivMsg(\'' + roomId + '\',\'' + doc.id + '\')" style="cursor:pointer; color:#ef4444;">🗑️</span>' : '';
+        div.innerHTML = (!isMe ? '<div style="font-size:11px; font-weight:bold; color:#075e54;">' + m.senderName + '</div>' : '') + '<div>' + m.text + '</div><div class="wa-meta"><span>' + (m.timeStr || '') + ' ✓✓</span>' + delBtn + '</div>';
+        box.appendChild(div);
+      });
+      box.scrollTop = box.scrollHeight;
+    });
+  }
+
+  function sendPrivateMsg() {
+    const inp = document.getElementById("privInput");
+    const otherId = document.getElementById("privRecipient").value;
+    if (!inp.value.trim() || !db || !otherId) return;
+    const roomId = getRoomId(otherId);
+    const now = new Date();
+    const timeStr = now.getHours().toString().padStart(2, '0') + ":" + now.getMinutes().toString().padStart(2, '0');
+    db.collection("private_chats").doc(roomId).collection("messages").add({
+      senderUid: currentUid, senderName: isUserAdmin ? "👨‍🏫 ගුරුතුමා (Admin)" : senderDisplay,
+      text: inp.value.trim(), timeStr: timeStr, timestamp: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    inp.value = "";
+  }
+
+  function delPrivMsg(roomId, msgId) {
+    if (confirm("මෙම පෞද්ගලික පණිවිඩය මකන්නද?")) db.collection("private_chats").doc(roomId).collection("messages").doc(msgId).delete();
   }
 
   function loadNotice() {
@@ -417,9 +471,11 @@
     inp.value = "";
   }
 
-  function doLogout() { 
+  function doLogout() {
     localStorage.removeItem("dash_user_cache");
-    if (auth) auth.signOut().then(() => window.location.href = "index.html"); 
+    if (auth) auth.signOut().then(() => window.location.href = "index.html");
   }
 </script>
 </body>
+</html>
+
