@@ -140,18 +140,22 @@
     <div class="leader-scroll" id="leaderboardBox"><p style="font-size:13px; color:#94a3b8;">පූරණය වෙමින්...</p></div>
   </div>
 
-  <div class="card-box">
+    <div class="card-box">
     <div class="chat-tabs">
       <button class="c-tab active" id="tabPub" onclick="switchChatTab('public')">💬 පොදු Chat</button>
       <button class="c-tab" id="tabPriv" onclick="switchChatTab('private')">🔒 පෞද්ගලික Chat</button>
     </div>
+
     <div id="publicChatSection">
       <div class="chat-box" id="chatBox"></div>
       <div class="chat-input-row">
+        <input type="file" id="pubPhotoInp" accept="image/*" style="display:none;" onchange="sendPhotoChat('public', event)">
+        <button onclick="document.getElementById('pubPhotoInp').click()" style="background:#e2e8f0; border:none; padding:8px 11px; border-radius:50%; cursor:pointer; font-size:16px;">📷</button>
         <input type="text" class="chat-input" id="chatInput" placeholder="පොදු සංවාදයට ලියන්න...">
         <button class="send-btn" id="sendBtn" onclick="sendChat()">යවන්න</button>
       </div>
     </div>
+
     <div id="privateChatSection" style="display:none;">
       <select class="wa-select" id="privRecipient" onchange="loadPrivateMessages()">
         <option value="ADMIN">👨‍🏫 ගුරුතුමාට (Admin / Teacher)</option>
@@ -160,12 +164,15 @@
         <p style="text-align:center; color:#64748b; font-size:12px;">කතා කිරීමට කෙනෙකු තෝරන්න...</p>
       </div>
       <div class="chat-input-row">
+        <input type="file" id="privPhotoInp" accept="image/*" style="display:none;" onchange="sendPhotoChat('private', event)">
+        <button onclick="document.getElementById('privPhotoInp').click()" style="background:#e2e8f0; border:none; padding:8px 11px; border-radius:50%; cursor:pointer; font-size:16px;">📷</button>
         <input type="text" class="chat-input" id="privInput" placeholder="පෞද්ගලික පණිවිඩය ලියන්න...">
         <button class="send-btn" onclick="sendPrivateMsg()">➤</button>
       </div>
     </div>
   </div>
 </div>
+
 
 <script>
   const ADMIN_EMAIL = "admin@maths.lk"; // ඔබගේ සැබෑ Admin Email ලිපිනය මෙතැනට දමන්න
