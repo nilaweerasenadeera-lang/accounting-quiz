@@ -41,8 +41,6 @@
     .stat-label { font-size: 13px; color: #64748b; font-weight: bold; }
     .paper-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .quiz-btn { width: 100%; background: linear-gradient(135deg, #059669, #10b981); color: white; border: none; padding: 14px; border-radius: 12px; font-size: 14px; font-weight: bold; cursor: pointer; }
-    
-    /* Leaderboard Styles */
     .leader-scroll { max-height: 320px; overflow-y: auto; padding-right: 4px; }
     .leader-row { display: flex; justify-content: space-between; align-items: center; padding: 9px 10px; border-radius: 8px; margin-bottom: 6px; font-size: 13.5px; background: #f8fafc; border: 1px solid #e2e8f0; }
     .rank-1 { background: linear-gradient(135deg, #fef08a, #fde047); border: 1.5px solid #eab308; font-weight: bold; color: #713f12; }
@@ -50,7 +48,6 @@
     .rank-3 { background: linear-gradient(135deg, #ffedd5, #fed7aa); border: 1.5px solid #f97316; font-weight: bold; color: #7c2d12; }
     .rank-top10 { background: #eff6ff; border-left: 4px solid #2563eb; font-weight: 600; color: #1e3a8a; }
     .top10-badge { background: #2563eb; color: white; font-size: 10px; padding: 2px 6px; border-radius: 10px; margin-left: 5px; }
-
     .chat-box { height: 220px; overflow-y: auto; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px; background: #f8fafc; margin-bottom: 10px; }
     .msg-item { background: #dcfce7; padding: 8px 12px; border-radius: 10px; margin-bottom: 8px; font-size: 14px; display: flex; justify-content: space-between; align-items: center; }
     .msg-sender { font-size: 12px; font-weight: bold; color: #166534; margin-bottom: 2px; }
@@ -283,13 +280,11 @@
 
     ctx.strokeStyle = "#1e293b"; ctx.fillStyle = "#1e293b"; ctx.lineWidth = 2;
 
-    // Y අක්ෂය සහ ඊතලය (ලකුණු)
     ctx.beginPath(); ctx.moveTo(left, bottom); ctx.lineTo(left, top - 12); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(left, top - 16); ctx.lineTo(left - 5, top - 6); ctx.lineTo(left + 5, top - 6); ctx.closePath(); ctx.fill();
     ctx.font = "bold 12px sans-serif";
     ctx.fillText("ලකුණු", left - 35, top - 16);
 
-    // X අක්ෂය සහ ඊතලය (පේපර)
     ctx.beginPath(); ctx.moveTo(left, bottom); ctx.lineTo(right + 12, bottom); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(right + 16, bottom); ctx.lineTo(right + 6, bottom - 5); ctx.lineTo(right + 6, bottom + 5); ctx.closePath(); ctx.fill();
     ctx.fillText("පේපර", right + 12, bottom + 15);
@@ -326,7 +321,6 @@
     });
   }
 
-  // සියලුම ශිෂ්‍යයන්ගේ ලකුණු (Top 3 සහ Top 10 වෙනම කැපී පෙනෙන ලෙස)
   function loadLeaderboard() {
     db.collection("students").orderBy("score", "desc").onSnapshot(snap => {
       const box = document.getElementById("leaderboardBox");
@@ -394,3 +388,4 @@
 </script>
 </body>
 </html>
+
