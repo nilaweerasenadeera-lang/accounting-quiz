@@ -206,15 +206,38 @@
     document.getElementById("chatInput").placeholder = t.chatInput;
     document.getElementById("sendBtn").innerText = t.sendBtn;
   }
-   const base = "https://www." + "gstatic" + ".com/firebasejs/10.7.1/";
+     const base = "https://www." + "gstatic" + ".com/firebasejs/10.7.1/";
   const scripts = new Array("firebase-app-compat.js", "firebase-auth-compat.js", "firebase-firestore-compat.js");
-  let loaded = 0;
-  scripts.forEach(file => {
+  
+  function loadScript(i) {
+    if (i >= scripts.length) { initDashboard(); return; }
     let s = document.createElement('script');
-    s.src = base + file; s.async = false;
-    s.onload = () => { loaded++; if (loaded === scripts.length) initDashboard(); };
+    s.src = base + scripts[i];
+    s.onload = () => loadScript(i + 1);
     document.head.appendChild(s);
-  });
+  }
+  loadScript(0);
+
+  // පිටුව විවෘත වූ සැණින් Cache එකෙන් දත්ත පෙන්වීම (Instant Load)
+  function showCachedData() {
+    const cachedUser = localStorage.getItem("dash_user_cache");
+    if (cachedUser) {
+      const d = JSON.parse(cachedUser);
+      document.getElementById("stName").innerText = d.name || "Student";
+      userSchool = d.school || "-"; userDistrict = d.district || "-";
+      document.getElementById("stId").innerText = d.stId || "ID: OL-MATH-0000";
+      document.getElementById("totalScore").innerText = d.score || 0;
+      document.getElementById("papersCount").innerText = d.quizzesCompleted || 0;
+      if (d.photo) document.getElementById("stPhoto").src = d.photo;
+      if (d.paperScores) drawProgressChart(d.paperScores);
+      setDashLang(currentLang);
+    }
+    const cachedNotice = localStorage.getItem("dash_notice_cache");
+    if (cachedNotice) document.getElementById("noticeText").innerText = cachedNotice;
+    const cachedLeader = localStorage.getItem("dash_leader_cache");
+    if (cachedLeader) document.getElementById("leaderboardBox").innerHTML = cachedLeader;
+  }
+  showCachedData();
 
   function initDashboard() {
     const firebaseConfig = {
@@ -246,8 +269,8 @@
             document.getElementById("stName").innerText = d.name || "Student";
             userSchool = d.school || "-"; userDistrict = d.district || "-";
             senderDisplay = d.name + " (" + userDistrict + ")";
-            setDashLang(currentLang);
-            document.getElementById("stId").innerText = "ID: OL-MATH-" + shortId;
+            const fullId = "ID: OL-MATH-" + shortId;
+            document.getElementById("stId").innerText = fullId;
             document.getElementById("totalScore").innerText = d.score || 0;
             document.getElementById("papersCount").innerText = d.quizzesCompleted || 0;
             if (d.cardColor) document.getElementById("studentIdCard").style.background = d.cardColor;
@@ -261,6 +284,14 @@
               p.paper3 || 0,
               p.paper4 || 0
             );
+            setDashLang(currentLang);
+
+            // Cache එක Update කිරීම
+            localStorage.setItem("dash_user_cache", JSON.stringify({
+              name: d.name, school: userSchool, district: userDistrict,
+              stId: fullId, score: d.score || 0, quizzesCompleted: d.quizzesCompleted || 0,
+              photo: d.photo || "", paperScores: paperScores
+            }));
           }
           drawProgressChart(paperScores);
         });
@@ -341,13 +372,17 @@
         html += '<div class="' + rowClass + '"><span><b>' + rankBadge + '</b> &nbsp;' + (d.name || "Student") + isMe + ' <small style="opacity:0.75;">(' + (d.district || "-") + ')</small>' + extraTag + '</span><span style="font-weight:bold;">' + (d.score || 0) + '</span></div>';
         rank++;
       });
-      box.innerHTML = html || "<p style='font-size:13px; color:#94a3b8;'>තවම ලකුණු වාර්තා වී නොමැත.</p>";
+      const finalHtml = html || "<p style='font-size:13px; color:#94a3b8;'>තවම ලකුණු වාර්තා වී නොමැත.</p>";
+      box.innerHTML = finalHtml;
+      localStorage.setItem("dash_leader_cache", finalHtml);
     });
   }
 
   function loadNotice() {
     db.collection("announcements").doc("latest").onSnapshot(doc => {
-      document.getElementById("noticeText").innerText = (doc.exists && doc.data().text) ? doc.data().text : "O/L ගණිතය Online Quiz පද්ධතියට සාදරයෙන් පිළිගනිමු!";
+      const txt = (doc.exists && doc.data().text) ? doc.data().text : "O/L ගණිතය Online Quiz පද්ධතියට සාදරයෙන් පිළිගනිමු!";
+      document.getElementById("noticeText").innerText = txt;
+      localStorage.setItem("dash_notice_cache", txt);
     });
   }
 
@@ -382,8 +417,9 @@
     inp.value = "";
   }
 
-  function doLogout() { if (auth) auth.signOut().then(() => window.location.href = "index.html"); }
+  function doLogout() { 
+    localStorage.removeItem("dash_user_cache");
+    if (auth) auth.signOut().then(() => window.location.href = "index.html"); 
+  }
 </script>
 </body>
-</html>
-   
