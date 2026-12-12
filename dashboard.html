@@ -121,15 +121,21 @@
       <div class="stat-num" id="papersCount">0</div>
       <div class="stat-label" id="papersLabel">කළ ප්‍රශ්න පත්‍ර</div>
     </div>
-  </div>
   <div class="card-box">
-    <h4 class="box-title" id="selectPaperTitle">📝 ප්‍රශ්න පත්‍ර තෝරන්න (Select Paper)</h4>
-    <div class="paper-grid">
-      <button class="quiz-btn" onclick="openPaper('paper1')">📐 Paper 01</button>
-      <button class="quiz-btn" onclick="openPaper('paper2')">📐 Paper 02</button>
-      <button class="quiz-btn" onclick="openPaper('paper3')">📐 Paper 03</button>
-      <button class="quiz-btn" onclick="openPaper('paper4')">📐 Paper 04</button>
-    </div>
+  <div onclick="togglePapers()" style="display:flex; justify-content:space-between; align-items:center; cursor:pointer;">
+    <h4 class="box-title" id="selectPaperTitle" style="margin:0;">📝 ප්‍රශ්න පත්‍ර තෝරන්න (Select Paper)</h4>
+    <span id="paperArrow" style="font-weight:bold; color:#0f766e;">▼</span>
+  </div>
+
+  <div class="paper-grid" id="paperListBox" style="display:none; margin-top:12px;">
+    <button class="quiz-btn" id="btn_paper1" onclick="openPaper('paper1')">📐 Paper 01</button>
+    <button class="quiz-btn" id="btn_paper2" onclick="openPaper('paper2')">📐 Paper 02</button>
+    <button class="quiz-btn" id="btn_paper3" onclick="openPaper('paper3')">📐 Paper 03</button>
+    <button class="quiz-btn" id="btn_paper4" onclick="openPaper('paper4')">📐 Paper 04</button>
+    <button class="quiz-btn" onclick="openPaper('unlimited')" style="grid-column:span 2; background:#7c3aed;">♾️ අසීමිත පුහුණු පේපර් (Unlimited)</button>
+  </div>
+</div>
+    
   </div>
   <div class="card-box">
     <h4 class="box-title" id="leaderTitle">🏆 සියලුම ශිෂ්‍යයන්ගේ ලකුණු (Leaderboard)</h4>
@@ -177,7 +183,32 @@
   let userSchool = "-", userDistrict = "-", currentUid = null, isUserAdmin = false, db, auth, senderDisplay = "Student", unsubPriv = null;
 
   function openPaper(paperId) { window.location.href = "quiz.html?paper=" + paperId; }
+function togglePapers() {
+  var box = document.getElementById("paperListBox");
+  var arrow = document.getElementById("paperArrow");
+  if (box.style.display === "none") {
+    box.style.display = "grid";
+    arrow.innerText = "▲";
+  } else {
+    box.style.display = "none";
+    arrow.innerText = "▼";
+  }
+}
 
+function updatePaperBadges(papersData) {
+  if (!papersData) return;
+  var paperKeys = new Array("paper1", "paper2", "paper3", "paper4");
+  var paperNames = new Array("Paper 01", "Paper 02", "Paper 03", "Paper 04");
+
+  for (var i = 0; i < paperKeys.length; i++) {
+    var key = paperKeys[i];
+    var btn = document.getElementById("btn_" + key);
+    if (btn && papersData[key] !== undefined && papersData[key] > 0) {
+      btn.innerHTML = "✅ " + paperNames[i] + " (" + papersData[key] + ")";
+      btn.style.background = "#065f46";
+    }
+  }
+}
   function switchChatTab(tab) {
     document.getElementById("tabPub").classList.toggle("active", tab === "public");
     document.getElementById("tabPriv").classList.toggle("active", tab === "private");
@@ -299,6 +330,7 @@
             if (d.photo) document.getElementById("stPhoto").src = d.photo;
             if (d.isAdmin) { isUserAdmin = true; document.getElementById("adminNoticeBox").style.display = "block"; }
             const p = d.papers || {};
+            updatePaperBadges(p);
             paperScores = new Array(p.paper1 !== undefined ? p.paper1 : (d.score || 0), p.paper2 || 0, p.paper3 || 0, p.paper4 || 0);
             setDashLang(currentLang);
             localStorage.setItem("dash_user_cache", JSON.stringify({
