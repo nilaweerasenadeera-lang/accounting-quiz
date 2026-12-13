@@ -203,18 +203,17 @@ function togglePapers() {
 
 function updatePaperBadges(papersData) {
   if (!papersData) return;
-  var paperKeys = new Array("paper1", "paper2", "paper3", "paper4");
-  var paperNames = new Array("Paper 01", "Paper 02", "Paper 03", "Paper 04");
-
-  for (var i = 0; i < paperKeys.length; i++) {
-    var key = paperKeys[i];
+  for (var i = 1; i <= 10; i++) {
+    var key = "paper" + i;
+    var label = (i < 10) ? "Paper 0" + i : "Paper " + i;
     var btn = document.getElementById("btn_" + key);
     if (btn && papersData[key] !== undefined && papersData[key] > 0) {
-      btn.innerHTML = "✅ " + paperNames[i] + " (" + papersData[key] + ")";
+      btn.innerHTML = "✅ " + label + " (" + papersData[key] + ")";
       btn.style.background = "#065f46";
     }
   }
 }
+
   function switchChatTab(tab) {
     document.getElementById("tabPub").classList.toggle("active", tab === "public");
     document.getElementById("tabPriv").classList.toggle("active", tab === "private");
