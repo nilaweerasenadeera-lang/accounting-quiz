@@ -328,6 +328,8 @@ function updatePaperBadges(papersData) {
             if (d.cardColor) document.getElementById("studentIdCard").style.background = d.cardColor;
             if (d.photo) document.getElementById("stPhoto").src = d.photo;
             if (d.isAdmin) { isUserAdmin = true; document.getElementById("adminNoticeBox").style.display = "block"; }
+           <button onclick="window.location.href='admin.html'" style="width:100%; background:#1e293b; color:white; border:none; padding:12px; border-radius:10px; font-weight:bold; margin-bottom:12px; cursor:pointer;">⚙️ Admin Control Panel</button>
+ 
             const p = d.papers || {};
             updatePaperBadges(p);
             paperScores = new Array(p.paper1 !== undefined ? p.paper1 : (d.score || 0), p.paper2 || 0, p.paper3 || 0, p.paper4 || 0);
