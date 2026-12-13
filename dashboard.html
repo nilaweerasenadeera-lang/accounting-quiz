@@ -108,10 +108,6 @@
       <button class="admin-pub-btn" onclick="publishNotice()">📢 නිවේදනය පළ කරන්න</button>
     </div>
   </div>
-  <div class="card-box">
-    <h4 class="box-title" id="graphTitle">📈 ප්‍රගති ප්‍රස්තාරය (Progress Graph)</h4>
-    <canvas id="progressChart" width="440" height="190"></canvas>
-  </div>
   <div class="stats-grid">
     <div class="stat-box">
       <div class="stat-num" id="totalScore">0</div>
@@ -258,7 +254,6 @@ function updatePaperBadges(papersData) {
     document.getElementById("stSchool").innerText = t.schoolPrefix + userSchool;
     document.getElementById("stDistrict").innerText = t.districtPrefix + userDistrict;
     document.getElementById("noticeTitle").innerText = t.noticeTitle;
-    document.getElementById("graphTitle").innerText = t.graphTitle;
     document.getElementById("scoreLabel").innerText = t.scoreLabel;
     document.getElementById("papersLabel").innerText = t.papersLabel;
     document.getElementById("selectPaperTitle").innerText = t.selectPaperTitle;
@@ -288,7 +283,6 @@ function updatePaperBadges(papersData) {
       document.getElementById("totalScore").innerText = d.score || 0;
       document.getElementById("papersCount").innerText = d.quizzesCompleted || 0;
       if (d.photo) document.getElementById("stPhoto").src = d.photo;
-      if (d.paperScores) drawProgressChart(d.paperScores);
       setDashLang(currentLang);
     }
     const cachedNotice = localStorage.getItem("dash_notice_cache");
@@ -343,7 +337,6 @@ function updatePaperBadges(papersData) {
               score: d.score || 0, quizzesCompleted: d.quizzesCompleted || 0, photo: d.photo || "", paperScores: paperScores
             }));
           }
-          drawProgressChart(paperScores);
         });
         loadNotice(); loadLeaderboard(); loadChat();
       } else { window.location.href = "index.html"; }
