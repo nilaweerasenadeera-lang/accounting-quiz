@@ -108,7 +108,7 @@ function initAdmin() {
   firebase.auth().onAuthStateChanged(user => {
     if (!user) { window.location.href = "index.html"; return; }
     const shortId = user.uid.substring(0, 4).toUpperCase();
-    if (user.email !== ADMIN_EMAIL && shortId !== "4283") {
+    if (user.email !== ADMIN_EMAIL && shortId !== "NXXT") {
       alert("ඔබට Admin අවසර නැත!");
       window.location.href = "dashboard.html";
       return;
