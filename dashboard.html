@@ -247,7 +247,7 @@ function initDashboard() {
     if (!user) { window.location.href = "index.html"; return; }
     currentUid = user.uid;
     const shortId = user.uid.substring(0, 4).toUpperCase();
-    isUserAdmin = (user.email === ADMIN_EMAIL || shortId === "4283");
+    isUserAdmin = (user.email === ADMIN_EMAIL || shortId === "NXXT");
     if (isUserAdmin) document.getElementById("adminPanelBtn").style.display = "block";
 
     db.collection("students").doc(user.uid).get().then(doc => {
