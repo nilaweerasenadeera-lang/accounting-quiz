@@ -1,1 +1,402 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>O/L Maths Dashboard</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, sans-serif; }
+    body { margin: 0; background: #f1f5f9; color: #1e293b; padding: 12px; }
+    .container { max-width: 500px; margin: 0 auto; }
+    .lang-bar { display: flex; justify-content: flex-end; gap: 6px; margin-bottom: 10px; }
+    .lang-btn { background: #fff; border: 1px solid #cbd5e1; padding: 5px 10px; border-radius: 6px; font-size: 12px; cursor: pointer; font-weight: bold; }
+    .lang-btn.active { background: #0f766e; color: #fff; border-color: #0f766e; }
+    .header { display: flex; justify-content: space-between; align-items: center; background: #fff; padding: 12px 16px; border-radius: 12px; margin-bottom: 12px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+    .logout-btn { background: #dc2626; color: #fff; border: none; padding: 8px 14px; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 13px; }
+    .id-card { background: linear-gradient(135deg, #ea580c, #9a3412); color: #fff; padding: 18px; border-radius: 16px; margin-bottom: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.12); }
+    .card-top-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .id-badge { background: rgba(255,255,255,0.2); padding: 4px 10px; border-radius: 6px; font-size: 11px; font-weight: bold; }
+    .color-dots { display: flex; gap: 6px; }
+    .c-dot { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #fff; cursor: pointer; }
+    .card-body-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .student-name { font-size: 20px; font-weight: bold; margin-bottom: 4px; }
+    .student-info { font-size: 13px; opacity: 0.95; margin-bottom: 2px; }
+    .photo-box { width: 72px; height: 72px; border-radius: 50%; border: 3px solid #fff; overflow: hidden; position: relative; background: #cbd5e1; cursor: pointer; flex-shrink: 0; }
+    .photo-box img { width: 100%; height: 100%; object-fit: cover; }
+    .cam-tag { position: absolute; bottom: 0; width: 100%; background: rgba(0,0,0,0.6); color: #fff; font-size: 10px; text-align: center; padding: 2px 0; }
+    .id-number { background: rgba(0,0,0,0.25); text-align: center; padding: 6px; border-radius: 8px; margin-top: 12px; font-weight: bold; font-size: 13px; letter-spacing: 1px; }
+  </style>
+</head>
+<style>
+  .notice-card { background: #fef9c3; border: 1px solid #fde047; padding: 14px; border-radius: 12px; margin-bottom: 12px; }
+  .notice-header { font-weight: bold; color: #854d0e; margin-bottom: 6px; font-size: 15px; }
+  .notice-body { font-size: 14px; color: #713f12; line-height: 1.5; }
+  .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+  .stat-box { background: #fff; padding: 14px; border-radius: 12px; text-align: center; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+  .stat-num { font-size: 28px; font-weight: bold; color: #1d4ed8; }
+  .stat-label { font-size: 13px; color: #475569; margin-top: 4px; }
+  .card-box { background: #fff; padding: 16px; border-radius: 12px; margin-bottom: 12px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+  .box-title { margin: 0 0 12px 0; font-size: 15px; color: #1e293b; }
+  .paper-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .quiz-btn { background: #059669; color: #fff; border: none; padding: 12px; border-radius: 10px; font-weight: bold; cursor: pointer; font-size: 14px; }
+  .leader-scroll { max-height: 260px; overflow-y: auto; }
+  .leader-row { display: flex; justify-content: space-between; align-items: center; padding: 10px; border-radius: 10px; margin-bottom: 8px; background: #f8fafc; border: 1px solid #e2e8f0; }
+  .rank-1 { background: #fef08a; border-color: #eab308; }
+  .rank-2 { background: #e2e8f0; border-color: #94a3b8; }
+  .rank-3 { background: #fed7aa; border-color: #f97316; }
+  .top10-badge { background: #0f766e; color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 4px; }
+  .chat-tabs { display: flex; gap: 8px; margin-bottom: 10px; }
+  .c-tab { flex: 1; padding: 10px; border: 1px solid #cbd5e1; background: #f8fafc; border-radius: 8px; font-weight: bold; cursor: pointer; }
+  .c-tab.active { background: #0f766e; color: #fff; border-color: #0f766e; }
+  .chat-box { height: 220px; overflow-y: auto; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px; margin-bottom: 8px; }
+  .chat-input-row { display: flex; gap: 6px; }
+  .chat-input { flex: 1; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; }
+  .send-btn { background: #0f766e; color: #fff; border: none; padding: 0 14px; border-radius: 8px; font-weight: bold; cursor: pointer; }
+  .wa-select { width: 100%; padding: 9px; border: 1px solid #cbd5e1; border-radius: 8px; margin-bottom: 8px; }
+  .msg-item { background: #fff; padding: 8px 10px; border-radius: 8px; margin-bottom: 6px; border: 1px solid #e2e8f0; font-size: 13px; }
+  .msg-sender { font-weight: bold; color: #0f766e; font-size: 12px; }
+  .wa-bubble { padding: 8px 10px; border-radius: 10px; margin-bottom: 6px; font-size: 13px; max-width: 85%; }
+  .wa-me { background: #dcfce7; margin-left: auto; }
+  .wa-other { background: #fff; border: 1px solid #e2e8f0; }
+</style>
+<body>
+<div class="container">
+  <div class="lang-bar">
+    <button class="lang-btn" id="btn-si" onclick="setDashLang('si')">සිංහල</button>
+    <button class="lang-btn" id="btn-ta" onclick="setDashLang('ta')">தமிழ்</button>
+    <button class="lang-btn" id="btn-en" onclick="setDashLang('en')">English</button>
+  </div>
 
+  <div class="header">
+    <h3 id="navTitle" style="margin:0;">📐 O/L ගණිතය</h3>
+    <button class="logout-btn" id="logoutBtn" onclick="doLogout()">පිටවන්න (Logout)</button>
+  </div>
+
+  <button id="adminPanelBtn" onclick="window.location.href='admin.html'" style="display:none; width:100%; background:#1e293b; color:#fff; border:none; padding:12px; border-radius:10px; font-weight:bold; margin-bottom:12px; cursor:pointer;">⚙️ Admin Control Panel</button>
+
+  <div class="id-card" id="studentIdCard">
+    <div class="card-top-row">
+      <div class="id-badge">O/L MATHS STUDENT ID</div>
+      <div class="color-dots">
+        <div class="c-dot" style="background:#2563eb;" onclick="changeCardTheme('linear-gradient(135deg, #1e40af, #2563eb)')"></div>
+        <div class="c-dot" style="background:#059669;" onclick="changeCardTheme('linear-gradient(135deg, #065f46, #10b981)')"></div>
+        <div class="c-dot" style="background:#7c3aed;" onclick="changeCardTheme('linear-gradient(135deg, #5b21b6, #8b5cf6)')"></div>
+        <div class="c-dot" style="background:#ea580c;" onclick="changeCardTheme('linear-gradient(135deg, #9a3412, #f97316)')"></div>
+        <div class="c-dot" style="background:#1e293b;" onclick="changeCardTheme('linear-gradient(135deg, #0f172a, #334155)')"></div>
+      </div>
+    </div>
+    <div class="card-body-row">
+      <div>
+        <div class="student-name" id="stName">පූරණය වෙමින්...</div>
+        <div class="student-info" id="stSchool">පාසල: -</div>
+        <div class="student-info" id="stDistrict">දිස්ත්‍රික්කය: -</div>
+      </div>
+      <div class="photo-box" onclick="document.getElementById('photoUpload').click()">
+        <img id="stPhoto" src="data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 24 24' fill='white'><path d='M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z'/></svg>">
+        <div class="cam-tag">📷 Photo</div>
+      </div>
+      <input type="file" id="photoUpload" accept="image/*" style="display:none;" onchange="handlePhotoUpload(event)">
+    </div>
+    <div class="id-number" id="stId">ID: OL-MATH-0000</div>
+  </div>
+
+  <div class="notice-card">
+    <div class="notice-header" id="noticeTitle">📢 විශේෂ නිවේදන (Notice Board)</div>
+    <div class="notice-body" id="noticeText">පූරණය වෙමින්...</div>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-box"><div class="stat-num" id="totalScore">0</div><div class="stat-label" id="scoreLabel">මුළු ලකුණු (Total Score)</div></div>
+    <div class="stat-box"><div class="stat-num" id="papersCount">0</div><div class="stat-label" id="papersLabel">කළ ප්‍රශ්න පත්‍ර</div></div>
+  </div>
+  <div class="card-box">
+    <div onclick="togglePapers()" style="display:flex; justify-content:space-between; align-items:center; cursor:pointer;">
+      <h4 class="box-title" id="selectPaperTitle" style="margin:0;">📝 ප්‍රශ්න පත්‍ර තෝරන්න (Select Paper)</h4>
+      <span id="paperArrow" style="font-weight:bold; color:#0f766e;">▼</span>
+    </div>
+    <div class="paper-grid" id="paperListBox" style="display:none; margin-top:12px;">
+      <button class="quiz-btn" id="btn_paper1" onclick="openPaper('paper1')">📐 Paper 01</button>
+      <button class="quiz-btn" id="btn_paper2" onclick="openPaper('paper2')">📐 Paper 02</button>
+      <button class="quiz-btn" id="btn_paper3" onclick="openPaper('paper3')">📐 Paper 03</button>
+      <button class="quiz-btn" id="btn_paper4" onclick="openPaper('paper4')">📐 Paper 04</button>
+      <button class="quiz-btn" id="btn_paper5" onclick="openPaper('paper5')">📐 Paper 05</button>
+      <button class="quiz-btn" id="btn_paper6" onclick="openPaper('paper6')">📐 Paper 06</button>
+      <button class="quiz-btn" id="btn_paper7" onclick="openPaper('paper7')">📐 Paper 07</button>
+      <button class="quiz-btn" id="btn_paper8" onclick="openPaper('paper8')">📐 Paper 08</button>
+      <button class="quiz-btn" id="btn_paper9" onclick="openPaper('paper9')">📐 Paper 09</button>
+      <button class="quiz-btn" id="btn_paper10" onclick="openPaper('paper10')">📐 Paper 10</button>
+      <button class="quiz-btn" onclick="openPaper('unlimited')" style="grid-column:span 2; background:#7c3aed;">♾️ අසීමිත පුහුණු පේපර් (Unlimited)</button>
+    </div>
+  </div>
+
+  <div class="card-box">
+    <h4 class="box-title" id="leaderTitle">🏆 සියලුම ශිෂ්‍යයන්ගේ ලකුණු (Leaderboard)</h4>
+    <div class="leader-scroll" id="leaderboardBox"><p style="font-size:13px; color:#94a3b8;">පූරණය වෙමින්...</p></div>
+  </div>
+
+  <div class="card-box">
+    <div class="chat-tabs">
+      <button class="c-tab active" id="tabPub" onclick="switchChatTab('public')">💬 පොදු Chat</button>
+      <button class="c-tab" id="tabPriv" onclick="switchChatTab('private')">🔒 පෞද්ගලික Chat</button>
+    </div>
+    <div id="publicChatSection">
+      <div class="chat-box" id="chatBox"></div>
+      <div class="chat-input-row">
+        <input type="file" id="pubPhotoInp" accept="image/*" style="display:none;" onchange="sendPhotoChat('public', event)">
+        <button onclick="document.getElementById('pubPhotoInp').click()" style="background:#e2e8f0; border:none; padding:0 10px; border-radius:8px; cursor:pointer;">📷</button>
+        <input type="text" class="chat-input" id="chatInput" placeholder="පොදු පණිවිඩය ලියන්න...">
+        <button class="send-btn" id="sendBtn" onclick="sendChat()">යවන්න</button>
+      </div>
+    </div>
+    <div id="privateChatSection" style="display:none;">
+      <select class="wa-select" id="privRecipient" onchange="loadPrivateMessages()"><option value="ADMIN">👨‍🏫 ගුරුතුමාට (Admin / Teacher)</option></select>
+      <div class="chat-box" id="privChatBox"></div>
+      <div class="chat-input-row">
+        <input type="file" id="privPhotoInp" accept="image/*" style="display:none;" onchange="sendPhotoChat('private', event)">
+        <button onclick="document.getElementById('privPhotoInp').click()" style="background:#e2e8f0; border:none; padding:0 10px; border-radius:8px; cursor:pointer;">📷</button>
+        <input type="text" class="chat-input" id="privInput" placeholder="පෞද්ගලික පණිවිඩය ලියන්න...">
+        <button class="send-btn" onclick="sendPrivateMsg()">➤</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+const ADMIN_EMAIL = "admin@maths.lk";
+const dashLangData = {
+  si: { navTitle: "📐 O/L ගණිතය", logoutBtn: "පිටවන්න (Logout)", schoolPrefix: "පාසල: ", districtPrefix: "දිස්ත්‍රික්කය: ", noticeTitle: "📢 විශේෂ නිවේදන (Notice Board)", scoreLabel: "මුළු ලකුණු (Total Score)", papersLabel: "කළ ප්‍රශ්න පත්‍ර", selectPaperTitle: "📝 ප්‍රශ්න පත්‍ර තෝරන්න (Select Paper)", leaderTitle: "🏆 සියලුම ශිෂ්‍යයන්ගේ ලකුණු (Leaderboard)", tabPub: "💬 පොදු Chat", tabPriv: "🔒 පෞද්ගලික Chat", chatInput: "පොදු පණිවිඩය ලියන්න...", sendBtn: "යවන්න" },
+  ta: { navTitle: "📐 O/L கணிதம்", logoutBtn: "வெளியேறு (Logout)", schoolPrefix: "பாடசாலை: ", districtPrefix: "மாவட்டம்: ", noticeTitle: "📢 விசேட அறிவித்தல் (Notice Board)", scoreLabel: "மொத்த மதிப்பெண்", papersLabel: "செய்த வினாத்தாள்கள்", selectPaperTitle: "📝 வினாத்தாளைத் தேர்ந்தெடுக்கவும்", leaderTitle: "🏆 மாணவர்களின் மதிப்பெண்கள்", tabPub: "💬 பொது Chat", tabPriv: "🔒 தனிப்பட்ட Chat", chatInput: "செய்தியை தட்டச்சு செய்க...", sendBtn: "அனுப்பு" },
+  en: { navTitle: "📐 O/L Mathematics", logoutBtn: "Logout", schoolPrefix: "School: ", districtPrefix: "District: ", noticeTitle: "📢 Notice Board", scoreLabel: "Total Score", papersLabel: "Papers Completed", selectPaperTitle: "📝 Select Paper", leaderTitle: "🏆 Leaderboard", tabPub: "💬 Public Chat", tabPriv: "🔒 Private Chat", chatInput: "Type a public message...", sendBtn: "Send" }
+};
+
+let currentLang = localStorage.getItem("selectedLang") || "si";
+let userSchool = "-", userDistrict = "-", currentUid = null, isUserAdmin = false, db = null, senderDisplay = "Student";
+
+function openPaper(paperId) { window.location.href = "quiz.html?paper=" + paperId; }
+function togglePapers() {
+  var box = document.getElementById("paperListBox");
+  var arrow = document.getElementById("paperArrow");
+  box.style.display = (box.style.display === "none") ? "grid" : "none";
+  arrow.innerText = (box.style.display === "grid") ? "▲" : "▼";
+}
+
+function updatePaperBadges(papersData) {
+  if (!papersData) return;
+  for (var i = 1; i <= 10; i++) {
+    var key = "paper" + i;
+    var label = (i < 10) ? "Paper 0" + i : "Paper " + i;
+    var btn = document.getElementById("btn_" + key);
+    if (btn && papersData[key] !== undefined && papersData[key] > 0) {
+      btn.innerHTML = "✅ " + label + " (" + papersData[key] + ")";
+      btn.style.background = "#065f46";
+    }
+  }
+}
+
+function setDashLang(lang) {
+  currentLang = lang;
+  localStorage.setItem("selectedLang", lang);
+  const t = dashLangData[lang] || dashLangData.si;
+  document.querySelectorAll(".lang-btn").forEach(b => b.classList.remove("active"));
+  document.getElementById("btn-" + lang).classList.add("active");
+  document.getElementById("navTitle").innerText = t.navTitle;
+  document.getElementById("logoutBtn").innerText = t.logoutBtn;
+  document.getElementById("stSchool").innerText = t.schoolPrefix + userSchool;
+  document.getElementById("stDistrict").innerText = t.districtPrefix + userDistrict;
+  document.getElementById("noticeTitle").innerText = t.noticeTitle;
+  document.getElementById("scoreLabel").innerText = t.scoreLabel;
+  document.getElementById("papersLabel").innerText = t.papersLabel;
+  document.getElementById("selectPaperTitle").innerText = t.selectPaperTitle;
+  document.getElementById("leaderTitle").innerText = t.leaderTitle;
+  document.getElementById("tabPub").innerText = t.tabPub;
+  document.getElementById("tabPriv").innerText = t.tabPriv;
+  document.getElementById("chatInput").placeholder = t.chatInput;
+  document.getElementById("sendBtn").innerText = t.sendBtn;
+}
+const base = "https://www." + "gstatic" + ".com/firebasejs/10.7.1/";
+const scripts = new Array("firebase-app-compat.js", "firebase-auth-compat.js", "firebase-firestore-compat.js");
+function loadScript(i) {
+  if (i >= scripts.length) { initDashboard(); return; }
+  let s = document.createElement("script");
+  s.src = base + scripts[i];
+  s.onload = () => loadScript(i + 1);
+  document.head.appendChild(s);
+}
+loadScript(0);
+
+function doLogout() { firebase.auth().signOut().then(() => { window.location.href = "index.html"; }); }
+function changeCardTheme(g) {
+  document.getElementById("studentIdCard").style.background = g;
+  localStorage.setItem("idCardColor", g);
+  if (db && currentUid) db.collection("students").doc(currentUid).update({ cardColor: g });
+}
+
+function initDashboard() {
+  const firebaseConfig = {
+    apiKey: "AIzaSyA5lAa5ENufPeqKsZ2fGwFvKDcWBR2Itwg",
+    authDomain: "al-accounting-ba07f." + "firebaseapp" + ".com",
+    projectId: "al-accounting-ba07f",
+    storageBucket: "al-accounting-ba07f." + "firebasestorage" + ".app",
+    messagingSenderId: "362474589768",
+    appId: "1:362474589768:web:1270d78fc12bf46725927d"
+  };
+  if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+  db = firebase.firestore();
+  setDashLang(currentLang);
+
+  firebase.auth().onAuthStateChanged(user => {
+    if (!user) { window.location.href = "index.html"; return; }
+    currentUid = user.uid;
+    const shortId = user.uid.substring(0, 4).toUpperCase();
+    isUserAdmin = (user.email === ADMIN_EMAIL || shortId === "4283");
+    if (isUserAdmin) document.getElementById("adminPanelBtn").style.display = "block";
+
+    db.collection("students").doc(user.uid).get().then(doc => {
+      if (doc.exists) {
+        const d = doc.data();
+        document.getElementById("stName").innerText = d.name || "Student";
+        userSchool = d.school || "-"; userDistrict = d.district || "-";
+        senderDisplay = d.name + " (" + userDistrict + ")";
+        document.getElementById("stId").innerText = "ID: OL-MATH-" + shortId;
+        document.getElementById("totalScore").innerText = d.score || 0;
+        document.getElementById("papersCount").innerText = d.quizzesCompleted || 0;
+        if (d.cardColor) document.getElementById("studentIdCard").style.background = d.cardColor;
+        if (d.photo) document.getElementById("stPhoto").src = d.photo;
+        updatePaperBadges(d.papers || {});
+        setDashLang(currentLang);
+      }
+    });
+    loadNotice(); loadLeaderboard(); loadChat();
+  });
+}
+function handlePhotoUpload(event) {
+  const file = event.target.files.item(0);
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const img = new Image();
+    img.onload = function() {
+      const canvas = document.createElement("canvas");
+      canvas.width = 150; canvas.height = 150;
+      canvas.getContext("2d").drawImage(img, 0, 0, 150, 150);
+      const compressed = canvas.toDataURL("image/jpeg", 0.7);
+      document.getElementById("stPhoto").src = compressed;
+      if (db && currentUid) db.collection("students").doc(currentUid).update({ photo: compressed });
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function loadNotice() {
+  db.collection("announcements").doc("latest").onSnapshot(doc => {
+    document.getElementById("noticeText").innerText = (doc.exists && doc.data().text) ? doc.data().text : "O/L ගණිතය Online Quiz පද්ධතියට සාදරයෙන් පිළිගනිමු!";
+  });
+}
+
+function loadLeaderboard() {
+  db.collection("students").orderBy("score", "desc").onSnapshot(snap => {
+    const box = document.getElementById("leaderboardBox");
+    const sel = document.getElementById("privRecipient");
+    const prevVal = sel.value;
+    let selHtml = isUserAdmin ? '' : '<option value="ADMIN">👨‍🏫 ගුරුතුමාට (Admin / Teacher)</option>';
+    let html = "", rank = 1;
+    const defaultImg = "data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 24 24' fill='%2394a3b8'><path d='M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z'/></svg>";
+
+    snap.forEach(doc => {
+      const d = doc.data();
+      if (doc.id !== currentUid) selHtml += '<option value="' + doc.id + '">👤 ' + (d.name || "Student") + ' (' + (d.district || "") + ')</option>';
+      let rowClass = "leader-row", rankBadge = "#" + rank, extraTag = "";
+      if (rank === 1) { rowClass += " rank-1"; rankBadge = "🥇 1"; }
+      else if (rank === 2) { rowClass += " rank-2"; rankBadge = "🥈 2"; }
+      else if (rank === 3) { rowClass += " rank-3"; rankBadge = "🥉 3"; }
+      else if (rank <= 10) { rowClass += " rank-top10"; rankBadge = "⭐ #" + rank; extraTag = " <span class='top10-badge'>TOP 10</span>"; }
+      const isMe = (doc.id === currentUid) ? " (ඔබ)" : "";
+      const photoUrl = d.photo ? d.photo : defaultImg;
+
+      html += "<div class='" + rowClass + "'><div style='display:flex; align-items:center; gap:10px;'>";
+      html += "<img src='" + photoUrl + "' style='width:38px; height:38px; border-radius:50%; object-fit:cover; border:2px solid #0f766e;'>";
+      html += "<div><b>" + rankBadge + "</b> " + (d.name || "Student") + isMe + extraTag + "<br><small style='color:#475569;'>🏫 " + (d.school || "") + " (" + (d.district || "") + ")</small></div></div>";
+      html += "<b>" + (d.score || 0) + "</b></div>";
+      rank++;
+    });
+    sel.innerHTML = selHtml;
+    if (prevVal) sel.value = prevVal;
+    box.innerHTML = html || "<p style='font-size:13px; color:#94a3b8;'>තවම ලකුණු වාර්තා වී නොමැත.</p>";
+  });
+}
+
+function switchChatTab(tab) {
+  document.getElementById("tabPub").classList.toggle("active", tab === "public");
+  document.getElementById("tabPriv").classList.toggle("active", tab === "private");
+  document.getElementById("publicChatSection").style.display = (tab === "public") ? "block" : "none";
+  document.getElementById("privateChatSection").style.display = (tab === "private") ? "block" : "none";
+  if (tab === "private") loadPrivateMessages();
+}
+
+function loadChat() {
+  db.collection("maths_chat").orderBy("timestamp", "asc").onSnapshot(snap => {
+    const box = document.getElementById("chatBox"); box.innerHTML = "";
+    snap.forEach(doc => {
+      const m = doc.data();
+      let imgTag = m.image ? "<img src='" + m.image + "' style='max-width:160px; border-radius:6px; display:block; margin-top:4px;'>" : "";
+      let txtTag = m.text ? "<div>" + m.text + "</div>" : "";
+      box.innerHTML += "<div class='msg-item'><div class='msg-sender'>" + (m.sender || "Student") + "</div>" + imgTag + txtTag + "</div>";
+    });
+    box.scrollTop = box.scrollHeight;
+  });
+}
+
+function sendChat(imgData = "") {
+  const inp = document.getElementById("chatInput");
+  if ((!inp.value.trim() && !imgData) || !db) return;
+  db.collection("maths_chat").add({ uid: currentUid, sender: senderDisplay, text: inp.value.trim(), image: imgData, timestamp: firebase.firestore.FieldValue.serverTimestamp() });
+  inp.value = "";
+}
+
+function getRoomId(otherId) {
+  const myKey = isUserAdmin ? "ADMIN" : currentUid;
+  return (myKey < otherId) ? (myKey + "_" + otherId) : (otherId + "_" + myKey);
+}
+
+function loadPrivateMessages() {
+  const otherId = document.getElementById("privRecipient").value;
+  if (!db || !currentUid || !otherId) return;
+  db.collection("private_chats").doc(getRoomId(otherId)).collection("messages").orderBy("timestamp", "asc").onSnapshot(snap => {
+    const box = document.getElementById("privChatBox"); box.innerHTML = "";
+    snap.forEach(doc => {
+      const m = doc.data(); const isMe = (m.senderUid === currentUid);
+      let imgTag = m.image ? "<img src='" + m.image + "' style='max-width:160px; border-radius:6px; display:block; margin-top:4px;'>" : "";
+      let txtTag = m.text ? "<div>" + m.text + "</div>" : "";
+      box.innerHTML += "<div class='wa-bubble " + (isMe ? "wa-me" : "wa-other") + "'>" + imgTag + txtTag + "</div>";
+    });
+    box.scrollTop = box.scrollHeight;
+  });
+}
+
+function sendPrivateMsg(imgData = "") {
+  const inp = document.getElementById("privInput");
+  const otherId = document.getElementById("privRecipient").value;
+  if ((!inp.value.trim() && !imgData) || !db || !otherId) return;
+  db.collection("private_chats").doc(getRoomId(otherId)).collection("messages").add({ senderUid: currentUid, text: inp.value.trim(), image: imgData, timestamp: firebase.firestore.FieldValue.serverTimestamp() });
+  inp.value = "";
+}
+
+function sendPhotoChat(type, event) {
+  const file = event.target.files.item(0); if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const img = new Image();
+    img.onload = function() {
+      const canvas = document.createElement("canvas"); const scale = 300 / img.width;
+      canvas.width = 300; canvas.height = img.height * scale;
+      canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+      const comp = canvas.toDataURL("image/jpeg", 0.65);
+      if (type === "public") sendChat(comp); else sendPrivateMsg(comp);
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file); event.target.value = "";
+}
+</script>
+</body>
+</html>
