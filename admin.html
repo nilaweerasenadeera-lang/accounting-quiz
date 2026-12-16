@@ -25,6 +25,11 @@
     <button onclick="window.location.href='dashboard.html'" class="btn-sm" style="background:#0f766e;">⬅ Dashboard</button>
   </div>
   <!-- 1. විශේෂ නිවේදන පාලනය -->
+    <!-- පේපර් අගුළු පාලනය (Paper Lock Control) -->
+  <div class="card">
+    <h3>🔓 ප්‍රශ්න පත්‍ර විවෘත කිරීම (Paper Unlock)</h3>
+    <div id="paperLockGrid" style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">පූරණය වෙමින්...</div>
+  </div>
   <div class="card">
     <h3>📢 විශේෂ නිවේදන (Notice Board)</h3>
     <textarea id="noticeInp" rows="2" placeholder="අලුත් නිවේදනය මෙතැන ලියන්න..."></textarea>
@@ -115,6 +120,7 @@ function initAdmin() {
     }
     loadStudents();
     loadCustomQuestions();
+    loadPaperLocks();
   });
 }
 
@@ -192,9 +198,33 @@ function loadCustomQuestions() {
     });
     document.getElementById("customQList").innerHTML = html || "තවම විශේෂ ප්‍රශ්න එකතු කර නොමැත.";
   });
+  function delQ(id) { if (confirm("මෙම ප්‍රශ්නය මකා දැමීමට විශ්වාසද?")) db.collection("custom_questions").doc(id).delete(); }
+
+// ⬇️ මෙතැනට Paste කරන්න ⬇️
+function loadPaperLocks() {
+  db.collection("settings").doc("paper_locks").onSnapshot(doc => {
+    const locks = doc.exists ? doc.data() : {};
+    let html = "";
+    for (let i = 1; i <= 10; i++) {
+      let key = "paper" + i;
+      let isOpen = (locks[key] === true);
+      let bg = isOpen ? "#059669" : "#64748b";
+      let icon = isOpen ? "🔓 Open" : "🔒 Locked";
+      html += "<button class='btn-sm' style='background:" + bg + "; padding:10px; font-size:13px;' onclick=\"togglePaperLock('" + key + "', " + (!isOpen) + ")\">Paper " + i + " (" + icon + ")</button>";
+    }
+    document.getElementById("paperLockGrid").innerHTML = html;
+  });
 }
 
-function delQ(id) { if (confirm("මෙම ප්‍රශ්නය මකා දැමීමට විශ්වාසද?")) db.collection("custom_questions").doc(id).delete(); }
+function togglePaperLock(key, newState) {
+  let obj = {};
+  obj[key] = newState;
+  db.collection("settings").doc("paper_locks").set(obj, { merge: true });
+}
+</script>
+</body>
+</html>
+
 </script>
 </body>
 </html>
