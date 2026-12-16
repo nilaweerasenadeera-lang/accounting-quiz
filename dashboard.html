@@ -179,19 +179,34 @@ function togglePapers() {
   arrow.innerText = (box.style.display === "grid") ? "▲" : "▼";
 }
 
+let userDonePapers = {};
 function updatePaperBadges(papersData) {
-  if (!papersData) return;
-  for (var i = 1; i <= 10; i++) {
-    var key = "paper" + i;
-    var label = (i < 10) ? "Paper 0" + i : "Paper " + i;
-    var btn = document.getElementById("btn_" + key);
-    if (btn && papersData[key] !== undefined && papersData[key] > 0) {
-      btn.innerHTML = "✅ " + label + " (" + papersData[key] + ")";
-      btn.style.background = "#065f46";
-    }
-  }
-}
+  userDonePapers = papersData || {};
+  if (!db) return;
+  db.collection("settings").doc("paper_locks").onSnapshot(doc => {
+    const locks = doc.exists ? doc.data() : {};
+    for (var i = 1; i <= 10; i++) {
+      var key = "paper" + i;
+      var label = (i < 10) ? "Paper 0" + i : "Paper " + i;
+      var btn = document.getElementById("btn_" + key);
+      if (!btn) continue;
 
+      if (userDonePapers[key] !== undefined && userDonePapers[key] > 0) {
+        btn.innerHTML = "✅ " + label + " (" + userDonePapers[key] + ")";
+        btn.style.background = "#065f46";
+        btn.disabled = true;
+      } else if (locks[key] === true) {
+        btn.innerHTML = "📐 " + label;
+        btn.style.background = "#059669";
+        btn.disabled = false;
+      } else {
+        btn.innerHTML = "🔒 " + label;
+        btn.style.background = "#94a3b8";
+        btn.disabled = true;
+      }
+    }
+  });
+}
 function setDashLang(lang) {
   currentLang = lang;
   localStorage.setItem("selectedLang", lang);
