@@ -160,7 +160,30 @@ function generateMathQuestions() {
   }
 }
 function beginQuiz() {
-  generateMathQuestions();
+  if (paperId === "unlimited") {
+    generateMathQuestions();
+    userAnswers = new Array(questions.length);
+    startQuizTimer();
+  } else {
+    db.collection("custom_questions").where("paper", "==", paperId).get().then(snap => {
+      questions = new Array();
+      snap.forEach(doc => {
+        let d = doc.data();
+        let qTxt = (lang === "ta") ? (d.ta || d.si) : (lang === "en") ? (d.en || d.si) : d.si;
+        questions.push({ q: qTxt, options: d.options, correct: d.correct });
+      });
+      if (questions.length === 0) {
+        alert("මෙම ප්‍රශ්න පත්‍රයට තවම ප්‍රශ්න ඇතුළත් කර නොමැත!");
+        window.location.href = "dashboard.html";
+        return;
+      }
+      userAnswers = new Array(questions.length);
+      startQuizTimer();
+    });
+  }
+}
+
+function startQuizTimer() {
   document.getElementById("startScreen").style.display = "none";
   document.getElementById("quizScreen").style.display = "block";
   showQuestion();
@@ -170,24 +193,20 @@ function beginQuiz() {
     let s = (timeLeft % 60).toString().padStart(2, "0");
     let tBox = document.getElementById("timerDisplay");
     tBox.innerText = m + ":" + s;
-
-    if (timeLeft === 180 && !alarmPlayed) {
-      alarmPlayed = true;
-      playAlarmSound();
-      tBox.classList.add("timer-warn");
-    }
+    if (timeLeft === 180 && !alarmPlayed) { alarmPlayed = true; playAlarmSound(); tBox.classList.add("timer-warn"); }
     if (timeLeft <= 0) { finishQuiz(); }
   }, 1000);
 }
 
 function showQuestion() {
   const t = uiText[lang] || uiText.si;
+  const totalQ = questions.length;
   const qObj = questions[currentIndex];
-  document.getElementById("qCounter").innerText = (currentIndex + 1) + " / 25";
+  document.getElementById("qCounter").innerText = (currentIndex + 1) + " / " + totalQ;
   document.getElementById("qLabel").innerText = t.qLbl + (currentIndex + 1);
   document.getElementById("questionText").innerText = qObj.q;
   document.getElementById("prevBtn").style.visibility = (currentIndex === 0) ? "hidden" : "visible";
-  document.getElementById("nextBtn").innerText = (currentIndex === 24) ? t.finish : t.next;
+  document.getElementById("nextBtn").innerText = (currentIndex === totalQ - 1) ? t.finish : t.next;
 
   let html = "";
   for (let i = 0; i < 4; i++) {
@@ -199,15 +218,16 @@ function showQuestion() {
 
 function selectOpt(idx) { userAnswers[currentIndex] = idx; showQuestion(); }
 function prevQuestion() { if (currentIndex > 0) { currentIndex--; showQuestion(); } }
-function nextQuestion() { if (currentIndex < 24) { currentIndex++; showQuestion(); } else { finishQuiz(); } }
+function nextQuestion() { if (currentIndex < questions.length - 1) { currentIndex++; showQuestion(); } else { finishQuiz(); } }
 
 function finishQuiz() {
   clearInterval(timerInterval);
   let score = 0;
-  for (let i = 0; i < 25; i++) { if (userAnswers[i] === questions[i].correct) score++; }
+  const totalQ = questions.length;
+  for (let i = 0; i < totalQ; i++) { if (userAnswers[i] === questions[i].correct) score++; }
   document.getElementById("quizScreen").style.display = "none";
   document.getElementById("resultScreen").style.display = "block";
-  document.getElementById("finalScoreText").innerText = score + " / 25";
+  document.getElementById("finalScoreText").innerText = score + " / " + totalQ;
 
   if (db && currentUid) {
     let ref = db.collection("students").doc(currentUid);
@@ -225,6 +245,7 @@ function finishQuiz() {
     });
   }
 }
+
 </script>
 </body>
 </html>
