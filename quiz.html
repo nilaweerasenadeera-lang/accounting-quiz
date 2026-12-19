@@ -73,12 +73,11 @@ const urlParams = new URLSearchParams(window.location.search);
 const paperId = urlParams.get("paper") || "paper1";
 const lang = localStorage.getItem("selectedLang") || "si";
 
-const uiText = {
-  si: { desc: "ප්‍රශ්න 25 | කාලය: මිනිත්තු 25<br>සූදානම් වූ පසු පහත බොත්තම ඔබන්න.", start: "▶ ආරම්භ කරන්න", qLbl: "ප්‍රශ්න අංක ", prev: "⬅ පෙර", next: "ඊළඟ ➡", finish: "✅ අවසන් කරන්න", done: "🎉 ප්‍රශ්න පත්‍රය අවසන්!", saved: "✅ ලකුණු Firebase හි Save විය!" },
-  ta: { desc: "25 வினாக்கள் | நேரம்: 25 நிமிடங்கள்<br>தயாரானதும் கீழே உள்ள பொத்தானை அழுத்தவும்.", start: "▶ தொடங்கு (Start)", qLbl: "வினா எண் ", prev: "⬅ முந்தைய", next: "அடுத்தது ➡", finish: "✅ முடி (Finish)", done: "🎉 வினாத்தாள் முடிந்தது!", saved: "✅ மதிப்பெண்கள் சேமிக்கப்பட்டன!" },
-  en: { desc: "25 Questions | Time: 25 Minutes<br>Press the button below when you are ready.", start: "▶ Start Quiz", qLbl: "Question ", prev: "⬅ Prev", next: "Next ➡", finish: "✅ Finish", done: "🎉 Quiz Completed!", saved: "✅ Score saved to Firebase!" }
-};
-
+    const uiText = {
+      si: { desc: "ප්‍රශ්න 25 | කාලය: මිනිත්තු 25<br>සූදානම් වූ පසු පහත බොත්තම ඔබන්න.", start: "▶ ආරම්භ කරන්න (Start Quiz)", qLbl: "ප්‍රශ්න අංක ", prev: "◀ පෙර", next: "ඊළඟ ▶", finish: "අවසන් කරන්න", done: "🎉 ප්‍රශ්න පත්‍රය අවසන්!", saved: "ලකුණු සුරැකිණි!" },
+      ta: { desc: "25 வினாக்கள் | நேரம்: 25 நிமிடங்கள்<br>தயாரானதும் கீழே உள்ள பொத்தானை அழுத்தவும்.", start: "▶ தொடங்கு (Start Quiz)", qLbl: "வினா இல. ", prev: "◀ முந்தைய", next: "அடுத்தது ▶", finish: "முடிக்கவும்", done: "🎉 தேர்வு முடிந்தது!", saved: "மதிப்பெண் சேமிக்கப்பட்டது!" },
+      en: { desc: "25 Questions | Time: 25 Minutes<br>Press the button below when you are ready.", start: "▶ Start Quiz", qLbl: "Question ", prev: "◀ Prev", next: "Next ▶", finish: "Finish", done: "🎉 Quiz Completed!", saved: "Score saved!" }
+    };
 function applyLang() {
   const t = uiText[lang] || uiText.si;
   document.getElementById("paperTitleDisplay").innerText = "📐 " + paperId.toUpperCase();
