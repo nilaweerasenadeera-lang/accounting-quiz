@@ -399,27 +399,7 @@ function finishQuiz() {
   document.getElementById("quizScreen").style.display = "none";
   document.getElementById("resultScreen").style.display = "block";
   document.getElementById("finalScoreText").innerText = score + " / " + totalQ;
-
-  if (db && currentUid) {
-    let ref = db.collection("students").doc(currentUid);
-    ref.get().then(doc => {
-      let d = doc.exists ? doc.data() : {};
-      let papers = d.papers || {};
-      if (paperId !== "unlimited") { papers[paperId] = score; }
-      let total = 0;
-      for (let k in papers) { total += (papers[k] || 0); }
-      if (paperId === "unlimited") { total = (d.score || 0) + score; }
-      let count = (d.quizzesCompleted || 0) + 1;
-      ref.update({ papers: papers, score: total, quizzesCompleted: count }).then(() => {
-        document.getElementById("saveStatus").innerText = (uiText[lang] || uiText.si).saved;
-      });
-    });
-  }
-}
-
-</script>
-</body>
-       let rBox = document.getElementById("reviewContainer");
+let rBox = document.getElementById("reviewContainer");
       rBox.innerHTML = "";
       for (let r = 0; r < totalQ; r++) {
         let item = questions.slice(r, r + 1).pop();
@@ -446,5 +426,23 @@ function finishQuiz() {
         card.appendChild(eEl);
         rBox.appendChild(card);
       }
-</html>
+  if (db && currentUid) {
+    let ref = db.collection("students").doc(currentUid);
+    ref.get().then(doc => {
+      let d = doc.exists ? doc.data() : {};
+      let papers = d.papers || {};
+      if (paperId !== "unlimited") { papers[paperId] = score; }
+      let total = 0;
+      for (let k in papers) { total += (papers[k] || 0); }
+      if (paperId === "unlimited") { total = (d.score || 0) + score; }
+      let count = (d.quizzesCompleted || 0) + 1;
+      ref.update({ papers: papers, score: total, quizzesCompleted: count }).then(() => {
+        document.getElementById("saveStatus").innerText = (uiText[lang] || uiText.si).saved;
+      });
+    });
+  }
+}
 
+</script>
+</body> 
+</html>
