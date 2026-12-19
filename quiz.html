@@ -34,7 +34,7 @@
   <div id="quizScreen" style="display:none;">
     <div class="top-bar">
       <span id="qCounter">1 / 25</span>
-      <span id="timerDisplay" class="timer-box">30:00</span>
+      <span id="timerDisplay" class="timer-box">25:00</span>
     </div>
     <div class="card">
       <div class="q-num" id="qLabel">ප්‍රශ්න අංක 01</div>
@@ -53,6 +53,7 @@
     <div id="finalScoreText" style="font-size:36px; font-weight:bold; color:#0f766e; margin:15px 0;">0 / 25</div>
     <p id="saveStatus" style="color:#475569; font-size:14px;">ලකුණු Save වෙමින් පවතී...</p>
     <button class="btn" onclick="window.location.href='dashboard.html'">🏠 Dashboard වෙත යන්න</button>
+        <div id="reviewContainer" style="text-align:left;margin-top:16px;"></div>
   </div>
 </div>
 <script>
@@ -73,9 +74,9 @@ const paperId = urlParams.get("paper") || "paper1";
 const lang = localStorage.getItem("selectedLang") || "si";
 
 const uiText = {
-  si: { desc: "ප්‍රශ්න 25 | කාලය: මිනිත්තු 30<br>සූදානම් වූ පසු පහත බොත්තම ඔබන්න.", start: "▶ ආරම්භ කරන්න", qLbl: "ප්‍රශ්න අංක ", prev: "⬅ පෙර", next: "ඊළඟ ➡", finish: "✅ අවසන් කරන්න", done: "🎉 ප්‍රශ්න පත්‍රය අවසන්!", saved: "✅ ලකුණු Firebase හි Save විය!" },
-  ta: { desc: "25 வினாக்கள் | நேரம்: 30 நிமிடங்கள்<br>தயாரானதும் கீழே உள்ள பொத்தானை அழுத்தவும்.", start: "▶ தொடங்கு (Start)", qLbl: "வினா எண் ", prev: "⬅ முந்தைய", next: "அடுத்தது ➡", finish: "✅ முடி (Finish)", done: "🎉 வினாத்தாள் முடிந்தது!", saved: "✅ மதிப்பெண்கள் சேமிக்கப்பட்டன!" },
-  en: { desc: "25 Questions | Time: 30 Minutes<br>Press the button below when you are ready.", start: "▶ Start Quiz", qLbl: "Question ", prev: "⬅ Prev", next: "Next ➡", finish: "✅ Finish", done: "🎉 Quiz Completed!", saved: "✅ Score saved to Firebase!" }
+  si: { desc: "ප්‍රශ්න 25 | කාලය: මිනිත්තු 25<br>සූදානම් වූ පසු පහත බොත්තම ඔබන්න.", start: "▶ ආරම්භ කරන්න", qLbl: "ප්‍රශ්න අංක ", prev: "⬅ පෙර", next: "ඊළඟ ➡", finish: "✅ අවසන් කරන්න", done: "🎉 ප්‍රශ්න පත්‍රය අවසන්!", saved: "✅ ලකුණු Firebase හි Save විය!" },
+  ta: { desc: "25 வினாக்கள் | நேரம்: 25 நிமிடங்கள்<br>தயாரானதும் கீழே உள்ள பொத்தானை அழுத்தவும்.", start: "▶ தொடங்கு (Start)", qLbl: "வினா எண் ", prev: "⬅ முந்தைய", next: "அடுத்தது ➡", finish: "✅ முடி (Finish)", done: "🎉 வினாத்தாள் முடிந்தது!", saved: "✅ மதிப்பெண்கள் சேமிக்கப்பட்டன!" },
+  en: { desc: "25 Questions | Time: 25 Minutes<br>Press the button below when you are ready.", start: "▶ Start Quiz", qLbl: "Question ", prev: "⬅ Prev", next: "Next ➡", finish: "✅ Finish", done: "🎉 Quiz Completed!", saved: "✅ Score saved to Firebase!" }
 };
 
 function applyLang() {
