@@ -420,5 +420,32 @@ function finishQuiz() {
 
 </script>
 </body>
+       let rBox = document.getElementById("reviewContainer");
+      rBox.innerHTML = "";
+      for (let r = 0; r < totalQ; r++) {
+        let item = questions.slice(r, r + 1).pop();
+        let uAns = userAnswers.slice(r, r + 1).pop();
+        let ok = (uAns === item.correct);
+        let card = document.createElement("div");
+        card.style.padding = "10px";
+        card.style.marginBottom = "8px";
+        card.style.borderRadius = "8px";
+        card.style.border = ok ? "2px solid #16a34a" : "2px solid #dc2626";
+        card.style.background = ok ? "#f0fdf4" : "#fef2f2";
+        let qEl = document.createElement("div");
+        qEl.style.fontWeight = "bold";
+        qEl.innerText = (r + 1) + ". " + item.q;
+        let aEl = document.createElement("div");
+        let rTxt = item.options.slice(item.correct, item.correct + 1).join("");
+        let mTxt = (uAns !== undefined) ? item.options.slice(uAns, uAns + 1).join("") : "-";
+        aEl.innerText = "ඔබේ: " + mTxt + " | නිවැරදි: " + rTxt;
+        let eEl = document.createElement("div");
+        eEl.style.color = "#1e3a8a";
+        eEl.innerText = "විසඳුම: " + (item.exp || "-");
+        card.appendChild(qEl);
+        card.appendChild(aEl);
+        card.appendChild(eEl);
+        rBox.appendChild(card);
+      }
 </html>
 
