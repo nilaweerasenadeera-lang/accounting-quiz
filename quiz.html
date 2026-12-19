@@ -329,37 +329,6 @@ function generateMathQuestions() {
     else { genTheme5Extra(i, a, b); }
   }
 }
-
-function generateMathQuestions() {
-  questions = new Array();
-  for (let i = 0; i < 25; i++) {
-    let type = i % 5;
-    let a = Math.floor(Math.random() * 15) + 2;
-    let b = Math.floor(Math.random() * 12) + 2;
-    let qText = "", ans = 0, opts = new Array();
-
-    if (type === 0) {
-      ans = a * b + 5;
-      qText = (lang === "ta") ? "சுருக்குக: (" + a + " × " + b + ") + 5" : (lang === "en") ? "Simplify: (" + a + " × " + b + ") + 5" : "සුළු කරන්න: (" + a + " × " + b + ") + 5";
-    } else if (type === 1) {
-      ans = b;
-      let res = a * b + 4;
-      qText = (lang === "ta") ? "தீர்க்க: " + a + "x + 4 = " + res : (lang === "en") ? "Solve: " + a + "x + 4 = " + res : "විසඳන්න: " + a + "x + 4 = " + res;
-    } else if (type === 2) {
-      ans = a * 20;
-      qText = (lang === "ta") ? "ரூ. " + (a * 100) + " இல் 20% எவ்வளவு?" : (lang === "en") ? "Find 20% of Rs. " + (a * 100) : "රු. " + (a * 100) + " කින් 20% ක් කීයද?";
-    } else if (type === 3) {
-      ans = a * b;
-      qText = (lang === "ta") ? "நீளம் " + a + "cm, அகலம் " + b + "cm கொண்ட செவ்வகத்தின் பரப்பளவு?" : (lang === "en") ? "Area of rectangle with length " + a + "cm and width " + b + "cm?" : "දිග " + a + "cm හා පළල " + b + "cm වූ සෘජුකෝණාස්‍රයක වර්ගඵලය කීයද?";
-    } else {
-      ans = a + b;
-      qText = (lang === "ta") ? "மதிப்பு காண்க: √" + (a * a) + " + " + b : (lang === "en") ? "Find value: √" + (a * a) + " + " + b : "අගය සොයන්න: √" + (a * a) + " + " + b;
-    }
-
-    opts = new Array(ans, ans + 3, ans - 2, ans + 5);
-    opts.sort(() => Math.random() - 0.5);
-    questions.push({ q: qText, options: opts, correct: opts.indexOf(ans) });
-  }
 }
 function beginQuiz() {
   if (paperId === "unlimited") {
@@ -372,7 +341,8 @@ function beginQuiz() {
       snap.forEach(doc => {
         let d = doc.data();
         let qTxt = (lang === "ta") ? (d.ta || d.si) : (lang === "en") ? (d.en || d.si) : d.si;
-        questions.push({ q: qTxt, options: d.options, correct: d.correct });
+        let expTxt = (typeof d.exp === "object" && d.exp) ? (d.exp[lang] || d.exp.si || "") : (d.exp || "");
+questions.push({ q: qTxt, options: d.options, correct: d.correct, exp: expTxt });
       });
       if (questions.length === 0) {
         alert("මෙම ප්‍රශ්න පත්‍රයට තවම ප්‍රශ්න ඇතුළත් කර නොමැත!");
