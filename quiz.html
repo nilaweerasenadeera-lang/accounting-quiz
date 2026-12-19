@@ -122,12 +122,213 @@ function playAlarmSound() {
   } catch (e) {}
 }
 
-let timeLeft = 1800; // මිනිත්තු 30 = තත්පර 1800
+let timeLeft = 1500; // මිනිත්තු 25 = තත්පර 1500
 let timerInterval = null;
 let alarmPlayed = false;
 let questions = new Array();
 let userAnswers = new Array(25);
 let currentIndex = 0;
+function pickL(si, ta, en) {
+  return (lang === "ta") ? ta : (lang === "en") ? en : si;
+}
+function addAutoQ(ans, d1, d2, d3, qTxt, expTxt) {
+  let opts = new Array(ans, ans + d1, ans + d2, ans + d3);
+  opts.sort(() => Math.random() - 0.5);
+  questions.push({ q: qTxt, options: opts, correct: opts.indexOf(ans), exp: expTxt });
+}
+function genTheme1(i, a, b) {
+  if (i === 1) {
+    let siV = a * 20 * b;
+    addAutoQ(siV, 20, -20, 40,
+      pickL("රු. 2000 කට " + a + "% වාර්ෂික සුළු පොලිය වසර " + b + " කට කීයද?",
+        "ரூ. 2000 இற்கு " + a + "% எளிய வட்டி " + b + " ஆண்டுகளுக்கு?",
+        "Simple interest on Rs. 2000 at " + a + "% for " + b + " years?"),
+      "SI = 2000 × " + a + "/100 × " + b + " = " + siV);
+  } else if (i === 2) {
+    let sh = a * 100;
+    let tot = (a + b) * 100;
+    addAutoQ(sh, 100, -100, b * 100,
+      pickL("රු. " + tot + " ක් " + a + ":" + b + " අනුපාතයට බෙදූ විට පළමු කොටස?",
+        "ரூ. " + tot + " ஐ " + a + ":" + b + " விகிதத்தில் பிரித்தால் முதல் பங்கு?",
+        "First share of Rs. " + tot + " in ratio " + a + ":" + b + "?"),
+      tot + " × " + a + "/(" + a + "+" + b + ") = " + sh);
+  } else if (i === 3) {
+    let lv = Math.pow(2, b);
+    addAutoQ(b, 1, -1, 2,
+      pickL("log2(" + lv + ") හි අගය කීයද?",
+        "log2(" + lv + ") இன் பெறுமானம்?",
+        "Value of log2(" + lv + ")?"),
+      "2^" + b + " = " + lv + " => " + b);
+  } else if (i === 4) {
+    let d1 = a * 2;
+    addAutoQ(a, 2, -1, d1,
+      pickL("මිනිසුන් " + b + " කට දින " + d1 + " ක වැඩක් මිනිසුන් " + (b * 2) + " කට දින කීයද?",
+        b + " பேருக்கு " + d1 + " நாள் வேலை " + (b * 2) + " பேருக்கு எத்தனை நாள்?",
+        b + " men take " + d1 + " days; days for " + (b * 2) + " men?"),
+      (b * d1) + " / " + (b * 2) + " = " + a);
+  } else {
+    let sq = a * a + 2;
+    addAutoQ(a, 1, -1, 2,
+      pickL("√" + sq + " ආසන්නම පූර්ණ සංඛ්‍යාව කුමක්ද?",
+        "√" + sq + " இற்கு மிக அருகிலுள்ள முழு எண்?",
+        "Closest whole number to √" + sq + "?"),
+      a + "² = " + (a * a) + " => " + a);
+  }
+}
+function genTheme2And3(i, a, b) {
+  if (i === 6) {
+    let arc = 22 * a;
+    addAutoQ(arc, 11, -11, 22,
+      pickL("අරය " + (7 * a) + " cm අර්ධ වෘත්තයක චාප දිග (π=22/7)?",
+        "ஆரை " + (7 * a) + " cm அரைவட்ட வில் நீளம் (π=22/7)?",
+        "Arc length of semicircle of radius " + (7 * a) + " cm (π=22/7)?"),
+      "πr = 22/7 × " + (7 * a) + " = " + arc + " cm");
+  } else if (i === 7) {
+    let ar = (a + b) * 5;
+    addAutoQ(ar, 5, -5, 10,
+      pickL("සමාන්තර පාද " + a + ", " + b + " cm, උස 10 cm ත්‍රපීසියමේ වර්ගඵලය?",
+        "இணைப் பக்கங்கள் " + a + ", " + b + " cm, உயரம் 10 cm சரிவகப் பரப்பு?",
+        "Area of trapezium (sides " + a + ", " + b + " cm, height 10 cm)?"),
+      "1/2 × (" + a + "+" + b + ") × 10 = " + ar + " cm²");
+  } else if (i === 8) {
+    let vol = a * b * 10;
+    addAutoQ(vol, 10, -10, 20,
+      pickL("පතුල " + (a * 10) + " cm², උස " + b + " cm ප්‍රිස්මයේ පරිමාව?",
+        "அடிப்பரப்பு " + (a * 10) + " cm², உயரம் " + b + " cm அரியக் கனவளவு?",
+        "Volume of prism (base " + (a * 10) + " cm², height " + b + " cm)?"),
+      (a * 10) + " × " + b + " = " + vol + " cm³");
+  } else if (i === 9) {
+    addAutoQ(2 * a, a, -a, 2,
+      pickL("(x + " + a + ")² ප්‍රසාරණයේ x හි සංගුණකය?",
+        "(x + " + a + ")² விரிவில் x இன் குணகம்?",
+        "Coefficient of x in (x + " + a + ")²?"),
+      "x² + " + (2 * a) + "x + " + (a * a) + " => " + (2 * a));
+  } else if (i === 10) {
+    let s = a + b;
+    addAutoQ(s, a, -a, 1,
+      pickL("(x² - " + (a * a) + ")/(x - " + a + ") හි x = " + b + " විට අගය?",
+        "(x² - " + (a * a) + ")/(x - " + a + ") இல் x = " + b + " எனில்?",
+        "Value of (x² - " + (a * a) + ")/(x - " + a + ") at x = " + b + "?"),
+      "x + " + a + " = " + s);
+  } else if (i === 11) {
+    addAutoQ(a, b, -1, 2,
+      pickL("x + y = " + (a + b) + ", x - y = " + (a - b) + " නම් x?",
+        "x + y = " + (a + b) + ", x - y = " + (a - b) + " எனில் x?",
+        "If x + y = " + (a + b) + " and x - y = " + (a - b) + ", find x."),
+      "2x = " + (2 * a) + " => x = " + a);
+  } else if (i === 12) {
+    addAutoQ(a, 1, -1, 2,
+      pickL("2x - 1 < " + (2 * a + 1) + " සපුරාලන විශාලතම පූර්ණ සංඛ්‍යාව?",
+        "2x - 1 < " + (2 * a + 1) + " இன் மிகப்பெரிய முழு எண்?",
+        "Largest integer for 2x - 1 < " + (2 * a + 1) + "?"),
+      "x < " + (a + 1) + " => " + a);
+  } else {
+    let t6 = a + 5 * b;
+    addAutoQ(t6, b, -b, 2,
+      pickL("සමාන්තර ශ්‍රේඪියක a=" + a + ", d=" + b + " නම් 6 වන පදය (T6)?",
+        "கூட்டல் விருத்தியில் a=" + a + ", d=" + b + " எனில் T6?",
+        "6th term (T6) of AP with a=" + a + ", d=" + b + "?"),
+      "T6 = " + a + " + 5×" + b + " = " + t6);
+  }
+}
+function genTheme4(i, a, b) {
+  if (i === 14) {
+    let sides = new Array(5, 6, 8, 9, 10);
+    let n = Number(sides.slice(a % 5, (a % 5) + 1).join(""));
+    let ext = 360 / n;
+    addAutoQ(ext, 6, -6, 12,
+      pickL("සවිධි පාද " + n + " බහුඅස්‍රයක එක් බාහිර කෝණයක්?",
+        n + " பக்க ஒழுங்கு பல்கோணியின் ஒரு புறக்கோணம்?",
+        "Exterior angle of a regular " + n + "-gon?"),
+      "360° / " + n + " = " + ext + "°");
+  } else if (i === 15) {
+    addAutoQ(a * 2, a, 2, -2,
+      pickL("සමරූපී ත්‍රිකෝණ පාද අනුපාතය 1:2 නම් " + a + " cm ට අනුරූප පාදය?",
+        "வடிவொத்த முக்கோண விகிதம் 1:2 எனில் " + a + " cm இற்கு ஒத்த பக்கம்?",
+        "Matching side to " + a + " cm in similar triangles (ratio 1:2)?"),
+      a + " × 2 = " + (a * 2) + " cm");
+  } else if (i === 16) {
+    let hyp = 5 * a;
+    addAutoQ(hyp, a, -a, 2,
+      pickL("ලම්බ පාද " + (3 * a) + " cm, " + (4 * a) + " cm ත්‍රිකෝණයේ කර්ණය?",
+        "செங்கோணப் பக்கங்கள் " + (3 * a) + ", " + (4 * a) + " எனில் செம்பக்கம்?",
+        "Hypotenuse for legs " + (3 * a) + " cm and " + (4 * a) + " cm?"),
+      "√(" + (9 * a * a) + "+" + (16 * a * a) + ") = " + hyp + " cm");
+  } else if (i === 17) {
+    let peri = 25 + a * 5;
+    addAutoQ(peri, 10, -10, peri,
+      pickL("වෘත්තයක කේන්ද්‍රයේ කෝණය " + (peri * 2) + "° නම් පරිධියේ කෝණය?",
+        "மையக் கோணம் " + (peri * 2) + "° எனில் பரிதிக் கோணம்?",
+        "Circumference angle when centre angle is " + (peri * 2) + "°?"),
+      (peri * 2) + "° / 2 = " + peri + "°");
+  } else {
+    addAutoQ(a, -b, b, 1,
+      pickL("y = " + a + "x - " + b + " සරල රේඛාවේ අනුක්‍රමණය?",
+        "y = " + a + "x - " + b + " நேர்கோட்டின் படித்திறன்?",
+        "Gradient of y = " + a + "x - " + b + "?"),
+      "y = mx + c => m = " + a);
+  }
+}
+function genTheme5Extra(i, a, b) {
+  if (i === 19) {
+    let uni = a + b + 4;
+    addAutoQ(uni, 2, -2, 1,
+      pickL("n(A)=" + (a + 2) + ", n(B)=" + (b + 2) + ", n(A∩B)=0 නම් n(A∪B)?",
+        "n(A)=" + (a + 2) + ", n(B)=" + (b + 2) + ", n(A∩B)=0 எனில் n(A∪B)?",
+        "Find n(A∪B) if n(A)=" + (a + 2) + ", n(B)=" + (b + 2) + ", n(A∩B)=0."),
+      (a + 2) + " + " + (b + 2) + " = " + uni);
+  } else if (i === 20) {
+    addAutoQ(50, 25, -25, 10,
+      pickL("රතු බෝල " + a + ", නිල් බෝල " + a + " මල්ලකින් රතු ලැබීමේ සම්භාවිතාව (%)?",
+        a + " சிவப்பு, " + a + " நீலப் பந்துகளில் சிவப்பு நிகழ்தகவு (%)?",
+        "Probability (%) of red from " + a + " red and " + a + " blue balls?"),
+      a + "/" + (2 * a) + " = 50%");
+  } else if (i === 21) {
+    let mn = a + 2;
+    addAutoQ(mn, 1, -1, 2,
+      pickL(a + ", " + (a + 2) + ", " + (a + 4) + " දත්තවල මධ්‍යන්‍යය?",
+        a + ", " + (a + 2) + ", " + (a + 4) + " தரவுகளின் இடை?",
+        "Mean of " + a + ", " + (a + 2) + ", " + (a + 4) + "?"),
+      (3 * mn) + " / 3 = " + mn);
+  } else if (i === 22) {
+    addAutoQ(a, 2, -1, a * 2,
+      pickL("නිර්මාණයේදී " + (a * 2) + " cm රේඛාවක ලම්බ සමච්ඡේදකයෙන් එක් කොටස?",
+        "அமைப்பில் " + (a * 2) + " cm கோட்டை இருசமவெட்டினால் ஒரு பகுதி?",
+        "Half of a bisected " + (a * 2) + " cm segment?"),
+      (a * 2) + " / 2 = " + a + " cm");
+  } else if (i === 23) {
+    let yv = a * a - b;
+    addAutoQ(yv, b, -b, 2,
+      pickL("y = x² - " + b + " ප්‍රස්තාරයේ x = " + a + " විට y අගය?",
+        "y = x² - " + b + " வரைபில் x = " + a + " எனில் y?",
+        "Value of y on y = x² - " + b + " at x = " + a + "?"),
+      a + "² - " + b + " = " + yv);
+  } else if (i === 24) {
+    let s4 = 2 * (2 * a + 3 * b);
+    addAutoQ(s4, b, -b, 2 * b,
+      pickL("සමාන්තර ශ්‍රේඪියක a=" + a + ", d=" + b + " නම් මුල් පද 4 එකතුව (S4)?",
+        "கூட்டல் விருத்தியில் a=" + a + ", d=" + b + " எனில் S4?",
+        "Sum of first 4 terms (S4) of AP with a=" + a + ", d=" + b + "?"),
+      "2 × [2(" + a + ") + 3(" + b + ")] = " + s4);
+  } else {
+    addAutoQ(30, 15, -15, 45,
+      pickL("කවකටුවෙන් 60° නිර්මාණය කර සමච්ඡේද කළ විට ලැබෙන කෝණය?",
+        "கவராயத்தால் 60° அமைத்து இருசமவெட்டினால் வரும் கோணம்?",
+        "Angle formed by bisecting a constructed 60° angle?"),
+      "60° / 2 = 30°");
+  }
+}
+function generateMathQuestions() {
+  questions = new Array();
+  for (let i = 1; i <= 25; i++) {
+    let a = Math.floor(Math.random() * 7) + 2;
+    let b = Math.floor(Math.random() * 5) + 2;
+    if (i <= 5) { genTheme1(i, a, b); }
+    else if (i <= 13) { genTheme2And3(i, a, b); }
+    else if (i <= 18) { genTheme4(i, a, b); }
+    else { genTheme5Extra(i, a, b); }
+  }
+}
 
 function generateMathQuestions() {
   questions = new Array();
