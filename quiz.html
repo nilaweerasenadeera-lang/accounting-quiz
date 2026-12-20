@@ -56,7 +56,11 @@
         <div id="reviewContainer" style="text-align:left;margin-top:16px;"></div>
   </div>
 </div>
-<script>
+<script> 
+  window.onerror = function(msg, url, line) {
+  alert("Error line " + line + ": " + msg);
+};
+
 const base = "https://www." + "gstatic" + ".com/firebasejs/10.7.1/";
 const scripts = new Array("firebase-app-compat.js", "firebase-auth-compat.js", "firebase-firestore-compat.js");
 function loadScript(i) {
