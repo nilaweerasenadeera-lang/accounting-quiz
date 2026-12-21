@@ -56,11 +56,12 @@
         <div id="reviewContainer" style="text-align:left;margin-top:16px;"></div>
   </div>
 </div> 
-    <script>
+      <script>
     window.onerror = function(msg, url, line) {
-      alert("Error line " + line + ": " + msg);
+      document.getElementById("startDesc").innerText = "ERR " + line + ": " + msg;
     };
   </script>
+
 
 <script>   
 const base = "https://www." + "gstatic" + ".com/firebasejs/10.7.1/";
