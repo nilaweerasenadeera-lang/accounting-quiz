@@ -199,25 +199,45 @@
       });
     }
   </script>
-  <script>
+    <script>
+    var myDisplayName = "Student";
+    var peerUid = "admin";
     function chatColRef() {
       if (chatMode === "public") {
         return db.collection("maths_chat");
       }
       var pCol = "private_" + "chats";
-      return db.collection(pCol).doc(meUser.uid).collection("messages");
+      var pair = new Array(meUser.uid, peerUid);
+      pair.sort();
+      return db.collection(pCol).doc(pair.join("_")).collection("messages");
     }
     function bindChat() {
       if (unsubChat) { unsubChat(); }
-      unsubChat = chatColRef().orderBy("createdAt", "asc").limitToLast(40).onSnapshot(function (snap) {
+      db.collection("students").doc(meUser.uid).get().then(function (sd) {
+        if (sd.exists && sd.data().name) { myDisplayName = sd.data().name; }
+      });
+      unsubChat = chatColRef().orderBy("createdAt", "asc").limitToLast(50).onSnapshot(function (snap) {
         var box = document.getElementById("chatMessages");
         box.innerHTML = "";
         snap.forEach(function (doc) {
           var m = doc.data();
-          var line = document.createElement("div");
-          line.style.marginBottom = "6px";
-          line.innerText = (m.sender || "Student") + ": " + (m.text || "");
-          box.appendChild(line);
+          var mine = (m.uid === meUser.uid);
+          var bubble = document.createElement("div");
+          bubble.style.padding = "7px 10px";
+          bubble.style.marginBottom = "6px";
+          bubble.style.borderRadius = "10px";
+          bubble.style.background = mine ? "#ccfbf1" : "#e2e8f0";
+          bubble.style.textAlign = mine ? "right" : "left";
+          var who = document.createElement("div");
+          who.style.fontSize = "11px";
+          who.style.fontWeight = "bold";
+          who.style.color = "#0f766e";
+          who.innerText = m.sender || m.name || "Student";
+          var body = document.createElement("div");
+          body.innerText = m.text || "";
+          bubble.appendChild(who);
+          bubble.appendChild(body);
+          box.appendChild(bubble);
         });
         box.scrollTop = box.scrollHeight;
       });
@@ -228,7 +248,7 @@
       if (!txt || !meUser) { return; }
       inp.value = "";
       chatColRef().add({
-        sender: meUser.displayName || meUser.email || "Student",
+        sender: myDisplayName,
         uid: meUser.uid,
         text: txt,
         createdAt: firebase.firestore.FieldValue.serverTimestamp()
