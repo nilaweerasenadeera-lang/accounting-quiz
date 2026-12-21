@@ -56,11 +56,7 @@
         <div id="reviewContainer" style="text-align:left;margin-top:16px;"></div>
   </div>
 </div> 
-      <script>
-    window.onerror = function(msg, url, line) {
-      document.getElementById("startDesc").innerText = "ERR " + line + ": " + msg;
-    };
-  </script>
+      
 
 
 <script>   
@@ -333,7 +329,6 @@ function generateMathQuestions() {
     else if (i <= 18) { genTheme4(i, a, b); }
     else { genTheme5Extra(i, a, b); }
   }
-}
 }
 function beginQuiz() {
   if (paperId === "unlimited") {
