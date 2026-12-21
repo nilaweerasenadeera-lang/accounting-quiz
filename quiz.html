@@ -1,309 +1,194 @@
 <!DOCTYPE html>
 <html lang="si">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>O/L Maths Quiz</title>
-  <style>
-    * { box-sizing: border-box; font-family: sans-serif; }
-    body { margin: 0; background: #f1f5f9; color: #0f172a; padding: 12px; }
-    .box { max-width: 560px; margin: 0 auto; }
-    .card { background: #fff; border-radius: 12px; padding: 16px; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.07); }
-    .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .btn { border: 0; border-radius: 8px; padding: 12px 16px; font-size: 15px; font-weight: bold; color: #fff; background: #0f766e; cursor: pointer; }
-    .btn-alt { background: #475569; }
-    .opt { display: block; width: 100%; text-align: left; margin: 8px 0; padding: 12px; border: 2px solid #cbd5e1; border-radius: 8px; background: #f8fafc; font-size: 15px; }
-    .opt.sel { border-color: #0f766e; background: #ccfbf1; font-weight: bold; }
-    .warn { color: #dc2626; font-weight: bold; }
-    .hide { display: none; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O/L Maths Quiz</title>
+<style>
+body{font-family:sans-serif;background:#0f172a;color:#f8fafc;margin:0;padding:12px}
+.card{background:#1e293b;padding:15px;border-radius:12px;margin-bottom:12px}
+button{width:100%;padding:11px;margin:6px 0;border-radius:8px;border:0;background:#2563eb;color:#fff;font-weight:bold;cursor:pointer}
+.opt{background:#334155;text-align:left;font-weight:normal}
+.sel{background:#0284c7;outline:2px solid #7dd3fc}
+.warn{color:#f87171;font-weight:bold}
+.rev{background:#0f172a;padding:10px;border-radius:8px;margin:8px 0;font-size:13px}
+</style>
 </head>
 <body>
-  <div class="box">
-    <div class="card row">
-      <b id="paperTitle">PAPER1</b>
-      <select id="langSel">
-        <option value="si">සිංහල</option>
-        <option value="ta">தமிழ்</option>
-        <option value="en">English</option>
-      </select>
-      <b id="timerDisplay">25:00</b>
-    </div>
-    <div id="startScreen" class="card">
-      <p id="startDesc">ප්‍රශ්න 25 | කාලය: මිනිත්තු 25</p>
-      <button type="button" id="startBtn" class="btn">▶ ආරම්භ කරන්න</button>
-      <button type="button" id="dashBtn" class="btn btn-alt">ආපසු</button>
-    </div>
-    <div id="quizScreen" class="card hide">
-      <div id="qMeta" style="font-size:13px;color:#475569;margin-bottom:6px;"></div>
-      <div id="qText" style="font-size:17px;font-weight:bold;margin-bottom:10px;"></div>
-      <div id="optsBox"></div>
-      <div class="row" style="margin-top:12px;">
-        <button type="button" id="prevBtn" class="btn btn-alt">◀ පෙර</button>
-        <button type="button" id="nextBtn" class="btn">ඊළඟ ▶</button>
-      </div>
-    </div>
-    <div id="resultScreen" class="card hide">
-      <h3 id="scoreText"></h3>
-      <button type="button" id="endDashBtn" class="btn">Dashboard</button>
-      <div id="reviewContainer" style="margin-top:14px;"></div>
-    </div>
-  </div>
-  <script>
-    var fbBase = "https://" + "www." + "gstatic" + ".com/firebasejs/10.7.1/";
-    var fbFiles = new Array("firebase-app-compat.js", "firebase-auth-compat.js", "firebase-firestore-compat.js");
-    var db = null;
-    var auth = null;
-    function initFb() {
-      var hostA = "firebaseapp" + ".com";
-      var hostB = "firebasestorage" + ".app";
-      if (!firebase.apps.length) {
-        firebase.initializeApp({
-          apiKey: "AIzaSyA5lAa5ENufPeqKsZ2fGwFvKDcWBR2Itwg",
-          authDomain: "al-accounting-ba07f." + hostA,
-          projectId: "al-accounting-ba07f",
-          storageBucket: "al-accounting-ba07f." + hostB,
-          messagingSenderId: "362474589768",
-          appId: "1:362474589768:web:1270d78fc12bf46725927d"
-        });
-      }
-      db = firebase.firestore();
-      auth = firebase.auth();
-    }
-    function loadFb(i) {
-      if (i >= fbFiles.length) { initFb(); return; }
-      var s = document.createElement("script");
-      s.src = fbBase + fbFiles.slice(i, i + 1).join("");
-      s.onload = function () { loadFb(i + 1); };
-      document.head.appendChild(s);
-    }
-    loadFb(0);
-    var qs = new URLSearchParams(window.location.search);
-    var rawPaper = qs.get("paper") || "paper1";
-    var paperId = (rawPaper === "unlimited") ? "unlimited" : "paper1";
-    var lang = qs.get("lang") || "si";
-    var questions = new Array();
-    var userAnswers = new Array();
-    var curIdx = 0;
-    var timeLeft = 1500;
-    var timerId = null;
-    var warned = false;
-    var doneFlag = false;
-    document.getElementById("paperTitle").innerText = (paperId === "unlimited") ? "UNLIMITED" : "WEEKLY PAPER 1";
-    document.getElementById("langSel").value = lang;
-  </script>
-  <script>
-    function pickL(si, ta, en) {
-      return (lang === "ta") ? ta : (lang === "en") ? en : si;
-    }
-    function addAuto(ans, d1, d2, d3, qTxt, expTxt) {
-      var raw = new Array(String(ans), String(ans + d1), String(ans + d2), String(ans + d3));
-      var opts = new Array();
-      while (raw.length > 0) {
-        var r = Math.floor(Math.random() * raw.length);
-        opts.push(raw.splice(r, 1).join(""));
-      }
-      questions.push({ q: qTxt, options: opts, correct: opts.indexOf(String(ans)), exp: expTxt });
-    }
-    function makeU1(i, a, b) {
-      if (i === 1) {
-        var v1 = a * 20 * b;
-        addAuto(v1, 20, -20, 40, pickL("රු. 2000 කට " + a + "% සුළු පොලිය වසර " + b + " කට?", "ரூ. 2000 இற்கு " + a + "% வட்டி " + b + " ஆண்டுகளுக்கு?", "SI on Rs. 2000 at " + a + "% for " + b + " yrs?"), "2000×" + a + "/100×" + b + " = " + v1);
-      } else if (i === 2) {
-        var sh = a * 100;
-        var tot = (a + b) * 100;
-        addAuto(sh, 100, -100, b * 100, pickL("රු. " + tot + " ක් " + a + ":" + b + " අනුපාතයට බෙදූ විට පළමු කොටස?", "ரூ. " + tot + " ஐ " + a + ":" + b + " விகிதத்தில் பிரித்தால் முதல் பங்கு?", "First share of Rs. " + tot + " in " + a + ":" + b + "?"), tot + "×" + a + "/(" + a + "+" + b + ") = " + sh);
-      } else if (i === 3) {
-        var lv = Math.pow(2, b);
-        addAuto(b, 1, -1, 2, pickL("log2(" + lv + ") හි අගය?", "log2(" + lv + ") பெறுமானம்?", "Value of log2(" + lv + ")?"), "2^" + b + " = " + lv);
-      } else if (i === 4) {
-        var d = a * 2;
-        addAuto(a, 2, -1, d, pickL("මිනිසුන් " + b + " කට දින " + d + " ක වැඩක් " + (b * 2) + " කට දින කීයද?", b + " பேருக்கு " + d + " நாள் வேலை " + (b * 2) + " பேருக்கு?", b + " men take " + d + " days; days for " + (b * 2) + " men?"), (b * d) + "/" + (b * 2) + " = " + a);
-      } else {
-        var sq = a * a + 2;
-        addAuto(a, 1, -1, 2, pickL("√" + sq + " ආසන්නම පූර්ණ සංඛ්‍යාව?", "√" + sq + " அருகிலுள்ள முழு எண்?", "Closest integer to √" + sq + "?"), a + "² = " + (a * a));
-      }
-    }
-    function makeU2(i, a, b) {
-      if (i === 6) {
-        var arc = 22 * a;
-        addAuto(arc, 11, -11, 22, pickL("අරය " + (7 * a) + " cm අර්ධ වෘත්තයේ චාප දිග (π=22/7)?", "ஆரை " + (7 * a) + " cm அரைவட்ட வில் நீளம்?", "Arc of semicircle r=" + (7 * a) + " cm?"), "22/7×" + (7 * a) + " = " + arc);
-      } else if (i === 7) {
-        var ar = (a + b) * 5;
-        addAuto(ar, 5, -5, 10, pickL("සමාන්තර පාද " + a + ", " + b + " cm, උස 10 cm ත්‍රපීසියමේ වර්ගඵලය?", "இணைப் பக்கங்கள் " + a + ", " + b + ", உயரம் 10 சரிவகப் பரப்பு?", "Area of trapezium (" + a + ", " + b + ", h=10)?"), "1/2×(" + a + "+" + b + ")×10 = " + ar);
-      } else if (i === 8) {
-        var vol = a * b * 10;
-        addAuto(vol, 10, -10, 20, pickL("පතුල " + (a * 10) + " cm², උස " + b + " cm ප්‍රිස්මයේ පරිමාව?", "அடிப்பரப்பு " + (a * 10) + ", உயரம் " + b + " கனவளவு?", "Volume of prism (" + (a * 10) + ", h=" + b + ")?"), (a * 10) + "×" + b + " = " + vol);
-      } else if (i === 9) {
-        addAuto(2 * a, a, -a, 2, pickL("(x + " + a + ")² ප්‍රසාරණයේ x සංගුණකය?", "(x + " + a + ")² விரிவில் x குணகம்?", "Coeff of x in (x + " + a + ")²?"), "2×" + a + " = " + (2 * a));
-      } else if (i === 10) {
-        addAuto(a + b, a, -a, 1, pickL("(x² - " + (a * a) + ")/(x - " + a + ") හි x=" + b + " විට අගය?", "(x² - " + (a * a) + ")/(x - " + a + ") இல் x=" + b + "?", "Value at x=" + b + "?"), "x + " + a + " = " + (a + b));
-      } else if (i === 11) {
-        addAuto(a, b, -1, 2, pickL("x+y=" + (a + b) + ", x-y=" + (a - b) + " නම් x?", "x+y=" + (a + b) + ", x-y=" + (a - b) + " எனில் x?", "If x+y=" + (a + b) + ", x-y=" + (a - b) + ", find x."), "2x = " + (2 * a));
-      } else if (i === 12) {
-        addAuto(a, 1, -1, 2, pickL("2x - 1 < " + (2 * a + 1) + " විශාලතම පූර්ණ සංඛ්‍යාව?", "2x - 1 < " + (2 * a + 1) + " மிகப்பெரிய முழு எண்?", "Max integer for 2x - 1 < " + (2 * a + 1) + "?"), "x < " + (a + 1));
-      } else {
-        addAuto(a + 5 * b, b, -b, 2, pickL("සමාන්තර ශ්‍රේඪියක a=" + a + ", d=" + b + " නම් T6?", "கூட்டல் விருத்தியில் a=" + a + ", d=" + b + " எனில் T6?", "T6 of AP (a=" + a + ", d=" + b + ")?"), a + " + 5×" + b);
-      }
-    }
-  </script>
-  <script>
-    function makeU3(i, a, b) {
-      if (i === 14) {
-        var poly = new Array(5, 6, 8, 9, 10);
-        var n = Number(poly.slice(a % 5, (a % 5) + 1).join(""));
-        addAuto(360 / n, 6, -6, 12, pickL("සවිධි පාද " + n + " බහුඅස්‍රයක බාහිර කෝණය?", n + " பக்க ஒழுங்கு பல்கோணி புறக்கோணம்?", "Exterior angle of regular " + n + "-gon?"), "360° / " + n);
-      } else if (i === 15) {
-        addAuto(a * 2, a, 2, -2, pickL("සමරූපී ත්‍රිකෝණ අනුපාතය 1:2 නම් " + a + " cm ට අනුරූප පාදය?", "வடிவொத்த விகிதம் 1:2 எனில் " + a + " cm பக்கம்?", "Matching side to " + a + " cm (1:2)?"), a + "×2");
-      } else if (i === 16) {
-        addAuto(5 * a, a, -a, 2, pickL("ලම්බ පාද " + (3 * a) + ", " + (4 * a) + " cm ත්‍රිකෝණයේ කර්ණය?", "பக்கங்கள் " + (3 * a) + ", " + (4 * a) + " செம்பக்கம்?", "Hypotenuse for " + (3 * a) + ", " + (4 * a) + "?"), "5×" + a);
-      } else if (i === 17) {
-        var peri = 25 + a * 5;
-        addAuto(peri, 10, -10, peri, pickL("කේන්ද්‍රයේ කෝණය " + (peri * 2) + "° නම් පරිධියේ කෝණය?", "மையக் கோணம் " + (peri * 2) + "° எனில் பரிதிக் கோணம்?", "Circumference angle for centre " + (peri * 2) + "°?"), (peri * 2) + "/2");
-      } else if (i === 18) {
-        addAuto(a, -b, b, 1, pickL("y = " + a + "x - " + b + " අනුක්‍රමණය?", "y = " + a + "x - " + b + " படித்திறன்?", "Gradient of y = " + a + "x - " + b + "?"), "m = " + a);
-      } else if (i === 19) {
-        addAuto(a + b + 4, 2, -2, 1, pickL("n(A)=" + (a + 2) + ", n(B)=" + (b + 2) + ", n(A∩B)=0 නම් n(A∪B)?", "n(A)=" + (a + 2) + ", n(B)=" + (b + 2) + ", n(A∩B)=0 எனில் n(A∪B)?", "Find n(A∪B)."), (a + 2) + "+" + (b + 2));
-      } else if (i === 20) {
-        addAuto(50, 25, -25, 10, pickL("රතු " + a + ", නිල් " + a + " මල්ලකින් රතු සම්භාවිතාව (%)?", a + " சிவப்பு, " + a + " நீலத்தில் சிவப்பு (%)?", "Probability (%) of red?"), "50%");
-      } else if (i === 21) {
-        addAuto(a + 2, 1, -1, 2, pickL(a + ", " + (a + 2) + ", " + (a + 4) + " මධ්‍යන්‍යය?", a + ", " + (a + 2) + ", " + (a + 4) + " இடை?", "Mean of set?"), String(a + 2));
-      } else if (i === 22) {
-        addAuto(a, 2, -1, a * 2, pickL("නිර්මාණයේදී " + (a * 2) + " cm රේඛාව සමච්ඡේද කළ විට අඩක්?", "அமைப்பில் " + (a * 2) + " cm இருசமவெட்டிய அரை?", "Half of bisected " + (a * 2) + " cm?"), (a * 2) + "/2 = " + a);
-      } else if (i === 23) {
-        addAuto(a * a - b, b, -b, 2, pickL("y = x² - " + b + " ප්‍රස්තාරයේ x=" + a + " විට y?", "y = x² - " + b + " வரைபில் x=" + a + " எனில் y?", "y on y = x² - " + b + " at x=" + a + "?"), a + "² - " + b);
-      } else if (i === 24) {
-        addAuto(2 * (2 * a + 3 * b), b, -b, 2 * b, pickL("සමාන්තර ශ්‍රේඪියක a=" + a + ", d=" + b + " නම් S4?", "கூட்டல் விருத்தியில் a=" + a + ", d=" + b + " எனில் S4?", "S4 of AP (a=" + a + ", d=" + b + ")?"), "2×(2a+3d)");
-      } else {
-        addAuto(30, 15, -15, 45, pickL("නිර්මාණය කළ 60° කෝණය සමච්ඡේද කළ විට?", "60° கோணத்தை இருசமவெட்டினால்?", "Bisecting constructed 60°?"), "60°/2 = 30°");
-      }
-    }
-    function buildUnlimited() {
-      questions = new Array();
-      for (var i = 1; i <= 25; i++) {
-        var a = Math.floor(Math.random() * 7) + 2;
-        var b = Math.floor(Math.random() * 5) + 2;
-        if (i <= 5) { makeU1(i, a, b); }
-        else if (i <= 13) { makeU2(i, a, b); }
-        else { makeU3(i, a, b); }
-      }
-    }
-  </script>
-  <script>
-    function beepWarn() {
-      try {
-        var ctx = new (window.AudioContext || window.webkitAudioContext)();
-        var osc = ctx.createOscillator();
-        osc.frequency.value = 880;
-        osc.connect(ctx.destination);
-        osc.start();
-        setTimeout(function () { osc.stop(); }, 600);
-      } catch (e) {}
-    }
-    function launchNow() {
-      userAnswers = new Array();
-      for (var i = 0; i < questions.length; i++) { userAnswers.push(-1); }
-      curIdx = 0;
-      timeLeft = 1500;
-      doneFlag = false;
-      warned = false;
-      document.getElementById("startScreen").className = "card hide";
-      document.getElementById("quizScreen").className = "card";
-      renderQ();
-      timerId = setInterval(function () {
-        timeLeft--;
-        var m = Math.floor(timeLeft / 60);
-        var s = timeLeft % 60;
-        var el = document.getElementById("timerDisplay");
-        el.innerText = (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
-        if (timeLeft <= 180) {
-          el.className = "warn";
-          if (!warned) { warned = true; beepWarn(); }
-        }
-        if (timeLeft <= 0) { finishAll(); }
-      }, 1000);
-    }
-    function startClicked() {
-      if (paperId === "unlimited") { buildUnlimited(); launchNow(); return; }
-      if (!db) { document.getElementById("startDesc").innerText = "Firebase load වෙමින් පවතී — තත්පර 2 කින් නැවත ඔබන්න."; return; }
-      var lockDoc = "settings/" + "paper_locks";
-      var qCol = "custom_" + "questions";
-      db.doc(lockDoc).get().then(function (ld) {
-        var lk = ld.exists ? ld.data() : {};
-        if (lk.paper1 !== true) {
-          document.getElementById("startDesc").innerText = "මෙම සතියේ ප්‍රශ්න පත්‍රය තවම අගුළු දමා ඇත.";
-          return;
-        }
-        db.collection(qCol).where("paper", "==", "paper1").get().then(function (snap) {
-          var rows = new Array();
-          snap.forEach(function (doc) { rows.push(doc.data()); });
-          rows.sort(function (x, y) { return Number(x.order || 0) - Number(y.order || 0); });
-          questions = new Array();
-          for (var i = 0; i < rows.length; i++) {
-            var d = rows.slice(i, i + 1).pop();
-            var qt = (lang === "ta") ? (d.ta || d.si) : (lang === "en") ? (d.en || d.si) : d.si;
-            var ex = (typeof d.exp === "object" && d.exp) ? (d.exp[lang] || d.exp.si || "") : (d.exp || "");
-            questions.push({ q: qt || "", options: d.options || new Array(), correct: Number(d.correct || 0), exp: ex });
-          }
-          if (questions.length === 0) { document.getElementById("startDesc").innerText = "මෙම සතියේ පත්‍රය තවම හිස්ව ඇත."; return; }
-          launchNow();
-        });
-      });
-    }
-  </script>
-  <script>
-    function renderQ() {
-      var item = questions.slice(curIdx, curIdx + 1).pop();
-      if (!item) { return; }
-      document.getElementById("qMeta").innerText = (curIdx + 1) + " / " + questions.length;
-      document.getElementById("qText").innerText = item.q;
-      var box = document.getElementById("optsBox");
-      box.innerHTML = "";
-      var sel = userAnswers.slice(curIdx, curIdx + 1).pop();
-      for (var i = 0; i < item.options.length; i++) {
-        (function (idx) {
-          var b = document.createElement("button");
-          b.type = "button";
-          b.className = "opt" + (sel === idx ? " sel" : "");
-          b.innerText = item.options.slice(idx, idx + 1).join("");
-          b.onclick = function () { userAnswers.splice(curIdx, 1, idx); renderQ(); };
-          box.appendChild(b);
-        })(i);
-      }
-      document.getElementById("nextBtn").innerText = (curIdx === questions.length - 1) ? "අවසන් කරන්න" : "ඊළඟ ▶";
-    }
-    function finishAll() {
-      if (doneFlag) { return; }
-      doneFlag = true;
-      if (timerId) { clearInterval(timerId); }
-      var okCount = 0;
-      var rev = document.getElementById("reviewContainer");
-      rev.innerHTML = "";
-      for (var i = 0; i < questions.length; i++) {
-        var it = questions.slice(i, i + 1).pop();
-        var pk = userAnswers.slice(i, i + 1).pop();
-        var good = (pk === it.correct);
-        if (good) { okCount++; }
-        var c = document.createElement("div");
-        c.className = "card";
-        c.style.border = good ? "2px solid #16a34a" : "2px solid #dc2626";
-        c.innerText = (i + 1) + ". " + it.q + "\nඔබේ: " + (pk >= 0 ? it.options.slice(pk, pk + 1).join("") : "-") + " | නිවැරදි: " + it.options.slice(it.correct, it.correct + 1).join("") + "\nවිසඳුම: " + (it.exp || "-");
-        rev.appendChild(c);
-      }
-      document.getElementById("quizScreen").className = "card hide";
-      document.getElementById("resultScreen").className = "card";
-      document.getElementById("scoreText").innerText = okCount + " / " + questions.length + " (" + (okCount * 2) + " marks)";
-      if (db && auth && auth.currentUser) {
-        db.collection("students").doc(auth.currentUser.uid).set({ score: okCount * 2, quizzesCompleted: firebase.firestore.FieldValue.increment(1) }, { merge: true });
-      }
-    }
-    document.getElementById("startBtn").onclick = startClicked;
-    document.getElementById("prevBtn").onclick = function () { if (curIdx > 0) { curIdx--; renderQ(); } };
-    document.getElementById("nextBtn").onclick = function () { if (curIdx < questions.length - 1) { curIdx++; renderQ(); } else { finishAll(); } };
-    document.getElementById("langSel").onchange = function () { lang = this.value; };
-    document.getElementById("dashBtn").onclick = function () { window.location.href = "dashboard.html"; };
-    document.getElementById("endDashBtn").onclick = function () { window.location.href = "dashboard.html"; };
-  </script>
+<div class="card" style="display:flex;justify-content:space-between;align-items:center">
+<b id="modeLbl">Quiz</b>
+<span id="timerLbl">25:00</span>
+</div>
+<div id="startBox" class="card">
+<div id="startInfo">ප්‍රශ්න 25 | මිනිත්තු 25 | ලකුණු 50 (25×2)</div>
+<button id="startBtn" onclick="startQuiz()">ආරම්භ කරන්න / Start</button>
+<button style="background:#475569" onclick="location.href='dashboard.html'">Dashboard</button>
+</div>
+<div id="qBox" class="card" style="display:none">
+<div id="qNum" style="color:#94a3b8;font-size:13px"></div>
+<h3 id="qText"></h3>
+<div id="optBox"></div>
+<button id="nextBtn" onclick="nextQ()">ඊළඟ / Next</button>
+</div>
+<div id="resBox" class="card" style="display:none">
+<h2 id="scoreLbl"></h2>
+<button onclick="location.href='dashboard.html'">Dashboard</button>
+<div id="reviewContainer"></div>
+</div>
+<script>
+var fbBase = "https://www." + "https://gstatic.com" + "firebasejs/10.7.1/";
+function addLib(f){
+  document.write('<scr' + 'ipt src="' + fbBase + f + '"><\/scr' + 'ipt>');
+}
+addLib("firebase-app-compat.js");
+addLib("firebase-auth-compat.js");
+addLib("firebase-firestore-compat.js");
+</script>
+<script>
+var cfg = {
+  apiKey: "AIzaSyA5lAa5ENufPeqKsZ2fGwFvKDcWBR2Itwg",
+  authDomain: "al-accounting-ba07f." + "firebaseapp.com",
+  projectId: "al-accounting-ba07f",
+  messagingSenderId: "362474589768",
+  appId: "1:362474589768:web:1270d78fc12bf46725927d"
+};
+firebase.initializeApp(cfg);
+var auth = firebase.auth(), db = firebase.firestore(), me = null;
+var mode = (location.search.indexOf("paper1") > -1) ? "paper1" : "unlimited";
+var lang = localStorage.getItem("ol_lang") || "si";
+var qs = new Array(), ans = new Array(), idx = 0, sec = 1500, tmr = null, alarmDone = false;
+function g(id){ return document.getElementById(id); }
+function rnd(a, b){ return Math.floor(Math.random() * (b - a + 1)) + a; }
+g("modeLbl").textContent = (mode === "paper1") ? "Paper 01 (Weekly)" : "Unlimited (25 Q)";
+auth.onAuthStateChanged(function(u){
+  if(!u){ location.href = "index.html"; return; }
+  me = u;
+});
+function mkOpts(c, d1, d2, d3){
+  var arr = new Array(String(c), String(d1), String(d2), String(d3));
+  for(var i = arr.length - 1; i > 0; i--){
+    var j = Math.floor(Math.random() * (i + 1)), tmp = arr[i];
+    arr[i] = arr[j]; arr[j] = tmp;
+  }
+  return { options: arr, correct: arr.indexOf(String(c)) };
+}
+function makeItem(si, ta, en, c, d1, d2, d3, exp){
+  var o = mkOpts(c, d1, d2, d3);
+  return { si: si, ta: ta, en: en, options: o.options, correct: o.correct, exp: exp };
+}
+function genUnlimited(){
+  var list = new Array(), i, a, b, c;
+  for(i = 0; i < 4; i++){
+    a = rnd(2, 9) * 100; b = rnd(5, 15); c = (a * b) / 100;
+    list.push(makeItem(a + " හි " + b + "% කීයද?", a + " இல் " + b + "% எவ்வளவு?", "Find " + b + "% of " + a, c, c + 10, c + b, Math.max(1, c - 5), a + " × " + b + "/100 = " + c));
+  }
+  for(i = 0; i < 3; i++){
+    a = rnd(5, 14); b = rnd(3, 10); c = 2 * (a + b);
+    list.push(makeItem("දිග " + a + " cm, පළල " + b + " cm සෘජුකෝණාස්‍රයේ පරිමිතිය?", "நீளம் " + a + ", அகலம் " + b + " செவ்வக சுற்றளவு?", "Perimeter of " + a + "×" + b + " rectangle?", c, a * b, a + b, c + 4, "2 × (" + a + " + " + b + ") = " + c));
+  }
+  return genUnlimitedPart2(list);
+}
+function genUnlimitedPart2(list){
+  var i, a, b, c;
+  for(i = 0; i < 3; i++){
+    a = rnd(2, 6); b = rnd(1, 9); c = rnd(2, 8);
+    list.push(makeItem(a + "x + " + b + " = " + (a * c + b) + " නම් x?", a + "x + " + b + " = " + (a * c + b) + " எனில் x?", "Solve " + a + "x + " + b + " = " + (a * c + b), c, c + 1, c + 2, Math.max(1, c - 1), a + "x = " + (a * c) + " => x = " + c));
+  }
+  for(i = 0; i < 4; i++){
+    a = rnd(35, 75); b = rnd(35, 75); c = 180 - a - b;
+    list.push(makeItem("ත්‍රිකෝණයක කෝණ " + a + "°, " + b + "° නම් තෙවන කෝණය?", "முக்கோண கோணங்கள் " + a + "°, " + b + "° மூன்றாவது கோணம்?", "Third angle of triangle (" + a + "°, " + b + "°)?", c, 180 - a, 90 - Math.min(a, 80), c + 10, "180° - (" + a + "° + " + b + "°) = " + c + "°"));
+  }
+  for(i = 0; i < 3; i++){
+    a = rnd(4, 10); b = a + 4; c = a + 8;
+    list.push(makeItem(a + ", " + b + ", " + c + " හි මධ්‍යන්‍යය?", a + ", " + b + ", " + c + " இன் சராசரி?", "Mean of " + a + ", " + b + ", " + c + "?", b, a, c, b + 2, "(" + a + "+" + b + "+" + c + ")/3 = " + b));
+  }
+  for(i = 0; i < 3; i++){
+    a = rnd(4, 9); c = 2 * a;
+    list.push(makeItem("නිර්මාණ: අරය " + a + " cm වෘත්තයක දිගම ජ්‍යාව (විෂ්කම්භය)?", "அமைப்பு: ஆரை " + a + " cm வட்டத்தின் விட்டம்?", "Construction: diameter for radius " + a + " cm?", c, a, a + 2, c + 2, "d = 2r = 2 × " + a + " = " + c + " cm"));
+  }
+  for(i = 0; i < 2; i++){
+    a = rnd(2, 6); b = rnd(-4, 7);
+    list.push(makeItem("ප්‍රස්තාර: y = " + a + "x + (" + b + ") රේඛාවේ අනුක්‍රමණය?", "வரைபு: y = " + a + "x + (" + b + ") சாய்வு?", "Graph: gradient of y = " + a + "x + (" + b + ")?", a, b, a + b, -a, "y = mx + c => m = " + a));
+  }
+  for(i = 0; i < 3; i++){
+    a = rnd(2, 8); b = rnd(2, 5); c = a + 4 * b;
+    list.push(makeItem("සමාන්තර ශ්‍රේඪි: a=" + a + ", d=" + b + " නම් 5 වන පදය (T5)?", "கூட்டல் விருத்தி: a=" + a + ", d=" + b + ", T5?", "AP: a=" + a + ", d=" + b + ", find T5?", c, a + 5 * b, a + 3 * b, c + b, "T5 = a + 4d = " + a + " + " + (4 * b) + " = " + c));
+  }
+  return list;
+}
+function beep3m(){
+  try{
+    var C = window.AudioContext || window.webkitAudioContext, ctx = new C();
+    var o = ctx.createOscillator(); o.connect(ctx.destination);
+    o.frequency.value = 880; o.start(); setTimeout(function(){ o.stop(); }, 600);
+  }catch(e){}
+}
+function startQuiz(){
+  g("startBtn").disabled = true;
+  if(mode === "paper1"){
+    db.collection("custom_questions").where("paper","==","paper1").orderBy("order","asc").get()
+      .then(function(snap){
+        qs = new Array();
+        snap.forEach(function(d){ qs.push(d.data()); });
+        if(qs.length === 0){ alert("Paper 01 හි ප්‍රශ්න තවම නොමැත."); g("startBtn").disabled = false; return; }
+        beginRun();
+      }).catch(function(e){ alert(e.message); g("startBtn").disabled = false; });
+  } else {
+    qs = genUnlimited();
+    beginRun();
+  }
+}
+function beginRun(){
+  ans = new Array(); idx = 0; sec = 1500; alarmDone = false;
+  g("startBox").style.display = "none"; g("qBox").style.display = "block";
+  showQ();
+  tmr = setInterval(function(){
+    sec--;
+    var m = Math.floor(sec / 60), s = sec % 60;
+    g("timerLbl").textContent = (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
+    if(sec === 180 && !alarmDone){ alarmDone = true; g("timerLbl").className = "warn"; beep3m(); alert("ඉතිරිව ඇත්තේ මිනිත්තු 3 කි!"); }
+    if(sec <= 0){ finishQuiz(); }
+  }, 1000);
+}
+function showQ(){
+  var q = qs[idx];
+  g("qNum").textContent = (idx + 1) + " / " + qs.length;
+  g("qText").textContent = q[lang] || q.si || q.en || "";
+  var box = g("optBox"); box.innerHTML = "";
+  for(var i = 0; i < q.options.length; i++){
+    (function(k){
+      var b = document.createElement("button");
+      b.className = "opt" + (ans[idx] === k ? " sel" : "");
+      b.textContent = q.options[k];
+      b.onclick = function(){ ans[idx] = k; showQ(); };
+      box.appendChild(b);
+    })(i);
+  }
+  g("nextBtn").textContent = (idx === qs.length - 1) ? "අවසන් කරන්න / Finish" : "ඊළඟ / Next";
+}
+function nextQ(){
+  if(idx < qs.length - 1){ idx++; showQ(); } else { finishQuiz(); }
+}
+function finishQuiz(){
+  clearInterval(tmr);
+  g("qBox").style.display = "none"; g("resBox").style.display = "block";
+  var ok = 0, rev = g("reviewContainer"); rev.innerHTML = "";
+  for(var i = 0; i < qs.length; i++){
+    var q = qs[i], u = ans[i], good = (u === q.correct);
+    if(good){ ok++; }
+    var d = document.createElement("div"); d.className = "rev";
+    d.textContent = (i + 1) + ". " + (q[lang] || q.si) + " | ඔබ: " + (u !== undefined ? q.options[u] : "-") + " | නිවැරදි: " + q.options[q.correct] + " | විසඳුම: " + (q.exp || "-");
+    rev.appendChild(d);
+  }
+  var pts = ok * 2;
+  g("scoreLbl").textContent = "ලකුණු: " + pts + " / " + (qs.length * 2) + " (" + ok + "/" + qs.length + ")";
+  if(me){
+    db.collection("students").doc(me.uid).update({
+      score: firebase.firestore.FieldValue.increment(pts),
+      quizzesCompleted: firebase.firestore.FieldValue.increment(1)
+    });
+  }
+}
+</script>
 </body>
 </html>
-
