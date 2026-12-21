@@ -1,273 +1,175 @@
 <!DOCTYPE html>
 <html lang="si">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dashboard - O/L Maths</title>
-  <style>
-    * { box-sizing: border-box; font-family: sans-serif; }
-    body { margin: 0; background: #f1f5f9; color: #0f172a; padding: 12px; }
-    .wrap { max-width: 560px; margin: 0 auto; }
-    .card { background: #fff; border-radius: 12px; padding: 14px; margin-bottom: 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.07); }
-    .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; background: #0f766e; color: #fff; padding: 12px 14px; border-radius: 12px; margin-bottom: 12px; }
-    h3 { margin: 0 0 10px 0; font-size: 16px; color: #0f766e; }
-    .btn { width: 100%; border: 0; border-radius: 10px; padding: 12px; font-size: 15px; font-weight: bold; color: #fff; background: #0f766e; cursor: pointer; margin-bottom: 8px; }
-    .btn-sm { border: 0; border-radius: 7px; padding: 7px 10px; font-size: 12px; font-weight: bold; color: #fff; background: #1e293b; cursor: pointer; }
-    .lb-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px; border-radius: 10px; background: #f8fafc; margin-bottom: 8px; border: 1px solid #e2e8f0; }
-    .lb-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .chat-box { max-height: 180px; overflow-y: auto; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px; margin-bottom: 8px; background: #f8fafc; }
-    .row { display: flex; gap: 8px; }
-    input, select { padding: 9px; border: 1px solid #cbd5e1; border-radius: 8px; }
-    .hide { display: none; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dashboard - O/L Maths</title>
+<style>
+body{font-family:sans-serif;background:#0f172a;color:#f8fafc;margin:0;padding:12px}
+.card{background:#1e293b;padding:14px;border-radius:12px;margin-bottom:12px}
+.row{display:flex;align-items:center;gap:10px}
+img.av{width:46px;height:46px;border-radius:50%;object-fit:cover;background:#334155}
+button,select,input{padding:10px;border-radius:8px;border:0;box-sizing:border-box}
+button{background:#2563eb;color:#fff;font-weight:bold;cursor:pointer;width:100%;margin-top:6px}
+.grn{background:#059669}.amb{background:#d97706}.red{background:#dc2626}
+.box{max-height:170px;overflow-y:auto;background:#0f172a;padding:8px;border-radius:8px;margin:6px 0}
+.item{padding:6px 0;border-bottom:1px solid #334155;font-size:13px}
+</style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="top">
-      <div><b id="userName">O/L Maths</b></div>
-      <div class="row">
-        <select id="langSel">
-          <option value="si">සිංහල</option>
-          <option value="ta">தமிழ்</option>
-          <option value="en">English</option>
-        </select>
-        <button type="button" id="adminBtn" class="btn-sm hide">Admin</button>
-        <button type="button" id="logoutBtn" class="btn-sm">Logout</button>
-      </div>
-    </div>
-    <div class="card">
-      <h3>විශේෂ නිවේදන (Notice)</h3>
-      <div id="noticeText">නිවේදන පූරණය වෙමින් පවතී...</div>
-    </div>
-    <div class="card">
-      <h3>ප්‍රශ්න පත්‍ර</h3>
-      <div id="paperBox"></div>
-    </div>
-    <div class="card">
-      <h3>සියලුම ශිෂ්‍යයන්ගේ ලකුණු (Leaderboard)</h3>
-      <div id="leaderboardBox">පූරණය වෙමින් පවතී...</div>
-    </div>
-    <div class="card">
-      <div class="row" style="margin-bottom:8px;">
-        <button type="button" id="pubTabBtn" class="btn" style="margin-bottom:0;">පොදු Chat</button>
-        <button type="button" id="privTabBtn" class="btn" style="margin-bottom:0;background:#475569;">පෞද්ගලික Chat</button>
-      </div>
-      <div id="chatMessages" class="chat-box"></div>
-      <div class="row">
-        <input type="text" id="chatInput" placeholder="පණිවිඩය ලියන්න..." style="flex:1;" />
-        <button type="button" id="sendChatBtn" class="btn-sm" style="background:#0f766e;">යවන්න</button>
-      </div>
-    </div>
-  </div>
-  <script>
-    var ADMIN_EMAIL = "admin@maths.lk";
-    var cdnBase = "https://" + "www." + "gstatic" + ".com/firebasejs/10.7.1/";
-    var fbFiles = new Array("firebase-app-compat.js", "firebase-auth-compat.js", "firebase-firestore-compat.js");
-    var db = null;
-    var auth = null;
-    var meUser = null;
-    var chatMode = "public";
-    var unsubChat = null;
-    function loadFb(i) {
-      if (i >= fbFiles.length) { initDash(); return; }
-      var s = document.createElement("script");
-      s.src = cdnBase + fbFiles.slice(i, i + 1).join("");
-      s.onload = function () { loadFb(i + 1); };
-      document.head.appendChild(s);
-    }
-    loadFb(0);
-  </script>
-  <script>
-    function initDash() {
-      var hostA = "firebaseapp" + ".com";
-      var hostB = "firebasestorage" + ".app";
-      if (!firebase.apps.length) {
-        firebase.initializeApp({
-          apiKey: "AIzaSyA5lAa5ENufPeqKsZ2fGwFvKDcWBR2Itwg",
-          authDomain: "al-accounting-ba07f." + hostA,
-          projectId: "al-accounting-ba07f",
-          storageBucket: "al-accounting-ba07f." + hostB,
-          messagingSenderId: "362474589768",
-          appId: "1:362474589768:web:1270d78fc12bf46725927d"
-        });
+<div class="card row">
+<img id="myPic" class="av" alt="avatar">
+<div style="flex:1">
+<div id="myName" style="font-weight:bold">Loading...</div>
+<div id="myInfo" style="font-size:12px;color:#94a3b8"></div>
+</div>
+<select id="langSel" style="width:90px;background:#334155;color:#fff">
+<option value="si">සිං</option><option value="ta">தமி</option><option value="en">EN</option>
+</select>
+</div>
+<div class="card">
+<b>Notice</b>
+<div id="noticeTxt" style="font-size:14px;color:#fde68a;margin-top:4px">-</div>
+</div>
+<div class="card">
+<button id="p1Btn" onclick="goQuiz('paper1')">Paper 01 (Weekly)</button>
+<button class="grn" onclick="goQuiz('unlimited')">Unlimited (25 Q / 25 Min)</button>
+<button id="admBtn" class="amb" style="display:none" onclick="location.href='admin.html'">Admin Panel</button>
+<button class="red" onclick="auth.signOut()">Logout</button>
+</div>
+<div class="card">
+<b>Leaderboard</b>
+<div id="lbBox" class="box"></div>
+</div>
+<div class="card">
+<b>Public Chat</b>
+<div id="pubBox" class="box"></div>
+<div class="row">
+<input id="pubIn" style="flex:1;background:#334155;color:#fff" placeholder="Message...">
+<button style="width:76px;margin:0" onclick="sendPub()">Send</button>
+</div>
+</div>
+<div class="card">
+<b>Private Chat</b>
+<select id="peerSel" style="width:100%;background:#334155;color:#fff;margin-top:6px"></select>
+<div id="privBox" class="box"></div>
+<div class="row">
+<input id="privIn" style="flex:1;background:#334155;color:#fff" placeholder="Private message...">
+<button style="width:76px;margin:0" onclick="sendPriv()">Send</button>
+</div>
+</div>
+<script>
+var fbBase = "https://www." + "https://gstatic.com" + "firebasejs/10.7.1/";
+function addLib(f){
+  document.write('<scr' + 'ipt src="' + fbBase + f + '"><\/scr' + 'ipt>');
+}
+addLib("firebase-app-compat.js");
+addLib("firebase-auth-compat.js");
+addLib("firebase-firestore-compat.js");
+</script>
+<script>
+var cfg = {
+  apiKey: "AIzaSyA5lAa5ENufPeqKsZ2fGwFvKDcWBR2Itwg",
+  authDomain: "al-accounting-ba07f." + "firebaseapp.com",
+  projectId: "al-accounting-ba07f",
+  messagingSenderId: "362474589768",
+  appId: "1:362474589768:web:1270d78fc12bf46725927d"
+};
+firebase.initializeApp(cfg);
+var auth = firebase.auth(), db = firebase.firestore(), me = null, p1Open = false, unsubPriv = null;
+var safeSvg = "data:image/svg+xml;utf8," + "<svg xmlns='http://w3.org' width='48' height='48'>" + "<rect width='48' height='48' fill='%23475569'/></svg>";
+function g(id){ return document.getElementById(id); }
+function okUrl(u){ return (u && u.indexOf("https://") === 0) ? u : safeSvg; }
+function setImg(el, u){ el.onerror = function(){ el.src = safeSvg; }; el.src = okUrl(u); }
+function goQuiz(m){
+  if(m === "paper1" && !p1Open){ alert("Paper 01 දැනට අගුළු දමා ඇත."); return; }
+  localStorage.setItem("ol_lang", g("langSel").value);
+  location.href = "quiz.html?mode=" + m;
+}
+g("langSel").value = localStorage.getItem("ol_lang") || "si";
+g("langSel").onchange = function(){ localStorage.setItem("ol_lang", g("langSel").value); };
+auth.onAuthStateChanged(function(u){
+  if(!u){ location.href = "index.html"; return; }
+  me = u;
+  if(u.email === "admin@maths.lk" || u.uid.slice(0,4).toUpperCase() === "NXXT"){
+    g("admBtn").style.display = "block";
+  }
+  loadAll();
+});
+function loadAll(){
+  db.collection("students").doc(me.uid).onSnapshot(function(d){
+    var v = d.data() || {};
+    g("myName").textContent = v.name || "Student";
+    g("myInfo").textContent = (v.school || "") + " | Score: " + (v.score || 0) + " | Done: " + (v.quizzesCompleted || 0);
+    setImg(g("myPic"), v.photo || "");
+  });
+  db.collection("announcements").doc("latest").onSnapshot(function(d){
+    g("noticeTxt").textContent = (d.exists && d.data().text) ? d.data().text : "No notices";
+  });
+  db.collection("settings").doc("paper_locks").onSnapshot(function(d){
+    p1Open = !!(d.exists && d.data().paper1 === true);
+    g("p1Btn").textContent = p1Open ? "Paper 01 (OPEN - 25 Q)" : "Paper 01 (LOCKED)";
+  });
+  loadBoardAndChats();
+}
+function loadBoardAndChats(){
+  db.collection("students").orderBy("score","desc").onSnapshot(function(snap){
+    var lb = g("lbBox"), sel = g("peerSel"), prev = sel.value;
+    lb.innerHTML = ""; sel.innerHTML = "";
+    snap.forEach(function(doc){
+      var v = doc.data() || {};
+      var row = document.createElement("div"); row.className = "item row";
+      var im = document.createElement("img"); im.className = "av"; im.style.width = "32px"; im.style.height = "32px";
+      setImg(im, v.photo || "");
+      var tx = document.createElement("div");
+      tx.textContent = (v.name || "Student") + " (" + (v.school || "-") + ") - " + (v.score || 0);
+      row.appendChild(im); row.appendChild(tx); lb.appendChild(row);
+      if(doc.id !== me.uid){
+        var op = document.createElement("option");
+        op.value = doc.id; op.textContent = (v.name || "Student") + " - " + (v.school || "");
+        sel.appendChild(op);
       }
-      db = firebase.firestore();
-      auth = firebase.auth();
-      auth.onAuthStateChanged(function (user) {
-        if (!user) { window.location.href = "index.html"; return; }
-        meUser = user;
-        var shortId = user.uid.substring(0, 4).toUpperCase();
-        document.getElementById("userName").innerText = user.displayName || user.email || "Student";
-        if (user.email === ADMIN_EMAIL || shortId === "NXXT") {
-          document.getElementById("adminBtn").className = "btn-sm";
-        }
-        watchNotice();
-        watchPapers();
-        watchLeaderboard();
-        bindChat();
+    });
+    if(prev){ sel.value = prev; }
+    listenPriv();
+  });
+  g("peerSel").onchange = listenPriv;
+  db.collection("maths_chat").orderBy("ts","asc").limitToLast(40).onSnapshot(function(snap){
+    var box = g("pubBox"); box.innerHTML = "";
+    snap.forEach(function(doc){
+      var v = doc.data() || {}, div = document.createElement("div"); div.className = "item";
+      div.textContent = (v.sender || "User") + ": " + (v.text || "");
+      box.appendChild(div);
+    });
+    box.scrollTop = box.scrollHeight;
+  });
+}
+function pairId(a, b){ return (a < b) ? (a + "_" + b) : (b + "_" + a); }
+function listenPriv(){
+  if(unsubPriv){ unsubPriv(); }
+  var peer = g("peerSel").value;
+  if(!peer){ g("privBox").innerHTML = ""; return; }
+  unsubPriv = db.collection("private_chats").doc(pairId(me.uid, peer)).collection("messages")
+    .orderBy("ts","asc").limitToLast(40).onSnapshot(function(snap){
+      var box = g("privBox"); box.innerHTML = "";
+      snap.forEach(function(doc){
+        var v = doc.data() || {}, div = document.createElement("div"); div.className = "item";
+        div.textContent = (v.sender || "User") + ": " + (v.text || "");
+        box.appendChild(div);
       });
-    }
-    function watchNotice() {
-      db.collection("announcements").doc("latest").onSnapshot(function (doc) {
-        var d = doc.exists ? doc.data() : {};
-        document.getElementById("noticeText").innerText = d.text || "දැනට විශේෂ නිවේදන නොමැත.";
-      });
-    }
-  </script>
-  <script>
-    function watchPapers() {
-      var lockPath = "settings/" + "paper_locks";
-      db.doc(lockPath).onSnapshot(function (doc) {
-        var lk = doc.exists ? doc.data() : {};
-        var isOpen = (lk.paper1 === true);
-        renderPaperBtns(isOpen);
-      });
-    }
-    function renderPaperBtns(isOpen) {
-      var box = document.getElementById("paperBox");
-      box.innerHTML = "";
-      var list = new Array(
-        { id: "paper1", text: isOpen ? "Weekly Paper 01 (Open)" : "Weekly Paper 01 (Locked)", open: isOpen, bg: isOpen ? "#0f766e" : "#64748b" },
-        { id: "unlimited", text: "අසීමිත පුහුණු පේපර් (Unlimited)", open: true, bg: "#7c3aed" }
-      );
-      for (var i = 0; i < list.length; i++) {
-        (function (cfg) {
-          var b = document.createElement("button");
-          b.type = "button";
-          b.className = "btn";
-          b.style.background = cfg.bg;
-          b.innerText = cfg.text;
-          b.onclick = function () {
-            if (!cfg.open) {
-              alert("මෙම සතියේ Paper 01 තවම අගුළු දමා ඇත.");
-              return;
-            }
-            var lg = document.getElementById("langSel").value;
-            window.location.href = "quiz.html?paper=" + cfg.id + "&lang=" + lg;
-          };
-          box.appendChild(b);
-        })(list.slice(i, i + 1).pop());
-      }
-    }
-  </script>
-  <script>
-    function makeSafeAvatar(photoUrl) {
-      var fallback = "data:image/svg+xml;utf8," + encodeURIComponent("<svg xmlns='http://" + "www.w3." + "org/2000/svg' width='38' height='38'><rect width='38' height='38' rx='19' fill='#0f766e'/><text x='19' y='24' font-size='16' text-anchor='middle' fill='#ffffff'>S</text></svg>");
-      var raw = String(photoUrl || "").trim();
-      var ok = (raw.indexOf("https://" ) === 0) || (raw.indexOf("data:image/") === 0);
-      var img = document.createElement("img");
-      img.src = ok ? raw : fallback;
-      img.onerror = function () { img.onerror = null; img.src = fallback; };
-      img.style.width = "38px";
-      img.style.height = "38px";
-      img.style.borderRadius = "50%";
-      img.style.objectFit = "cover";
-      img.style.border = "2px solid #0f766e";
-      return img;
-    }
-    function watchLeaderboard() {
-      db.collection("students").onSnapshot(function (snap) {
-        var rows = new Array();
-        snap.forEach(function (doc) { rows.push(doc.data()); });
-        rows.sort(function (a, b) { return Number(b.score || 0) - Number(a.score || 0); });
-        var box = document.getElementById("leaderboardBox");
-        box.innerHTML = "";
-        for (var i = 0; i < rows.length; i++) {
-          var s = rows.slice(i, i + 1).pop();
-          var row = document.createElement("div");
-          row.className = "lb-row";
-          var left = document.createElement("div");
-          left.className = "lb-left";
-          left.appendChild(makeSafeAvatar(s.photo || s.photoURL || ""));
-          var info = document.createElement("div");
-          var nm = document.createElement("div");
-          nm.style.fontWeight = "bold";
-          nm.innerText = (i + 1) + ". " + (s.name || "Student");
-          var sc = document.createElement("div");
-          sc.style.fontSize = "12px";
-          sc.style.color = "#475569";
-          sc.innerText = s.school || "";
-          info.appendChild(nm);
-          info.appendChild(sc);
-          left.appendChild(info);
-          var pts = document.createElement("b");
-          pts.innerText = String(Number(s.score || 0));
-          row.appendChild(left);
-          row.appendChild(pts);
-          box.appendChild(row);
-        }
-      });
-    }
-  </script>
-    <script>
-    var myDisplayName = "Student";
-    var peerUid = "admin";
-    function chatColRef() {
-      if (chatMode === "public") {
-        return db.collection("maths_chat");
-      }
-      var pCol = "private_" + "chats";
-      var pair = new Array(meUser.uid, peerUid);
-      pair.sort();
-      return db.collection(pCol).doc(pair.join("_")).collection("messages");
-    }
-    function bindChat() {
-      if (unsubChat) { unsubChat(); }
-      db.collection("students").doc(meUser.uid).get().then(function (sd) {
-        if (sd.exists && sd.data().name) { myDisplayName = sd.data().name; }
-      });
-      unsubChat = chatColRef().orderBy("createdAt", "asc").limitToLast(50).onSnapshot(function (snap) {
-        var box = document.getElementById("chatMessages");
-        box.innerHTML = "";
-        snap.forEach(function (doc) {
-          var m = doc.data();
-          var mine = (m.uid === meUser.uid);
-          var bubble = document.createElement("div");
-          bubble.style.padding = "7px 10px";
-          bubble.style.marginBottom = "6px";
-          bubble.style.borderRadius = "10px";
-          bubble.style.background = mine ? "#ccfbf1" : "#e2e8f0";
-          bubble.style.textAlign = mine ? "right" : "left";
-          var who = document.createElement("div");
-          who.style.fontSize = "11px";
-          who.style.fontWeight = "bold";
-          who.style.color = "#0f766e";
-          who.innerText = m.sender || m.name || "Student";
-          var body = document.createElement("div");
-          body.innerText = m.text || "";
-          bubble.appendChild(who);
-          bubble.appendChild(body);
-          box.appendChild(bubble);
-        });
-        box.scrollTop = box.scrollHeight;
-      });
-    }
-    document.getElementById("sendChatBtn").onclick = function () {
-      var inp = document.getElementById("chatInput");
-      var txt = inp.value.trim();
-      if (!txt || !meUser) { return; }
-      inp.value = "";
-      chatColRef().add({
-        sender: myDisplayName,
-        uid: meUser.uid,
-        text: txt,
-        createdAt: firebase.firestore.FieldValue.serverTimestamp()
-      });
-    };
-    document.getElementById("pubTabBtn").onclick = function () {
-      chatMode = "public";
-      this.style.background = "#0f766e";
-      document.getElementById("privTabBtn").style.background = "#475569";
-      bindChat();
-    };
-    document.getElementById("privTabBtn").onclick = function () {
-      chatMode = "private";
-      this.style.background = "#0f766e";
-      document.getElementById("pubTabBtn").style.background = "#475569";
-      bindChat();
-    };
-    document.getElementById("adminBtn").onclick = function () { window.location.href = "admin.html"; };
-    document.getElementById("logoutBtn").onclick = function () { auth.signOut().then(function () { window.location.href = "index.html"; }); };
-  </script>
+      box.scrollTop = box.scrollHeight;
+    });
+}
+function sendPub(){
+  var t = g("pubIn").value.trim(); if(!t) return; g("pubIn").value = "";
+  db.collection("maths_chat").add({ sender: g("myName").textContent, uid: me.uid, text: t, ts: Date.now() });
+}
+function sendPriv(){
+  var peer = g("peerSel").value, t = g("privIn").value.trim();
+  if(!peer || !t) return; g("privIn").value = "";
+  db.collection("private_chats").doc(pairId(me.uid, peer)).collection("messages")
+    .add({ sender: g("myName").textContent, uid: me.uid, text: t, ts: Date.now() });
+}
+</script>
 </body>
 </html>
