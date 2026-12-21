@@ -1,273 +1,156 @@
 <!DOCTYPE html>
 <html lang="si">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Admin Panel - O/L Maths</title>
-  <style>
-    * { box-sizing: border-box; font-family: sans-serif; }
-    body { margin: 0; background: #f1f5f9; color: #1e293b; padding: 14px; }
-    .container { max-width: 550px; margin: 0 auto; }
-    .card { background: #fff; border-radius: 12px; padding: 16px; margin-bottom: 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.07); }
-    .top-bar { display: flex; justify-content: space-between; align-items: center; background: #1e293b; color: #fff; padding: 12px 16px; border-radius: 12px; margin-bottom: 12px; }
-    h3 { margin: 0 0 10px 0; color: #0f766e; font-size: 16px; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px; }
-    input, textarea, select { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; margin-bottom: 8px; }
-    .btn { width: 100%; background: #0f766e; color: #fff; border: 0; padding: 12px; border-radius: 8px; font-weight: bold; margin-top: 4px; cursor: pointer; }
-    .btn-red { background: #dc2626; }
-    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 6px; border: 0; color: #fff; background: #0f766e; cursor: pointer; }
-    .st-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #e2e8f0; gap: 6px; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin - O/L Maths</title>
+<style>
+body{font-family:sans-serif;background:#0f172a;color:#f8fafc;margin:0;padding:12px}
+.card{background:#1e293b;padding:14px;border-radius:12px;margin-bottom:12px}
+input,button{width:100%;padding:10px;margin:5px 0;border-radius:8px;border:0;box-sizing:border-box}
+input{background:#334155;color:#fff}
+button{background:#2563eb;color:#fff;font-weight:bold;cursor:pointer}
+.red{background:#dc2626}.grn{background:#059669}.amb{background:#d97706}
+#stList div{padding:6px 0;border-bottom:1px solid #334155;font-size:13px}
+</style>
 </head>
 <body>
-  <div class="container">
-    <div class="top-bar">
-      <b>Admin Control Panel</b>
-      <button type="button" class="btn-sm" onclick="goDash()">Dashboard</button>
-    </div>
-    <div class="card">
-      <h3>සතිපතා Paper 1 පාලනය (දින 7 කට වරක්)</h3>
-      <button type="button" id="lockToggleBtn" class="btn" onclick="toggleWeeklyPaper()">පූරණය වෙමින් පවතී...</button>
-      <button type="button" class="btn btn-red" onclick="clearWeeklyPaper1()">පරණ සතියේ Paper 1 ප්‍රශ්න හිස් කරන්න</button>
-      <button type="button" class="btn" onclick="uploadGeometryPaper()">Upload Geometry Paper 1 (25 Q)</button>
-    </div>
-    <div class="card">
-      <h3>විශේෂ නිවේදන (Notice)</h3>
-      <textarea id="noticeInp" rows="2" placeholder="අලුත් නිවේදනය මෙතැන ලියන්න..."></textarea>
-      <button type="button" class="btn" onclick="saveNotice()">නිවේදනය යාවත්කාලීන කරන්න</button>
-    </div>
-    <div class="card">
-      <h3>පොදු Chat පාලනය</h3>
-      <button type="button" class="btn btn-red" onclick="clearPublicChat()">සියලු Public Chat පණිවිඩ මකන්න</button>
-    </div>
-    <div class="card">
-      <h3>ලියාපදිංචි සිසුන් (<span id="stCount">0</span>)</h3>
-      <div id="studentListBox" style="max-height:240px;overflow-y:auto;">පූරණය වෙමින් පවතී...</div>
-    </div>
-    <div class="card">
-      <h3>Paper 1 වෙත තනි ප්‍රශ්නයක් එක් කරන්න</h3>
-      <textarea id="qSi" rows="2" placeholder="ප්‍රශ්නය (සිංහලෙන්)"></textarea>
-      <textarea id="qTa" rows="2" placeholder="வினா (தமிழில்)"></textarea>
-      <textarea id="qEn" rows="2" placeholder="Question (English)"></textarea>
-      <input type="text" id="opt1" placeholder="පිළිතුර 1 (Option 1)" />
-      <input type="text" id="opt2" placeholder="පිළිතුර 2 (Option 2)" />
-      <input type="text" id="opt3" placeholder="පිළිතුර 3 (Option 3)" />
-      <input type="text" id="opt4" placeholder="පිළිතුර 4 (Option 4)" />
-      <select id="correctOpt">
-        <option value="0">නිවැරදි පිළිතුර: 1</option>
-        <option value="1">නිවැරදි පිළිතුර: 2</option>
-        <option value="2">නිවැරදි පිළිතුර: 3</option>
-        <option value="3">නිවැරදි පිළිතුර: 4</option>
-      </select>
-      <textarea id="expSi" rows="2" placeholder="කෙටි විසඳුම (exp - සිංහල)"></textarea>
-      <button type="button" class="btn" onclick="addCustomQuestion()">ප්‍රශ්නය Save කරන්න</button>
-    </div>
-    <div class="card">
-      <h3>Paper 1 හි දැනට ඇති ප්‍රශ්න (<span id="qCount">0</span>)</h3>
-      <div id="customQList" style="max-height:260px;overflow-y:auto;">පූරණය වෙමින් පවතී...</div>
-    </div>
-  </div>
-  <script>
-    var ADMIN_EMAIL = "admin@maths.lk";
-    var cdnBase = "https://" + "www." + "gstatic" + ".com/firebasejs/10.7.1/";
-    var fbScripts = new Array("firebase-app-compat.js", "firebase-auth-compat.js", "firebase-firestore-compat.js");
-    var db = null;
-    var paper1Open = false;
-    var geoCol = "custom_" + "questions";
-    function goDash() { window.location.href = "dashboard.html"; }
-    function loadFb(i) {
-      if (i >= fbScripts.length) { initAdmin(); return; }
-      var s = document.createElement("script");
-      s.src = cdnBase + fbScripts.slice(i, i + 1).join("");
-      s.onload = function () { loadFb(i + 1); };
-      document.head.appendChild(s);
-    }
-    loadFb(0);
-  </script>
-  <script>
-    function initAdmin() {
-      var hA = "firebaseapp" + ".com";
-      var hB = "firebasestorage" + ".app";
-      if (!firebase.apps.length) {
-        firebase.initializeApp({
-          apiKey: "AIzaSyA5lAa5ENufPeqKsZ2fGwFvKDcWBR2Itwg",
-          authDomain: "al-accounting-ba07f." + hA,
-          projectId: "al-accounting-ba07f",
-          storageBucket: "al-accounting-ba07f." + hB,
-          messagingSenderId: "362474589768",
-          appId: "1:362474589768:web:1270d78fc12bf46725927d"
-        });
-      }
-      db = firebase.firestore();
-      firebase.auth().onAuthStateChanged(function (user) {
-        if (!user) { window.location.href = "index.html"; return; }
-        var shortId = user.uid.substring(0, 4).toUpperCase();
-        if (user.email !== ADMIN_EMAIL && shortId !== "NXXT") {
-          alert("ඔබට Admin අවසර නැත!");
-          goDash();
-          return;
-        }
-        watchPaperLock();
-        watchStudents();
-        watchQuestions();
+<div class="card">
+<h2>Admin Panel</h2>
+<div id="status" style="color:#fde68a;font-size:13px">Ready</div>
+<button onclick="location.href='dashboard.html'">Back to Dashboard</button>
+</div>
+<div class="card">
+<b>Paper 01 (Weekly)</b>
+<button class="grn" onclick="setLock(true)">Paper 1 OPEN (true)</button>
+<button class="amb" onclick="setLock(false)">Paper 1 LOCK (false)</button>
+<button class="red" onclick="clearPaper1()">Clear Paper 1 Questions</button>
+<button onclick="uploadGeo25()">Upload Geometry 25 Q</button>
+</div>
+<div class="card">
+<b>Notice & Chat</b>
+<input id="noticeIn" placeholder="New Notice">
+<button onclick="saveNotice()">Save Notice</button>
+<button class="red" onclick="clearChat()">Clear Public Chat</button>
+</div>
+<div class="card">
+<b>Add Single Question (paper1)</b>
+<input id="qOrd" type="number" placeholder="Order (1-25)">
+<input id="qSi" placeholder="සිංහල ප්‍රශ්නය">
+<input id="qTa" placeholder="தமிழ் கேள்வி">
+<input id="qEn" placeholder="English Question">
+<input id="qOpts" placeholder="Options comma වලින් (A,B,C,D)">
+<input id="qCor" type="number" placeholder="Correct index (0-3)">
+<input id="qExp" placeholder="විසඳුම (exp)">
+<button class="grn" onclick="addSingleQ()">Save Single Question</button>
+</div>
+<div class="card">
+<b>Students</b>
+<button class="red" onclick="resetAllStudents()">Reset All Students (0)</button>
+<div id="stList"></div>
+</div>
+<script>
+var fbBase = "https://www." + "https://gstatic.com" + "firebasejs/10.7.1/";
+function addLib(f){
+  document.write('<scr' + 'ipt src="' + fbBase + f + '"><\/scr' + 'ipt>');
+}
+addLib("firebase-app-compat.js");
+addLib("firebase-auth-compat.js");
+addLib("firebase-firestore-compat.js");
+</script>
+<script>
+var cfg = {
+  apiKey: "AIzaSyA5lAa5ENufPeqKsZ2fGwFvKDcWBR2Itwg",
+  authDomain: "al-accounting-ba07f." + "firebaseapp.com",
+  projectId: "al-accounting-ba07f",
+  messagingSenderId: "362474589768",
+  appId: "1:362474589768:web:1270d78fc12bf46725927d"
+};
+firebase.initializeApp(cfg);
+var auth = firebase.auth(), db = firebase.firestore();
+function g(id){ return document.getElementById(id); }
+function say(t){ g("status").textContent = t; }
+auth.onAuthStateChanged(function(u){
+  if(!u || (u.email !== "admin@maths.lk" && u.uid.slice(0,4).toUpperCase() !== "NXXT")){
+    location.href = "dashboard.html"; return;
+  }
+  loadStudents();
+});
+function setLock(val){
+  db.collection("settings").doc("paper_locks").set({ paper1: val }, { merge: true })
+    .then(function(){ say("paper1 = " + val); });
+}
+function clearPaper1(){
+  return db.collection("custom_questions").where("paper","==","paper1").get().then(function(snap){
+    var b = db.batch();
+    snap.forEach(function(d){ b.delete(d.ref); });
+    return b.commit();
+  }).then(function(){ say("Paper 1 cleared."); });
+}
+function saveNotice(){
+  db.collection("announcements").doc("latest").set({ text: g("noticeIn").value.trim(), ts: Date.now() })
+    .then(function(){ say("Notice updated."); });
+}
+function clearChat(){
+  db.collection("maths_chat").get().then(function(snap){
+    var b = db.batch();
+    snap.forEach(function(d){ b.delete(d.ref); });
+    return b.commit();
+  }).then(function(){ say("Public chat cleared."); });
+}
+function addSingleQ(){
+  var raw = g("qOpts").value.split(","), opts = new Array();
+  for(var i = 0; i < raw.length; i++){ opts.push(raw[i].trim()); }
+  db.collection("custom_questions").add({
+    paper: "paper1",
+    order: Number(g("qOrd").value) || 1,
+    si: g("qSi").value.trim(),
+    ta: g("qTa").value.trim(),
+    en: g("qEn").value.trim(),
+    options: opts,
+    correct: Number(g("qCor").value) || 0,
+    exp: g("qExp").value.trim()
+  }).then(function(){ say("Single question added."); });
+}
+function uploadGeo25(){
+  clearPaper1().then(function(){
+    var b = db.batch();
+    for(var i = 1; i <= 25; i++){
+      var a = 40 + i, k = 30 + i, c = 180 - a - k;
+      var ref = db.collection("custom_questions").doc();
+      b.set(ref, {
+        paper: "paper1",
+        order: i,
+        si: "ජ්‍යාමිතිය #" + i + ": ත්‍රිකෝණයක කෝණ " + a + "° සහ " + k + "° නම් තෙවන කෝණය?",
+        ta: "வடிவியல் #" + i + ": முக்கோண கோணங்கள் " + a + "°, " + k + "° எனில் 3வது கோணம்?",
+        en: "Geometry #" + i + ": Third angle of triangle with " + a + "° and " + k + "°?",
+        options: new Array(c + "°", (c + 10) + "°", Math.max(5, c - 10) + "°", (a + k) + "°"),
+        correct: 0,
+        exp: "180° - (" + a + "° + " + k + "°) = " + c + "°"
       });
     }
-    function watchPaperLock() {
-      var lockPath = "settings/" + "paper_locks";
-      db.doc(lockPath).onSnapshot(function (doc) {
-        var lk = doc.exists ? doc.data() : {};
-        paper1Open = (lk.paper1 === true);
-        var b = document.getElementById("lockToggleBtn");
-        b.style.background = paper1Open ? "#059669" : "#64748b";
-        b.innerText = paper1Open ? "Paper 1: OPEN (Lock කිරීමට ඔබන්න)" : "Paper 1: LOCKED (Unlock කිරීමට ඔබන්න)";
-      });
-    }
-    function toggleWeeklyPaper() {
-      var lockPath = "settings/" + "paper_locks";
-      db.doc(lockPath).set({ paper1: !paper1Open }, { merge: true });
-    }
-    function saveNotice() {
-      var txt = document.getElementById("noticeInp").value.trim();
-      if (!txt) { return; }
-      db.collection("announcements").doc("latest").set({ text: txt, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }).then(function () {
-        alert("නිවේදනය යාවත්කාලීන විය!");
-        document.getElementById("noticeInp").value = "";
-      });
-    }
-    function clearPublicChat() {
-      if (!confirm("සියලු Public Chat පණිවිඩ මකන්නද?")) { return; }
-      db.collection("maths_chat").get().then(function (snap) {
-        snap.forEach(function (doc) { doc.ref.delete(); });
-        alert("Public Chat පිරිසිදු කරන ලදී!");
-      });
-    }
-  </script>
-  <script>
-    function watchStudents() {
-      db.collection("students").onSnapshot(function (snap) {
-        document.getElementById("stCount").innerText = snap.size;
-        var box = document.getElementById("studentListBox");
-        box.innerHTML = "";
-        snap.forEach(function (doc) {
-          var s = doc.data();
-          var row = document.createElement("div");
-          row.className = "st-row";
-          var info = document.createElement("div");
-          info.innerText = (s.name || "Student") + " | Score: " + (s.score || 0);
-          var btns = document.createElement("div");
-          var rBtn = document.createElement("button");
-          rBtn.className = "btn-sm";
-          rBtn.style.background = "#f59e0b";
-          rBtn.innerText = "0";
-          rBtn.onclick = function () { db.collection("students").doc(doc.id).update({ score: 0, quizzesCompleted: 0 }); };
-          var dBtn = document.createElement("button");
-          dBtn.className = "btn-sm";
-          dBtn.style.background = "#dc2626";
-          dBtn.innerText = "Del";
-          dBtn.onclick = function () { if (confirm("සිසුවා මකන්නද?")) { db.collection("students").doc(doc.id).delete(); } };
-          btns.appendChild(rBtn);
-          btns.appendChild(dBtn);
-          row.appendChild(info);
-          row.appendChild(btns);
-          box.appendChild(row);
-        });
-      });
-    }
-    function addCustomQuestion() {
-      var si = document.getElementById("qSi").value.trim();
-      var ta = document.getElementById("qTa").value.trim() || si;
-      var en = document.getElementById("qEn").value.trim() || si;
-      var opts = new Array(document.getElementById("opt1").value.trim(), document.getElementById("opt2").value.trim(), document.getElementById("opt3").value.trim(), document.getElementById("opt4").value.trim());
-      var ans = Number(document.getElementById("correctOpt").value);
-      var ex = document.getElementById("expSi").value.trim();
-      if (!si || !opts.slice(0, 1).join("") || !opts.slice(1, 2).join("")) { alert("ප්‍රශ්නය සහ පිළිතුරු 4 පුරවන්න!"); return; }
-      db.collection(geoCol).add({ paper: "paper1", order: Date.now(), si: si, ta: ta, en: en, options: opts, correct: ans, exp: { si: ex, ta: ex, en: ex } }).then(function () {
-        alert("ප්‍රශ්නය Save විය!");
-        document.getElementById("qSi").value = "";
-        document.getElementById("qTa").value = "";
-        document.getElementById("qEn").value = "";
-        document.getElementById("expSi").value = "";
-      });
-    }
-    function clearWeeklyPaper1() {
-      if (!confirm("පරණ සතියේ Paper 1 ප්‍රශ්න සියල්ල මකන්නද?")) { return; }
-      db.collection(geoCol).where("paper", "==", "paper1").get().then(function (snap) {
-        var batch = db.batch();
-        snap.forEach(function (doc) { batch.delete(doc.ref); });
-        return batch.commit();
-      }).then(function () { alert("Paper 1 හි පරණ ප්‍රශ්න හිස් කරන ලදී!"); });
-    }
-  </script>
-  <script>
-    function watchQuestions() {
-      db.collection(geoCol).where("paper", "==", "paper1").onSnapshot(function (snap) {
-        document.getElementById("qCount").innerText = snap.size;
-        var box = document.getElementById("customQList");
-        box.innerHTML = "";
-        snap.forEach(function (doc) {
-          var q = doc.data();
-          var row = document.createElement("div");
-          row.className = "st-row";
-          var txt = document.createElement("div");
-          txt.innerText = (q.order || "-") + ". " + (q.si || "");
-          var del = document.createElement("button");
-          del.className = "btn-sm";
-          del.style.background = "#dc2626";
-          del.innerText = "Del";
-          del.onclick = function () { db.collection(geoCol).doc(doc.id).delete(); };
-          row.appendChild(txt);
-          row.appendChild(del);
-          box.appendChild(row);
-        });
-      });
-    }
-    function geoQ(ord, siQ, taQ, enQ, o1, o2, o3, o4, okIdx, eSi, eTa, eEn) {
-      return {
-        paper: "paper1", order: Number(ord), topic: "geometry",
-        si: siQ, ta: taQ || siQ, en: enQ || siQ,
-        options: new Array(String(o1), String(o2), String(o3), String(o4)),
-        correct: Number(okIdx),
-        exp: { si: eSi, ta: eTa || eSi, en: eEn || eSi }
-      };
-    }
-    function getGeoPartA() {
-      var l = new Array();
-      l.push(geoQ(1, "සරල රේඛාවක් මත බද්ධ කෝණ දෙකකින් එකක් 115° නම් අනෙක?", "நேர்கோட்டில் அடுத்துள்ள கோணம் 115° எனில் மற்றது?", "Adjacent angle to 115° on a straight line?", "55°", "65°", "75°", "85°", 1, "180° - 115° = 65°", "180° - 115° = 65°", "180° - 115° = 65°"));
-      l.push(geoQ(2, "ත්‍රිකෝණයක කෝණ දෙකක් 48°, 72° නම් තුන්වන කෝණය?", "முக்கோண கோணங்கள் 48°, 72° எனில் 3ஆம் கோணம்?", "Third angle of triangle (48°, 72°)?", "50°", "60°", "70°", "80°", 1, "180° - 120° = 60°", "180° - 120° = 60°", "180° - 120° = 60°"));
-      l.push(geoQ(3, "කේන්ද්‍රයේ කෝණය 130° නම් පරිධියේ ආපාතිත කෝණය?", "மையக் கோணம் 130° எனில் பரிதிக் கோணம்?", "Circumference angle for centre 130°?", "55°", "60°", "65°", "260°", 2, "130° / 2 = 65°", "130° / 2 = 65°", "130° / 2 = 65°"));
-      l.push(geoQ(4, "වෘත්ත චතුරස්‍රයක එක් කෝණයක් 82° නම් සම්මුඛ කෝණය?", "வட்ட நாற்பக்கல் கோணம் 82° எனில் எதிர்க்கோணம்?", "Opposite angle in cyclic quad (82°)?", "88°", "92°", "98°", "108°", 2, "180° - 82° = 98°", "180° - 82° = 98°", "180° - 82° = 98°"));
-      l.push(geoQ(5, "සවිධි පංචාස්‍රයක (පාද 5) එක් බාහිර කෝණයක්?", "ஒழுங்கு ஐங்கோணியின் ஒரு புறக்கோணம்?", "Exterior angle of regular pentagon?", "60°", "72°", "90°", "108°", 1, "360° / 5 = 72°", "360° / 5 = 72°", "360° / 5 = 72°"));
-      l.push(geoQ(6, "AB විෂ්කම්භය වන වෘත්තයක පරිධියේ ∠ACB කෝණය?", "AB விட்டம் எனில் பரிதியில் ∠ACB?", "Angle ∠ACB in a semicircle?", "45°", "60°", "90°", "120°", 2, "අර්ධ වෘත්ත කෝණය 90°", "90°", "90°"));
-      l.push(geoQ(7, "ස්පර්ශ ලක්ෂ්‍යයේදී ස්පර්ශකය සහ අරය අතර කෝණය?", "தொடுகோட்டிற்கும் ஆரைக்கும் இடையிலான கோணம்?", "Angle between tangent and radius?", "45°", "60°", "90°", "180°", 2, "ලම්බක වේ (90°)", "90°", "90°"));
-      l.push(geoQ(8, "සමාන්තරාස්‍රයක ∠A = 68° නම් බද්ධ ∠B කෝණය?", "இணைகரத்தில் ∠A = 68° எனில் ∠B?", "Adjacent angle to 68° in parallelogram?", "68°", "102°", "112°", "122°", 2, "180° - 68° = 112°", "180° - 68° = 112°", "180° - 68° = 112°"));
-      l.push(geoQ(9, "මධ්‍ය ලක්ෂ්‍ය P, Q යා කරන විට BC = 14 cm නම් PQ දිග?", "BC = 14 cm எனில் நடுப்புள்ளி PQ நீளம்?", "Midpoint segment PQ when BC = 14 cm?", "6 cm", "7 cm", "14 cm", "28 cm", 1, "14 / 2 = 7 cm", "7 cm", "7 cm"));
-      l.push(geoQ(10, "සමාන්තර රේඛා අතර එක් ඒකාන්තර කෝණයක් 54° නම් අනෙක?", "ஒரு ஒன்றுவிட்ட கோணம் 54° எனில் மற்றது?", "Other alternate angle to 54°?", "36°", "54°", "90°", "126°", 1, "ඒකාන්තර කෝණ සමානයි (54°)", "54°", "54°"));
-      l.push(geoQ(11, "AB = AC සමද්විපාද ත්‍රිකෝණයේ ∠A = 50° නම් ∠B?", "AB = AC, ∠A = 50° எனில் ∠B?", "Find ∠B if AB = AC and ∠A = 50°.", "50°", "60°", "65°", "130°", 2, "(180° - 50°)/2 = 65°", "65°", "65°"));
-      l.push(geoQ(12, "එකම ඛණ්ඩයේ එක් කෝණයක් 37° නම් අනෙක් කෝණය?", "ஒரே வட்டத்துண்டத்தில் 37° இற்கு சமமான கோணம்?", "Other angle in same segment as 37°?", "37°", "53°", "74°", "143°", 0, "එකම ඛණ්ඩයේ කෝණ සමානයි (37°)", "37°", "37°"));
-      return l;
-    }
-  </script>
-  <script>
-    function uploadGeometryPaper() {
-      var rows = getGeoPartA();
-      rows.push(geoQ(13, "AB = 16 cm ජ්‍යායට කේන්ද්‍රයේ සිට ලම්බය OM නම් AM දිග?", "நாண் AB = 16 cm, OM ⊥ AB எனில் AM?", "Half chord AM when AB = 16 cm?", "4 cm", "6 cm", "8 cm", "12 cm", 2, "16 / 2 = 8 cm", "8 cm", "8 cm"));
-      rows.push(geoQ(14, "බාහිර T සිට ස්පර්ශක TA = 9 cm නම් TB දිග?", "தொடுகோடு TA = 9 cm எனில் TB?", "Tangent TB when TA = 9 cm?", "4.5 cm", "9 cm", "12 cm", "18 cm", 1, "ස්පර්ශක සමානයි (9 cm)", "9 cm", "9 cm"));
-      rows.push(geoQ(15, "සමාන්තරාස්‍රයක සම්මුඛ කෝණ 3x° සහ 108° නම් x?", "எதிர்க்கோணங்கள் 3x°, 108° எனில் x?", "Find x if opposite angles are 3x° and 108°.", "24", "32", "36", "54", 2, "108 / 3 = 36", "36", "36"));
-      rows.push(geoQ(16, "අභ්‍යන්තර සම්මුඛ කෝණ 42°, 63° නම් බාහිර කෝණය?", "உள்ளெதிர்க் கோணங்கள் 42°, 63° எனில் புறக்கோணம்?", "Exterior angle for 42° and 63°?", "75°", "95°", "105°", "115°", 2, "42° + 63° = 105°", "105°", "105°"));
-      rows.push(geoQ(17, "සවිධි ෂඩස්‍රයක (පාද 6) එක් අභ්‍යන්තර කෝණයක්?", "ஒழுங்கு அறுகோணியின் ஒரு உட்கோணம்?", "Interior angle of regular hexagon?", "60°", "108°", "120°", "135°", 2, "180° - 60° = 120°", "120°", "120°"));
-      rows.push(geoQ(18, "සමකෝණික ABC, PQR හි AB=6, PQ=9, BC=8 නම් QR?", "AB=6, PQ=9, BC=8 எனில் QR?", "Find QR if AB=6, PQ=9, BC=8.", "10 cm", "12 cm", "14 cm", "16 cm", 1, "(8 × 9) / 6 = 12 cm", "12 cm", "12 cm"));
-      rows.push(geoQ(19, "වෘත්ත චතුරස්‍රයේ බාහිර ∠CBE = 76° නම් ∠ADC?", "புறக்கோணம் ∠CBE = 76° எனில் ∠ADC?", "Find ∠ADC if exterior ∠CBE = 76°.", "76°", "90°", "104°", "152°", 0, "අභ්‍යන්තර සම්මුඛ කෝණයට සමානයි (76°)", "76°", "76°"));
-      rows.push(geoQ(20, "සමාන්තර රේඛා අතර එක් මිත්‍ර කෝණයක් 118° නම් අනෙක?", "ஒரு நேயக் கோணம் 118° எனில் மற்றது?", "Co-interior angle to 118°?", "52°", "62°", "72°", "118°", 1, "180° - 118° = 62°", "62°", "62°"));
-      rows.push(geoQ(21, "රොම්බසයක විකර්ණ ඡේදනය වන කෝණය?", "சாய்சதுர மூலைவிட்டங்கள் வெட்டும் கோணம்?", "Angle between rhombus diagonals?", "45°", "60°", "90°", "120°", 2, "ලම්බකව ඡේදනය වේ (90°)", "90°", "90°"));
-      rows.push(geoQ(22, "අරය 10 cm වෘත්තයක කේන්ද්‍රයේ සිට ජ්‍යායට දුර 6 cm නම් ජ්‍යාය?", "ஆரை 10 cm, தூரம் 6 cm எனில் நாண் நீளம்?", "Chord length (r=10 cm, d=6 cm)?", "8 cm", "12 cm", "16 cm", "20 cm", 2, "2 × √(100 - 36) = 16 cm", "16 cm", "16 cm"));
-      rows.push(geoQ(23, "ප්‍රත්‍යාවර්ත කෝණයක් පිහිටන පරාසය?", "பின்வளை கோணத்தின் வீச்சு?", "Range of a reflex angle?", "0° - 90°", "90° - 180°", "180° - 360°", "360° - 540°", 2, "180° සිට 360° අතර", "180° - 360°", "180° - 360°"));
-      rows.push(geoQ(24, "පාද දෙකක් හා අන්තර්ගත කෝණය සමාන අංගසාම්‍ය අවස්ථාව?", "இரு பக்கங்களும் இடைப்பட்ட கோணமும் சமனான நிபந்தனை?", "Two sides and included angle case?", "පා.පා.පා (SSS)", "පා.කෝ.පා (SAS)", "කෝ.කෝ.පා (AAS)", "කර්.පා (RHS)", 1, "පා.කෝ.පා (SAS)", "SAS", "SAS"));
-      rows.push(geoQ(25, "පංචාස්‍රයක (පාද 5) අභ්‍යන්තර කෝණ එකතුව?", "ஐங்கோணியின் உட்கோணக் கூட்டுத்தொகை?", "Sum of interior angles of pentagon?", "360°", "450°", "540°", "720°", 2, "(5 - 2) × 180° = 540°", "540°", "540°"));
-      for (var i = 0; i < rows.length; i++) {
-        var it = rows.slice(i, i + 1).pop();
-        db.collection(geoCol).doc("paper1_geo_q" + it.order).set(it);
-      }
-      alert("Paper 1 සඳහා ජ්‍යාමිතිය ප්‍රශ්න 25 සුරැකිණි!");
-    }
-  </script>
+    return b.commit();
+  }).then(function(){ say("Uploaded 25 Geometry questions to paper1."); });
+}
+function loadStudents(){
+  db.collection("students").orderBy("score","desc").onSnapshot(function(snap){
+    var box = g("stList"); box.innerHTML = "";
+    snap.forEach(function(d){
+      var v = d.data() || {}, div = document.createElement("div");
+      div.textContent = (v.name || "Student") + " (" + (v.school || "-") + ") - Score: " + (v.score || 0) + " | Done: " + (v.quizzesCompleted || 0);
+      box.appendChild(div);
+    });
+  });
+}
+function resetAllStudents(){
+  db.collection("students").get().then(function(snap){
+    var b = db.batch();
+    snap.forEach(function(d){
+      b.update(d.ref, { score: 0, quizzesCompleted: 0 });
+    });
+    return b.commit();
+  }).then(function(){ say("All students reset to 0."); });
+}
+</script>
 </body>
 </html>
