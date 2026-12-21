@@ -26,7 +26,7 @@
   <div id="startScreen" class="card" style="text-align:center; padding:30px 18px;">
     <h2 id="paperTitleDisplay" style="color:#0f766e; margin-top:0;">📐 O/L ගණිතය ප්‍රශ්න පත්‍රය</h2>
     <p id="startDesc" style="color:#475569; line-height:1.6;">ප්‍රශ්න 25 | කාලය: මිනිත්තු 25<br>සූදානම් වූ පසු පහත බොත්තම ඔබන්න.</p>
-    <button id="startBtn" class="btn" onclick="beginQuiz()">▶ ආරම්භ කරන්න (Start Quiz)</button>
+        <button id="startBtn" class="btn" onclick="try{beginQuiz();}catch(e){document.getElementById('startDesc').innerText='ERR: '+e.message;}">▶ ආරම්භ කරන්න (Start Quiz)</button>
     <button class="btn" onclick="window.location.href='dashboard.html'" style="background:#64748b;">⬅ ආපසු (Dashboard)</button>
   </div>
 
