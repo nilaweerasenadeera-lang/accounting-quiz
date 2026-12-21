@@ -1,309 +1,83 @@
 <!DOCTYPE html>
 <html lang="si">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>O/L ගණිතය - ශිෂ්‍ය පිවිසුම</title>
-    <style>
-        body { font-family: sans-serif; background: #eef2f6; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; padding: 15px; box-sizing: border-box; }
-        .box { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); width: 100%; max-width: 400px; }
-        h2 { text-align: center; color: #0b57d0; margin-bottom: 5px; }
-        p.sub { text-align: center; color: #555; font-size: 14px; margin-bottom: 20px; }
-        input { width: 100%; padding: 12px; margin: 8px 0; border: 1px solid #ccc; border-radius: 8px; box-sizing: border-box; font-size: 15px; }
-        .btn { width: 100%; padding: 14px; background: #0b57d0; color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 12px; }
-        .toggle { text-align: center; margin-top: 18px; color: #0b57d0; cursor: pointer; font-size: 14px; font-weight: bold; padding: 10px; }
-        .msg { text-align: center; color: red; font-size: 14px; margin-top: 10px; font-weight: bold; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O/L Maths Quiz</title>
+<style>
+body{font-family:sans-serif;background:#0f172a;color:#f8fafc;margin:0;padding:16px}
+.card{max-width:420px;margin:20px auto;background:#1e293b;padding:18px;border-radius:14px}
+input,select,button{width:100%;padding:11px;margin:6px 0;border-radius:8px;border:0;box-sizing:border-box}
+input,select{background:#334155;color:#fff}
+button{background:#2563eb;color:#fff;font-weight:bold;cursor:pointer}
+.sec{background:#475569}
+#msg{color:#fbbf24;font-size:14px;min-height:20px}
+</style>
 </head>
 <body>
-
-<div class="box" id="loginBox">
-  <div style="text-align: center; margin-bottom: 15px;">
-    <button type="button" onclick="setLang('si')" style="padding: 6px 12px; border-radius: 6px; border: 1px solid #2563eb; background: #2563eb; color: white; cursor: pointer; font-weight: bold;">සිංහල</button>
-    <button type="button" onclick="setLang('ta')" style="padding: 6px 12px; border-radius: 6px; border: 1px solid #2563eb; background: white; color: #2563eb; cursor: pointer; font-weight: bold; margin: 0 5px;">தமிழ்</button>
-    <button type="button" onclick="setLang('en')" style="padding: 6px 12px; border-radius: 6px; border: 1px solid #2563eb; background: white; color: #2563eb; cursor: pointer; font-weight: bold;">English</button>
-  </div>
-  <h2 id="mainTitle">📐 O/L ගණිතය</h2>
-  <p class="sub" id="loginSub">ශිෂ්‍ය පිවිසුම (Student Login)</p>
-  <input type="email" id="loginEmail" placeholder="ඔබේ Email ලිපිනය">
-  <div style="position: relative; width: 100%;">
-    <input type="password" id="loginPass" placeholder="මුරපදය (Password)" style="padding-right: 40px; box-sizing: border-box;">
-    <span onclick="togglePass('loginPass', this)" style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); cursor: pointer; font-size: 18px; user-select: none;">👁️</span>
-  </div>
-  <button type="button" class="btn" id="loginBtn" onclick="doLogin()">ඇතුළු වන්න (Login)</button>
-  <div class="toggle" id="forgotBtn" onclick="resetPassword()" style="margin-top: 12px; color: #2563eb;">මුරපදය අමතකද? (Forgot Password?)</div>
-  <div class="toggle" id="toRegBtn" onclick="showReg()">ගිණුමක් නැද්ද? නොමිලේ ලියාපදිංචි වන්න</div>
-  <div class="msg" id="statusMsg"></div>
+<div class="card">
+<h2>O/L Maths Quiz</h2>
+<select id="langSel">
+<option value="si">සිංහල</option>
+<option value="ta">தமிழ்</option>
+<option value="en">English</option>
+</select>
+<input id="name" placeholder="නම / Name (Register සඳහා)">
+<input id="school" placeholder="පාසල / School (Register සඳහා)">
+<input id="photo" placeholder="Photo URL (අවශ්‍ය නම්)">
+<input id="email" type="email" placeholder="Email">
+<input id="pass" type="password" placeholder="Password (අකුරු 6+)">
+<button onclick="doLogin()">Login</button>
+<button class="sec" onclick="doReg()">Register</button>
+<div id="msg"></div>
 </div>
-
-<div class="box" id="registerBox" style="display:none;">
-  <div style="text-align: center; margin-bottom: 15px;">
-    <button type="button" onclick="setLang('si')" style="padding: 6px 12px; border-radius: 6px; border: 1px solid #2563eb; background: #2563eb; color: white; cursor: pointer; font-weight: bold;">සිංහල</button>
-    <button type="button" onclick="setLang('ta')" style="padding: 6px 12px; border-radius: 6px; border: 1px solid #2563eb; background: white; color: #2563eb; cursor: pointer; font-weight: bold; margin: 0 5px;">தமிழ்</button>
-    <button type="button" onclick="setLang('en')" style="padding: 6px 12px; border-radius: 6px; border: 1px solid #2563eb; background: white; color: #2563eb; cursor: pointer; font-weight: bold;">English</button>
-  </div>
-  <h2 id="regTitle">📐 නොමිලේ ලියාපදිංචි වන්න</h2>
-  <p class="sub" id="regSub">O/L ගණිතය Digital ID Card එක ලබාගන්න</p>
-  <input type="text" id="regName" placeholder="සම්පූර්ණ නම">
-  <input type="text" id="regSchool" placeholder="පාසල">
-  <input type="text" id="regDistrict" placeholder="දිස්ත්‍රික්කය (උදා: අනුරාධපුර)">
-  <input type="tel" id="regPhone" placeholder="WhatsApp දුරකථන අංකය">
-  <input type="email" id="regEmail" placeholder="Email ලිපිනය">
-  <div style="position: relative; width: 100%;">
-    <input type="password" id="regPass" placeholder="මුරපදය (අකුරු 6කට වැඩි)" style="padding-right: 40px; box-sizing: border-box;">
-    <span onclick="togglePass('regPass', this)" style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); cursor: pointer; font-size: 18px; user-select: none;">👁️</span>
-  </div>
-  <button type="button" class="btn" id="regBtn" onclick="doRegister()">ලියාපදිංචි වන්න (Register)</button>
-  <div class="toggle" id="toLogBtn" onclick="showLog()">දැනටමත් ගිණුමක් තිබේද? Login වන්න</div>
-  <div class="msg" id="regStatusMsg"></div>
-</div>
-
-
 <script>
-    function showReg() {
-        document.getElementById('loginBox').style.display = 'none';
-        document.getElementById('registerBox').style.display = 'block';
-    }
-    function showLog() {
-        document.getElementById('registerBox').style.display = 'none';
-        document.getElementById('loginBox').style.display = 'block';
-    }
-
-    // URL නොකැපෙන ලෙස Firebase සම්බන්ධ කිරීම
-    const base = "https://www." + "gstatic" + ".com/firebasejs/10.7.1/";
-    const scripts = ["firebase-app-compat.js", "firebase-auth-compat.js", "firebase-firestore-compat.js"];
-    let loadedCount = 0;
-
-    scripts.forEach(file => {
-        let s = document.createElement('script');
-        s.src = base + file;
-        s.async = false;
-        s.onload = () => {
-            loadedCount++;
-            if (loadedCount === 3) initFB();
-        };
-        document.head.appendChild(s);
-    });
-
-    let auth = null;
-    let db = null;
-
-    function initFB() {
-        const firebaseConfig = {
-            apiKey: "AIzaSyA5lAa5ENufPeqKsZ2fGwFvKDcWBR2Itwg",
-            authDomain: "al-accounting-ba07f.firebaseapp.com",
-            projectId: "al-accounting-ba07f",
-            storageBucket: "al-accounting-ba07f.firebasestorage.app",
-            messagingSenderId: "362474589768",
-            appId: "1:362474589768:web:1270d78fc12bf46725927d",
-            measurementId: "G-VLX4G8DDNM"
-        };
-        firebase.initializeApp(firebaseConfig);
-        auth = firebase.auth();
-        db = firebase.firestore();
-    }
-
-    function doRegister() {
-        const name = document.getElementById('regName').value.trim();
-        const school = document.getElementById('regSchool').value.trim();
-        const district = document.getElementById('regDistrict').value.trim();
-        const phone = document.getElementById('regPhone').value.trim();
-        const email = document.getElementById('regEmail').value.trim();
-        const pass = document.getElementById('regPass').value;
-        const msg = document.getElementById('regStatusMsg');
-        const btn = document.getElementById('regBtn');
-
-        if (!name || !school || !district || !email || !pass) {
-            alert("⚠️ කරුණාකර සියලු විස්තර පුරවන්න!");
-            msg.innerText = "⚠️ කරුණාකර සියලු විස්තර පුරවන්න!";
-            return;
-        }
-        if (pass.length < 6) {
-            alert("⚠️ මුරපදයට අවම වශයෙන් අකුරු 6ක් දෙන්න!");
-            return;
-        }
-        if (!auth) {
-            alert("පද්ධතිය සූදානම් වෙමින් පවතී. තත්පර 2කින් නැවත ඔබන්න.");
-            return;
-        }
-
-        btn.innerText = "ලියාපදිංචි වෙමින් පවතී...";
-        msg.style.color = "blue";
-        msg.innerText = "කරුණාකර මදක් රැඳී සිටින්න...";
-
-        auth.createUserWithEmailAndPassword(email, pass)
-            .then((userCred) => {
-                const uid = userCred.user.uid;
-                const studentId = "OL-MATH-" + Math.floor(1000 + Math.random() * 9000);
-                return db.collection("students").doc(uid).set({
-                    name: name,
-                    school: school,
-                    district: district,
-                    phone: phone,
-                    email: email,
-                    studentId: studentId,
-                    totalScore: 0,
-                    quizzesCompleted: 0
-                }).then(() => {
-                    alert("ලියාපදිංචිය සාර්ථකයි! ඔබේ ශිෂ්‍ය අංකය: " + studentId);
-                    window.location.href = "dashboard.html";
-                });
-            })
-            .catch((error) => {
-                btn.innerText = "ලියාපදිංචි වන්න (Register)";
-                msg.style.color = "red";
-                msg.innerText = "දෝෂයක්: " + error.message;
-                alert("දෝෂයක්: " + error.message);
-            });
-    }
-
-    function doLogin() {
-        const email = document.getElementById('loginEmail').value.trim();
-        const pass = document.getElementById('loginPass').value;
-        const msg = document.getElementById('statusMsg');
-        const btn = document.getElementById('loginBtn');
-
-        if (!email || !pass) {
-            alert("⚠️ Email සහ Password ඇතුළත් කරන්න!");
-            return;
-        }
-        if (!auth) {
-            alert("පද්ධතිය සූදානම් වෙමින් පවතී. තත්පර 2කින් නැවත ඔබන්න.");
-            return;
-        }
-
-        btn.innerText = "පිවිසෙමින් පවතී...";
-        auth.signInWithEmailAndPassword(email, pass)
-            .then(() => {
-                window.location.href = "dashboard.html";
-            })
-            .catch((error) => {
-                btn.innerText = "ඇතුළු වන්න (Login)";
-                msg.innerText = "❌ Email හෝ Password වැරදියි!";
-                alert("❌ Email හෝ Password වැරදියි!");
-            });
-    } 
-    function resetPassword() {
-  const email = document.getElementById('loginEmail').value.trim();
-  const statusMsg = document.getElementById('statusMsg');
-
-  if (!email) {
-    statusMsg.style.color = "red";
-    statusMsg.innerText = "කරුණාකර පළමුව ඉහත කොටුවේ ඔබේ Email ලිපිනය ඇතුළත් කරන්න!";
-    return;
-  }
-
-  firebase.auth().sendPasswordResetEmail(email)
-    .then(() => {
-      statusMsg.style.color = "green";
-      statusMsg.innerText = "මුරපදය අලුත් කිරීමේ ලින්ක් එකක් ඔබේ Email ලිපිනයට එවා ඇත. (Spam folder එකද බලන්න).";
-    })
-    .catch((error) => {
-      statusMsg.style.color = "red";
-      statusMsg.innerText = "දෝෂයක්: " + error.message;
-    });
+var fbBase = "https://www." + "https://gstatic.com" + "firebasejs/10.7.1/";
+function addLib(f){
+  document.write('<scr' + 'ipt src="' + fbBase + f + '"><\/scr' + 'ipt>');
 }
-function togglePass(inputId, icon) {
-  const input = document.getElementById(inputId);
-  if (input.type === "password") {
-    input.type = "text";
-    icon.innerText = "🙈";
-  } else {
-    input.type = "password";
-    icon.innerText = "👁️";
-  }
-}
-const translations = {
-  si: {
-    mainTitle: "📐 O/L ගණිතය",
-    loginSub: "ශිෂ්‍ය පිවිසුම (Student Login)",
-    loginEmail: "ඔබේ Email ලිපිනය",
-    loginPass: "මුරපදය (Password)",
-    loginBtn: "ඇතුළු වන්න (Login)",
-    forgotBtn: "මුරපදය අමතකද? (Forgot Password?)",
-    toRegBtn: "ගිණුමක් නැද්ද? නොමිලේ ලියාපදිංචි වන්න",
-    regTitle: "📐 නොමිලේ ලියාපදිංචි වන්න",
-    regSub: "O/L ගණිතය Digital ID Card එක ලබාගන්න",
-    regName: "සම්පූර්ණ නම",
-    regSchool: "පාසල",
-    regDistrict: "දිස්ත්‍රික්කය (උදා: අනුරාධපුර)",
-    regPhone: "WhatsApp දුරකථන අංකය",
-    regEmail: "Email ලිපිනය",
-    regPass: "මුරපදය (අකුරු 6කට වැඩි)",
-    regBtn: "ලියාපදිංචි වන්න (Register)",
-    toLogBtn: "දැනටමත් ගිණුමක් තිබේද? Login වන්න"
-  },
-  ta: {
-    mainTitle: "📐 O/L கணிதம்",
-    loginSub: "மாணவர் உள்நுழைவு (Student Login)",
-    loginEmail: "உங்கள் மின்னஞ்சல் (Email)",
-    loginPass: "கடவுச்சொல் (Password)",
-    loginBtn: "உள்நுழைக (Login)",
-    forgotBtn: "கடவுச்சொல் மறந்துவிட்டதா?",
-    toRegBtn: "கணக்கு இல்லையா? இலவசமாக பதிவு செய்யுங்கள்",
-    regTitle: "📐 இலவசமாக பதிவு செய்யுங்கள்",
-    regSub: "O/L கணிதம் Digital ID Card பெற்றுக்கொள்ளுங்கள்",
-    regName: "முழுப் பெயர்",
-    regSchool: "பாடசாலை",
-    regDistrict: "மாவட்டம் (உதா: அனுராதபுரம்)",
-    regPhone: "WhatsApp தொலைபேசி இலக்கம்",
-    regEmail: "மின்னஞ்சல் முகவரி (Email)",
-    regPass: "கடவுச்சொல் (6 எழுத்துக்களுக்கு மேல்)",
-    regBtn: "பதிவு செய்க (Register)",
-    toLogBtn: "ஏற்கனவே கணக்கு உள்ளதா? Login செய்க"
-  },
-  en: {
-    mainTitle: "📐 O/L Mathematics",
-    loginSub: "Student Login",
-    loginEmail: "Your Email Address",
-    loginPass: "Password",
-    loginBtn: "Login",
-    forgotBtn: "Forgot Password?",
-    toRegBtn: "Don't have an account? Register for Free",
-    regTitle: "📐 Register for Free",
-    regSub: "Get your O/L Mathematics Digital ID Card",
-    regName: "Full Name",
-    regSchool: "School",
-    regDistrict: "District (e.g., Anuradhapura)",
-    regPhone: "WhatsApp Phone Number",
-    regEmail: "Email Address",
-    regPass: "Password (More than 6 characters)",
-    regBtn: "Register",
-    toLogBtn: "Already have an account? Login"
-  }
-};
-
-function setLang(lang) {
-  localStorage.setItem("selectedLang", lang);
-  const t = translations[lang];
-
-  document.getElementById("mainTitle").innerText = t.mainTitle;
-  document.getElementById("loginSub").innerText = t.loginSub;
-  document.getElementById("loginEmail").placeholder = t.loginEmail;
-  document.getElementById("loginPass").placeholder = t.loginPass;
-  document.getElementById("loginBtn").innerText = t.loginBtn;
-  document.getElementById("forgotBtn").innerText = t.forgotBtn;
-  document.getElementById("toRegBtn").innerText = t.toRegBtn;
-
-  document.getElementById("regTitle").innerText = t.regTitle;
-  document.getElementById("regSub").innerText = t.regSub;
-  document.getElementById("regName").placeholder = t.regName;
-  document.getElementById("regSchool").placeholder = t.regSchool;
-  document.getElementById("regDistrict").placeholder = t.regDistrict;
-  document.getElementById("regPhone").placeholder = t.regPhone;
-  document.getElementById("regEmail").placeholder = t.regEmail;
-  document.getElementById("regPass").placeholder = t.regPass;
-  document.getElementById("regBtn").innerText = t.regBtn;
-  document.getElementById("toLogBtn").innerText = t.toLogBtn;
-}
-
-window.addEventListener("DOMContentLoaded", () => {
-  const savedLang = localStorage.getItem("selectedLang") || "si";
-  setLang(savedLang);
-});
-
-
+addLib("firebase-app-compat.js");
+addLib("firebase-auth-compat.js");
+addLib("firebase-firestore-compat.js");
 </script>
-
+<script>
+var cfg = {
+  apiKey: "AIzaSyA5lAa5ENufPeqKsZ2fGwFvKDcWBR2Itwg",
+  authDomain: "al-accounting-ba07f." + "firebaseapp.com",
+  projectId: "al-accounting-ba07f",
+  messagingSenderId: "362474589768",
+  appId: "1:362474589768:web:1270d78fc12bf46725927d"
+};
+firebase.initializeApp(cfg);
+var auth = firebase.auth();
+var db = firebase.firestore();
+function g(id){ return document.getElementById(id); }
+g("langSel").value = localStorage.getItem("ol_lang") || "si";
+g("langSel").onchange = function(){
+  localStorage.setItem("ol_lang", g("langSel").value);
+};
+auth.onAuthStateChanged(function(u){
+  if(u){ location.href = "dashboard.html"; }
+});
+function doLogin(){
+  localStorage.setItem("ol_lang", g("langSel").value);
+  auth.signInWithEmailAndPassword(g("email").value.trim(), g("pass").value)
+    .catch(function(e){ g("msg").textContent = e.message; });
+}
+function doReg(){
+  localStorage.setItem("ol_lang", g("langSel").value);
+  var em = g("email").value.trim();
+  auth.createUserWithEmailAndPassword(em, g("pass").value).then(function(res){
+    var u = res.user;
+    return db.collection("students").doc(u.uid).set({
+      name: g("name").value.trim() || "Student",
+      school: g("school").value.trim() || "School",
+      photo: g("photo").value.trim() || "",
+      score: 0,
+      quizzesCompleted: 0
+    });
+  }).catch(function(e){ g("msg").textContent = e.message; });
+}
+</script>
 </body>
 </html>
