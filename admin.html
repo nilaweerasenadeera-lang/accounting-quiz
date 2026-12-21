@@ -215,7 +215,307 @@ function loadCustomQuestions() {
   });
 }
 
-function delQ(id) { if (confirm("මෙම ප්‍රශ්නය මකා දැමීමට විශ්වාසද?")) db.collection("custom_questions").doc(id).delete(); }
+function delQ(id) { if (confirm("මෙම ප්‍රශ්නය මකා දැමීමට විශ්වාසද?")) db.collection("custom_questions").doc(id).delete(); } 
+var geoCol = "custom_" + "questions";
+var targetGeoPaper = "paper1";
+
+function geoQ(ord, siQ, taQ, enQ, o1, o2, o3, o4, okIdx, eSi, eTa, eEn) {
+  return {
+    paper: targetGeoPaper,
+    order: Number(ord),
+    topic: "geometry",
+    si: siQ,
+    ta: taQ || siQ,
+    en: enQ || siQ,
+    options: new Array(String(o1), String(o2), String(o3), String(o4)),
+    correct: Number(okIdx),
+    exp: { si: eSi, ta: eTa || eSi, en: eEn || eSi }
+  };
+}
+
+function buildGeometryList() {
+  var list = new Array();
+  list.push(geoQ(
+    1,
+    "සරල රේඛාවක් මත බද්ධ කෝණ දෙකකින් එකක් 115° නම් අනෙක් කෝණය කීයද?",
+    "நேர்கோட்டின் மீதான அடுத்துள்ள கோணங்களில் ஒன்று 115° எனில் மற்றையது?",
+    "One of two adjacent angles on a straight line is 115°. Find the other.",
+    "55°", "65°", "75°", "85°", 1,
+    "සරල රේඛාවක් මත බද්ධ කෝණ එකතුව 180° නිසා 180° - 115° = 65°.",
+    "180° - 115° = 65°.",
+    "Angles on a straight line sum to 180°, so 180° - 115° = 65°."
+  ));
+  list.push(geoQ(
+    2,
+    "ත්‍රිකෝණයක කෝණ දෙකක් 48° සහ 72° නම් තුන්වන කෝණය කීයද?",
+    "முக்கோணத்தின் இரு கோணங்கள் 48°, 72° எனில் மூன்றாம் கோணம்?",
+    "Two angles of a triangle are 48° and 72°. Find the third angle.",
+    "50°", "60°", "70°", "80°", 1,
+    "180° - (48° + 72°) = 180° - 120° = 60°.",
+    "180° - (48° + 72°) = 60°.",
+    "180° - (48° + 72°) = 60°."
+  ));
+  list.push(geoQ(
+    3,
+    "වෘත්තයක කේන්ද්‍රයේ කෝණය 130° නම් එම චාපය මගින් පරිධියේ ආපාතිත කෝණය?",
+    "வட்ட மையக் கோணம் 130° எனில் அதே வில் பரிதியில் தாங்கும் கோணம்?",
+    "Angle at the centre is 130°. Find the angle at the circumference on the same arc.",
+    "55°", "60°", "65°", "260°", 2,
+    "පරිධියේ කෝණය කේන්ද්‍රයේ කෝණයෙන් අඩකි: 130° / 2 = 65°.",
+    "130° / 2 = 65°.",
+    "Angle at circumference = 130° / 2 = 65°."
+  ));
+  return list;
+}
+function addMoreGeometry(list) {
+  list.push(geoQ(
+    4,
+    "වෘත්ත චතුරස්‍රයක එක් කෝණයක් 82° නම් එහි සම්මුඛ කෝණය කීයද?",
+    "வட்ட நாற்பக்கலின் ஒரு கோணம் 82° எனில் எதிர்க்கோணம்?",
+    "One angle of a cyclic quadrilateral is 82°. Find the opposite angle.",
+    "88°", "92°", "98°", "108°", 2,
+    "වෘත්ත චතුරස්‍රයක සම්මුඛ කෝණ එකතුව 180° නිසා 180° - 82° = 98°.",
+    "180° - 82° = 98°.",
+    "Opposite angles sum to 180°, so 180° - 82° = 98°."
+  ));
+  list.push(geoQ(
+    5,
+    "සවිධි පංචාස්‍රයක (පාද 5) එක් බාහිර කෝණයක් කීයද?",
+    "ஒழுங்கு ஐங்கோணியின் (5 பக்கங்கள்) ஒரு புறக்கோணம்?",
+    "Find one exterior angle of a regular pentagon (5 sides).",
+    "60°", "72°", "90°", "108°", 1,
+    "බාහිර කෝණ එකතුව 360° නිසා 360° / 5 = 72°.",
+    "360° / 5 = 72°.",
+    "360° / 5 = 72°."
+  ));
+  return list;
+}
+ function addGeo6to10(list) {
+  list.push(geoQ(
+    6,
+    "AB යනු වෘත්තයක විෂ්කම්භයකි. පරිධියේ C ලක්ෂ්‍යය සඳහා ∠ACB කෝණය කීයද?",
+    "AB வட்டத்தின் விட்டம். பரிதியில் உள்ள C புள்ளிக்கு ∠ACB கோணம் எவ்வளவு?",
+    "AB is a diameter of a circle and C lies on the circumference. Find ∠ACB.",
+    "45°", "60°", "90°", "120°", 2,
+    "අර්ධ වෘත්තයක ආපාතිත කෝණය 90° කි.",
+    "அரைவட்டத்தில் தாங்கும் கோணம் 90° ஆகும்.",
+    "The angle in a semicircle is always 90°."
+  ));
+  list.push(geoQ(
+    7,
+    "වෘත්තයක P ලක්ෂ්‍යයේ ස්පර්ශකය PT වේ. කේන්ද්‍රය O නම් ∠OPT කෝණය කීයද?",
+    "வட்டத்தின் P புள்ளியில் தொடுகோடு PT மற்றும் மையம் O எனில் ∠OPT?",
+    "PT is a tangent at P to a circle with centre O. Find ∠OPT.",
+    "45°", "60°", "90°", "180°", 2,
+    "ස්පර්ශ ලක්ෂ්‍යයේදී ස්පර්ශකය අරයට ලම්බක වේ (90°).",
+    "தொடுபுள்ளியில் தொடுகோடு ஆரைக்குச் செங்குத்து (90°).",
+    "A tangent is perpendicular to the radius at the point of contact (90°)."
+  ));
+  list.push(geoQ(
+    8,
+    "ABCD සමාන්තරාස්‍රයේ ∠A = 68° නම් බද්ධ කෝණය වන ∠B කීයද?",
+    "ABCD இணைகரத்தில் ∠A = 68° எனில் அடுத்துள்ள கோணம் ∠B?",
+    "In parallelogram ABCD, ∠A = 68°. Find adjacent angle ∠B.",
+    "68°", "102°", "112°", "122°", 2,
+    "සමාන්තරාස්‍රයක බද්ධ කෝණ එකතුව 180° නිසා 180° - 68° = 112°.",
+    "180° - 68° = 112°.",
+    "Consecutive angles in a parallelogram sum to 180°: 180° - 68° = 112°."
+  ));
+  list.push(geoQ(
+    9,
+    "ABC ත්‍රිකෝණයේ AB, AC පාදවල මධ්‍ය ලක්ෂ්‍ය P, Q වේ. BC = 14 cm නම් PQ දිග?",
+    "ABC முக்கோணத்தின் AB, AC நடுப்புள்ளிகள் P, Q. BC = 14 cm எனில் PQ?",
+    "P and Q are midpoints of AB and AC in triangle ABC. If BC = 14 cm, find PQ.",
+    "6 cm", "7 cm", "14 cm", "28 cm", 1,
+    "මධ්‍ය ලක්ෂ්‍ය ප්‍රමේයය අනුව PQ = 1/2 × BC = 7 cm.",
+    "நடுப்புள்ளித் தேற்றப்படி PQ = 14 / 2 = 7 cm.",
+    "By the midpoint theorem, PQ = 1/2 × 14 = 7 cm."
+  ));
+  list.push(geoQ(
+    10,
+    "සමාන්තර රේඛා දෙකක් තීර්යක් රේඛාවකින් කැපෙන විට එක් ඒකාන්තර කෝණයක් 54° නම් අනෙක?",
+    "இரு இணைகோடுகளை குறுக்குவெட்டி வெட்டும்போது ஒரு ஒன்றுவிட்ட கோணம் 54° எனில் மற்றது?",
+    "Two parallel lines are cut by a transversal. One alternate angle is 54°. Find the other.",
+    "36°", "54°", "90°", "126°", 1,
+    "සමාන්තර රේඛා අතර ඒකාන්තර කෝණ සමාන වේ (54°).",
+    "ஒன்றுவிட்ட கோணங்கள் சமம் (54°).",
+    "Alternate interior angles between parallel lines are equal (54°)."
+  ));
+  return list;
+}
+function addGeo11to15(list) {
+  list.push(geoQ(
+    11,
+    "AB = AC වන සමද්විපාද ත්‍රිකෝණයේ ∠A = 50° නම් ∠B කෝණය කීයද?",
+    "AB = AC கொண்ட இருசமபக்க முக்கோணத்தில் ∠A = 50° எனில் ∠B?",
+    "In isosceles triangle ABC with AB = AC and ∠A = 50°, find ∠B.",
+    "50°", "60°", "65°", "130°", 2,
+    "(180° - 50°) / 2 = 130° / 2 = 65°.",
+    "(180° - 50°) / 2 = 65°.",
+    "Base angles are equal: (180° - 50°) / 2 = 65°."
+  ));
+  list.push(geoQ(
+    12,
+    "වෘත්තයක එකම ඛණ්ඩයේ පිහිටි කෝණ දෙකකින් එකක් 37° නම් අනෙක් කෝණය කීයද?",
+    "வட்டத்தின் ஒரே துண்டத்தில் உள்ள கோணங்களில் ஒன்று 37° எனில் மற்றையது?",
+    "One angle in a circle segment is 37°. Find another angle in the same segment.",
+    "37°", "53°", "74°", "143°", 0,
+    "වෘත්තයක එකම ඛණ්ඩයේ කෝණ සමාන වේ (37°).",
+    "ஒரே வட்டத்துண்டக் கோணங்கள் சமம் (37°).",
+    "Angles in the same segment of a circle are equal (37°)."
+  ));
+  list.push(geoQ(
+    13,
+    "කේන්ද්‍රය O වූ වෘත්තයක AB ජ්‍යාය 16 cm කි. OM ⊥ AB නම් AM හි දිග කීයද?",
+    "மையம் O கொண்ட வட்டத்தில் நாண் AB = 16 cm. OM ⊥ AB எனில் AM நீளம்?",
+    "Chord AB = 16 cm in circle with centre O. If OM ⊥ AB, find AM.",
+    "4 cm", "6 cm", "8 cm", "12 cm", 2,
+    "කේන්ද්‍රයේ සිට ජ්‍යායට අඳින ලම්බය ජ්‍යාය සමච්ඡේද කරයි: 16 / 2 = 8 cm.",
+    "மையத்திலிருந்து நாணுக்கு வரையும் செங்குத்து இருசமவெட்டும்: 16 / 2 = 8 cm.",
+    "A perpendicular from the centre bisects the chord: 16 / 2 = 8 cm."
+  ));
+  list.push(geoQ(
+    14,
+    "බාහිර T ලක්ෂ්‍යයක සිට වෘත්තයකට ඇඳි ස්පර්ශක TA, TB වේ. TA = 9 cm නම් TB දිග?",
+    "வெளிப்புள்ளி T இலிருந்து வட்டத்திற்கு வரையப்பட்ட தொடுகோடுகள் TA, TB. TA = 9 cm எனில் TB?",
+    "TA and TB are tangents from external point T to a circle. If TA = 9 cm, find TB.",
+    "4.5 cm", "9 cm", "12 cm", "18 cm", 1,
+    "බාහිර ලක්ෂ්‍යයක සිට ඇඳි ස්පර්ශක දිගින් සමාන වේ (9 cm).",
+    "வெளிப்புள்ளியிலிருந்து வரையப்படும் தொடுகோடுகள் சம நீளமானவை (9 cm).",
+    "Tangents from an external point to a circle are equal in length (9 cm)."
+  ));
+  list.push(geoQ(
+    15,
+    "සමාන්තරාස්‍රයක සම්මුඛ කෝණ දෙකක් 3x° සහ 108° නම් x හි අගය කීයද?",
+    "இணைகரத்தின் எதிர்க்கோணங்கள் 3x° மற்றும் 108° எனில் x இன் பெறுமானம்?",
+    "Opposite angles of a parallelogram are 3x° and 108°. Find x.",
+    "24", "32", "36", "54", 2,
+    "සම්මුඛ කෝණ සමාන නිසා 3x = 108 => x = 36.",
+    "எதிர்க்கோணங்கள் சமம் என்பதால் 3x = 108 => x = 36.",
+    "Opposite angles are equal: 3x = 108, so x = 36."
+  ));
+  return list;
+}
+ function addGeo16to20(list) {
+  list.push(geoQ(
+    16,
+    "ත්‍රිකෝණයක අභ්‍යන්තර සම්මුඛ කෝණ 42° සහ 63° වේ. එහි බාහිර කෝණය කීයද?",
+    "முக்கோணத்தின் உள்ளெதிர்க் கோணங்கள் 42°, 63° எனில் புறக்கோணம்?",
+    "Two interior opposite angles of a triangle are 42° and 63°. Find the exterior angle.",
+    "75°", "95°", "105°", "115°", 2,
+    "බාහිර කෝණය අභ්‍යන්තර සම්මුඛ කෝණ දෙකේ එකතුවට සමාන වේ: 42° + 63° = 105°.",
+    "புறக்கோணம் = 42° + 63° = 105°.",
+    "Exterior angle equals the sum of interior opposite angles: 42° + 63° = 105°."
+  ));
+  list.push(geoQ(
+    17,
+    "සවිධි ෂඩස්‍රයක (පාද 6) එක් අභ්‍යන්තර කෝණයක් කීයද?",
+    "ஒழுங்கு அறுகோணியின் (6 பக்கங்கள்) ஒரு உட்கோணம் எவ்வளவு?",
+    "Find one interior angle of a regular hexagon (6 sides).",
+    "60°", "108°", "120°", "135°", 2,
+    "බාහිර කෝණය 360° / 6 = 60°, එබැවින් අභ්‍යන්තර කෝණය 180° - 60° = 120°.",
+    "புறக்கோணம் 60° என்பதால் உட்கோணம் 180° - 60° = 120°.",
+    "Exterior angle is 360° / 6 = 60°, so interior angle is 180° - 60° = 120°."
+  ));
+  list.push(geoQ(
+    18,
+    "ABC හා PQR සමකෝණික ත්‍රිකෝණ වේ. AB = 6 cm, PQ = 9 cm, BC = 8 cm නම් QR දිග?",
+    "ABC, PQR சமகோண முக்கோணங்கள். AB = 6, PQ = 9, BC = 8 cm எனில் QR?",
+    "Triangles ABC and PQR are equiangular. If AB = 6, PQ = 9, BC = 8 cm, find QR.",
+    "10 cm", "12 cm", "14 cm", "16 cm", 1,
+    "අනුරූප පාද සමානුපාතිකයි: 6/9 = 8/QR => QR = (8 × 9) / 6 = 12 cm.",
+    "6/9 = 8/QR => QR = 12 cm.",
+    "Corresponding sides are proportional: 6/9 = 8/QR gives QR = 12 cm."
+  ));
+  list.push(geoQ(
+    19,
+    "ABCD වෘත්ත චතුරස්‍රයේ AB පාදය E දක්වා දික් කළ විට බාහිර ∠CBE = 76° නම් ∠ADC?",
+    "ABCD வட்ட நாற்பக்கலில் AB ஐ E வரை நீட்ட ∠CBE = 76° எனில் ∠ADC?",
+    "Side AB of cyclic quadrilateral ABCD is produced to E. If ∠CBE = 76°, find ∠ADC.",
+    "76°", "90°", "104°", "152°", 0,
+    "වෘත්ත චතුරස්‍රයක බාහිර කෝණය අභ්‍යන්තර සම්මුඛ කෝණයට සමාන වේ (76°).",
+    "புறக்கோணம் உள்ளெதிர்க் கோணத்திற்குச் சமம் (76°).",
+    "Exterior angle of a cyclic quadrilateral equals the interior opposite angle (76°)."
+  ));
+  list.push(geoQ(
+    20,
+    "සමාන්තර රේඛා අතර මිත්‍ර කෝණ (අභ්‍යන්තර කෝණ) දෙකකින් එකක් 118° නම් අනෙක?",
+    "இணைகோடுகளுக்கு இடைப்பட்ட நேயக் கோணங்களில் ஒன்று 118° எனில் மற்றையது?",
+    "One of two co-interior angles between parallel lines is 118°. Find the other.",
+    "52°", "62°", "72°", "118°", 1,
+    "මිත්‍ර කෝණ දෙකේ එකතුව 180° නිසා 180° - 118° = 62°.",
+    "நேயக் கோணங்களின் கூட்டுத்தொகை 180°: 180° - 118° = 62°.",
+    "Co-interior angles add up to 180°: 180° - 118° = 62°."
+  ));
+  return list;
+}
+function addGeo21to25(list) {
+  list.push(geoQ(
+    21,
+    "රොම්බසයක විකර්ණ දෙක ඡේදනය වන කෝණය කීයද?",
+    "சாய்சதுரத்தின் மூலைவிட்டங்கள் வெட்டும் கோணம் எவ்வளவு?",
+    "At what angle do the diagonals of a rhombus intersect?",
+    "45°", "60°", "90°", "120°", 2,
+    "රොම්බසයක විකර්ණ එකිනෙකට ලම්බකව (90°) සමච්ඡේද වේ.",
+    "சாய்சதுர மூலைவிட்டங்கள் செங்குத்தாக (90°) இருசமவெட்டும்.",
+    "Diagonals of a rhombus bisect each other at 90°."
+  ));
+  list.push(geoQ(
+    22,
+    "අරය 10 cm වූ වෘත්තයක කේන්ද්‍රයේ සිට ජ්‍යායකට ලම්බ දුර 6 cm නම් ජ්‍යායේ දිග?",
+    "ஆரை 10 cm வட்டத்தில் மையத்திலிருந்து நாணுக்குத் தூரம் 6 cm எனில் நாணின் நீளம்?",
+    "A chord is 6 cm from the centre of a circle of radius 10 cm. Find the chord length.",
+    "8 cm", "12 cm", "16 cm", "20 cm", 2,
+    "අර්ධ ජ්‍යාය = √(10² - 6²) = 8 cm, එබැවින් මුළු ජ්‍යාය = 2 × 8 = 16 cm.",
+    "அரை நாண் = 8 cm, முழு நாண் = 16 cm.",
+    "Half chord = √(100 - 36) = 8 cm, so full chord = 16 cm."
+  ));
+  list.push(geoQ(
+    23,
+    "ප්‍රත්‍යාවර්ත කෝණයක් සැමවිටම පිහිටන්නේ කුමන පරාසය තුළද?",
+    "பின்வளை கோணம் எப்போதும் எந்த வீச்சில் அமையும்?",
+    "Within which range does a reflex angle always lie?",
+    "0° - 90°", "90° - 180°", "180° - 360°", "360° - 540°", 2,
+    "180° ට වැඩි සහ 360° ට අඩු කෝණ ප්‍රත්‍යාවර්ත කෝණ නම් වේ.",
+    "180° இற்கும் 360° இற்கும் இடைப்பட்ட கோணம் பின்வளை கோணம்.",
+    "A reflex angle is strictly between 180° and 360°."
+  ));
+  list.push(geoQ(
+    24,
+    "ත්‍රිකෝණ දෙකක් පාද දෙකක් හා ඒ අතර අන්තර්ගත කෝණය සමාන වීමෙන් අංගසාම්‍ය වන අවස්ථාව?",
+    "இரு பக்கங்களும் அவற்றிற்கிடைப்பட்ட கோணமும் சமனான ஒருங்கிசைவு நிபந்தனை?",
+    "Which congruence case matches two sides and the included angle?",
+    "පා.පා.පා (SSS)", "පා.කෝ.පා (SAS)", "කෝ.කෝ.පා (AAS)", "කර්.පා (RHS)", 1,
+    "පාද දෙකක් හා අන්තර්ගත කෝණය සමාන විට පා.කෝ.පා (SAS) අවස්ථාව යෙදේ.",
+    "பக்கம்-கோணம்-பக்கம் (SAS) நிபந்தனை.",
+    "Two sides and the included angle is Side-Angle-Side (SAS)."
+  ));
+  list.push(geoQ(
+    25,
+    "පංචාස්‍රයක (පාද 5) සියලුම අභ්‍යන්තර කෝණවල එකතුව කීයද?",
+    "ஐங்கோணியின் (5 பக்கங்கள்) உட்கோணங்களின் கூட்டுத்தொகை எவ்வளவு?",
+    "Find the sum of all interior angles of a pentagon (5 sides).",
+    "360°", "450°", "540°", "720°", 2,
+    "(n - 2) × 180° = (5 - 2) × 180° = 3 × 180° = 540°.",
+    "(5 - 2) × 180° = 540°.",
+    "Sum = (5 - 2) × 180° = 540°."
+  ));
+  return list;
+}
+
+function uploadGeometryPaper() {
+  var rows = addMoreGeometry(buildGeometryList());
+  rows = addGeo6to10(rows);
+  rows = addGeo11to15(rows);
+  rows = addGeo16to20(rows);
+  rows = addGeo21to25(rows);
+  for (var i = 0; i < rows.length; i++) {
+    var item = rows.slice(i, i + 1).pop();
+    var docId = targetGeoPaper + "_geo_q" + item.order;
+    db.collection(geoCol).doc(docId).set(item);
+  }
+  alert(targetGeoPaper + " සඳහා ජ්‍යාමිතිය ප්‍රශ්න " + rows.length + " ක් සුරැකිණි.");
+}
 </script>
 </body>
 </html>
