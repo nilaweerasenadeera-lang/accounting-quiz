@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Welcome to O/L Maths Club</title>
+<style>
+  body { font-family: sans-serif; margin: 0; background: #cbd5e1; color: #0f172a; }
+  .phone { width: 100%; max-width: 340px; min-height: 100vh; margin: 0 auto; box-sizing: border-box; padding: 12px 14px 24px; background: linear-gradient(160deg, #dbeafe 0%, #e0f2fe 45%, #fef3c7 100%); box-shadow: 0 4px 16px rgba(15,23,42,0.12); }
+  .langbar { display: flex; justify-content: flex-end; gap: 5px; margin-bottom: 12px; }
+  .lbtn { padding: 4px 9px; font-size: 11px; border: 1px solid #94a3b8; background: #ffffff; color: #334155; border-radius: 999px; cursor: pointer; }
+  .lbtn.act { background: linear-gradient(90deg, #ff6b6b, #ff8a5b); color: #ffffff; border-color: transparent; font-weight: bold; }
+  .banner { position: relative; overflow: hidden; border-radius: 12px; padding: 14px 10px; text-align: center; font-weight: bold; font-size: 16px; margin-bottom: 14px; color: #ffffff; background: linear-gradient(120deg, #4f46e5 0%, #2563eb 52%, #14b8a6 100%); box-shadow: 0 4px 10px rgba(37,99,235,0.25); }
+  .doodle { position: absolute; font-size: 12px; color: rgba(255,255,255,0.38); pointer-events: none; }
+  label { display: block; font-size: 12px; font-weight: bold; margin: 8px 0 3px; color: #1e293b; }
+  input, select { width: 100%; padding: 9px 10px; border: 1.5px solid #cbd5e1; border-radius: 9px; box-sizing: border-box; font-size: 13px; background: #ffffff; color: #0f172a; }
+  input:focus, select:focus { outline: none; border-color: #0d9488; }
+  .pwWrap { position: relative; }
+  .pwWrap input { padding-right: 38px; }
+  .eyeBtn { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); background: transparent; border: none; font-size: 15px; cursor: pointer; padding: 4px; color: #475569; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .loginBtn { width: 100%; padding: 11px; margin-top: 12px; border: none; border-radius: 10px; background: linear-gradient(90deg, #0284c7, #0d9488); color: #ffffff; font-weight: bold; font-size: 14px; cursor: pointer; box-shadow: 0 3px 8px rgba(13,148,136,0.28); }
+  .regBtn { width: 100%; padding: 11px; margin-top: 12px; border: none; border-radius: 10px; background: linear-gradient(90deg, #ff6b6b, #ff8a5b); color: #ffffff; font-weight: bold; font-size: 14px; cursor: pointer; box-shadow: 0 3px 8px rgba(255,107,107,0.3); }
+  .linkBtn { display: block; width: 100%; background: transparent; border: none; color: #1d4ed8; font-size: 12px; font-weight: bold; text-align: left; padding: 6px 0 2px; cursor: pointer; text-decoration: underline; }
+  #msg { margin-top: 10px; font-size: 12px; color: #b91c1c; text-align: center; min-height: 16px; font-weight: bold; }
+  .ok { color: #047857 !important; }
+  .hide { display: none; }
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="langbar">
+    <button type="button" id="btnSi" class="lbtn">සිංහල</button>
+    <button type="button" id="btnTa" class="lbtn">தமிழ்</button>
+    <button type="button" id="btnEn" class="lbtn">English</button>
+  </div>
+  <div id="screen1">
+    <div class="banner">
+      <span class="doodle" style="top:5px;left:10px;">+</span>
+      <span class="doodle" style="bottom:4px;left:14px;">&#9651;</span>
+      <span class="doodle" style="top:5px;right:18px;">&pi;</span>
+      <span class="doodle" style="bottom:4px;right:10px;">&divide;</span>
+      <span id="welcomeTxt">Welcome to O/L Maths Club</span>
+    </div>
+    <label id="lEmail1">Email</label>
+    <input id="loginEmail" type="email" placeholder="example@gmail.com">
+    <label id="lPass1">Password</label>
+    <div class="pwWrap">
+      <input id="loginPass" type="password" placeholder="******">
+      <button type="button" id="eye1" class="eyeBtn" aria-label="Show password">&#128065;</button>
+    </div>
+    <button type="button" id="forgotBtn" class="linkBtn">Password එක අමතකද?</button>
+    <button type="button" id="goRegBtn" class="linkBtn">නොමිලේ ගිණුමක් සාදන්න</button>
+    <button type="button" id="loginBtn" class="loginBtn">Login</button>
+  </div>
+  <div id="screen2" class="hide">
+    <div class="banner">
+      <span class="doodle" style="top:5px;left:10px;">+</span>
+      <span class="doodle" style="bottom:4px;left:14px;">&#9651;</span>
+      <span class="doodle" style="top:5px;right:18px;">&pi;</span>
+      <span class="doodle" style="bottom:4px;right:10px;">&divide;</span>
+      <span id="regBanner">නොමිලේ ලියාපදිංචිය</span>
+    </div>
+    <label id="lName">නම</label>
+    <input id="regName" type="text">
+    <label id="lDob">උපන් දිනය</label>
+    <input id="regDob" type="date">
+    <div class="row2">
+      <div>
+        <label id="lDist">දිස්ත්‍රික්කය</label>
+        <select id="regDist"></select>
+      </div>
+      <div>
+        <label id="lTown">ගම</label>
+        <input id="regTown" type="text">
+      </div>
+    </div>
+    <label id="lSchool">පාසල</label>
+    <input id="regSchool" type="text">
+    <label id="lPhone">දුරකථන අංකය</label>
+    <input id="regPhone" type="tel" placeholder="07XXXXXXXX">
+    <label id="lEmail2">Email</label>
+    <input id="regEmail" type="email" placeholder="example@gmail.com">
+    <label id="lPass2">Password</label>
+    <div class="pwWrap">
+      <input id="regPass" type="password" placeholder="******">
+      <button type="button" id="eye2" class="eyeBtn" aria-label="Show password">&#128065;</button>
+    </div>
+    <button type="button" id="regSubmitBtn" class="regBtn">ලියාපදිංචි වන්න</button>
+    <button type="button" id="backLoginBtn" class="linkBtn" style="text-align:center;margin-top:8px;">Login තිරයට යන්න</button>
+  </div>
+  <div id="msg"></div>
+</div>
+<script>
+var auth = null;
+var db = null;
+var fbConfig = {
+  apiKey: "AIzaSyA5lAa5ENufPeqKsZ2fGwFvKDcWBR2Itwg",
+  authDomain: "al-accounting-ba07f." + "firebaseapp.com",
+  projectId: "al-accounting-ba07f",
+  messagingSenderId: "362474589768",
+  appId: "1:362474589768:web:1270d78fc12bf46725927d"
+};
+var districts = new Array(
+  "Anuradhapura", "Polonnaruwa", "Colombo", "Gampaha", "Kalutara",
+  "Kandy", "Matale", "Nuwara Eliya", "Galle", "Matara", "Hambantota",
+  "Jaffna", "Kilinochchi", "Mannar", "Vavuniya", "Mullaitivu",
+  "Batticaloa", "Ampara", "Trincomalee", "Kurunegala", "Puttalam",
+  "Badulla", "Monaragala", "Ratnapura", "Kegalle"
+);
+var dSel = document.getElementById("regDist");
+for (var di = 0; di < districts.length; di++) {
+  var dOpt = document.createElement("option");
+  dOpt.value = districts[di];
+  dOpt.textContent = districts[di];
+  dSel.appendChild(dOpt);
+}
+  function loadScript(src) {
+  return new Promise(function(res, rej) {
+    var s = document.createElement("script");
+    s.src = src;
+    s.onload = res;
+    s.onerror = rej;
+    document.head.appendChild(s);
+  });
+}
+function bootFirebase() {
+  var base = "https://" + "www.gstatic." + "com/firebasejs/10.7.1/";
+  return loadScript(base + "firebase-app-compat.js")
+    .then(function() { return loadScript(base + "firebase-auth-compat.js"); })
+    .then(function() { return loadScript(base + "firebase-firestore-compat.js"); })
+    .then(function() {
+      if (!firebase.apps.length) { firebase.initializeApp(fbConfig); }
+      auth = firebase.auth();
+      db = firebase.firestore();
+    });
+}
+function getLang() {
+  var v = localStorage.getItem("ol_lang");
+  if (v === "ta" || v === "en" || v === "si") { return v; }
+  return "si";
+}
+function setMsg(text, isOk) {
+  var m = document.getElementById("msg");
+  m.className = isOk ? "ok" : "";
+  m.textContent = text;
+}
+function applyLang() {
+  var l = getLang();
+  document.getElementById("btnSi").className = l === "si" ? "lbtn act" : "lbtn";
+  document.getElementById("btnTa").className = l === "ta" ? "lbtn act" : "lbtn";
+  document.getElementById("btnEn").className = l === "en" ? "lbtn act" : "lbtn";
+  if (l === "ta") {
+    document.getElementById("forgotBtn").textContent = "Password மறந்துவிட்டதா?";
+    document.getElementById("goRegBtn").textContent = "இலவச கணக்கு உருவாக்கு";
+    document.getElementById("regBanner").textContent = "இலவச பதிவு";
+    document.getElementById("lName").textContent = "பெயர்";
+    document.getElementById("lDob").textContent = "பிறந்த தேதி";
+    document.getElementById("lDist").textContent = "மாவட்டம்";
+    document.getElementById("lTown").textContent = "ஊர்";
+    document.getElementById("lSchool").textContent = "பாடசாலை";
+    document.getElementById("lPhone").textContent = "தொலைபேசி எண்";
+    document.getElementById("regSubmitBtn").textContent = "பதிவு செய்க";
+    document.getElementById("backLoginBtn").textContent = "Login திரைக்குச் செல்";
+  } else if (l === "en") {
+    document.getElementById("forgotBtn").textContent = "Forgot Password?";
+    document.getElementById("goRegBtn").textContent = "Create a free account";
+    document.getElementById("regBanner").textContent = "Free Registration";
+    document.getElementById("lName").textContent = "Name";
+    document.getElementById("lDob").textContent = "Date of Birth";
+    document.getElementById("lDist").textContent = "District";
+    document.getElementById("lTown").textContent = "Village / Town";
+    document.getElementById("lSchool").textContent = "School";
+    document.getElementById("lPhone").textContent = "Phone Number";
+    document.getElementById("regSubmitBtn").textContent = "Register";
+    document.getElementById("backLoginBtn").textContent = "Back to Login";
+  } else {
+    document.getElementById("forgotBtn").textContent = "Password එක අමතකද?";
+    document.getElementById("goRegBtn").textContent = "නොමිලේ ගිණුමක් සාදන්න";
+    document.getElementById("regBanner").textContent = "නොමිලේ ලියාපදිංචිය";
+    document.getElementById("lName").textContent = "නම";
+    document.getElementById("lDob").textContent = "උපන් දිනය";
+    document.getElementById("lDist").textContent = "දිස්ත්‍රික්කය";
+    document.getElementById("lTown").textContent = "ගම";
+    document.getElementById("lSchool").textContent = "පාසල";
+    document.getElementById("lPhone").textContent = "දුරකථන අංකය";
+    document.getElementById("regSubmitBtn").textContent = "ලියාපදිංචි වන්න";
+    document.getElementById("backLoginBtn").textContent = "Login තිරයට යන්න";
+  }
+}
+function bindLang(id, code) {
+  document.getElementById(id).addEventListener("click", function() {
+    localStorage.setItem("ol_lang", code);
+    applyLang();
+  });
+}
+bindLang("btnSi", "si");
+bindLang("btnTa", "ta");
+bindLang("btnEn", "en");
+function bindEye(btnId, inId) {
+  document.getElementById(btnId).addEventListener("click", function() {
+    var el = document.getElementById(inId);
+    el.type = el.type === "password" ? "text" : "password";
+  });
+}
+bindEye("eye1", "loginPass");
+bindEye("eye2", "regPass");
+document.getElementById("goRegBtn").addEventListener("click", function() {
+  document.getElementById("screen1").className = "hide";
+  document.getElementById("screen2").className = "";
+  setMsg("", true);
+});
+document.getElementById("backLoginBtn").addEventListener("click", function() {
+  document.getElementById("screen2").className = "hide";
+  document.getElementById("screen1").className = "";
+  setMsg("", true);
+});
+document.getElementById("forgotBtn").addEventListener("click", function() {
+  var email = document.getElementById("loginEmail").value.trim();
+  if (!auth) { setMsg("Loading...", false); return; }
+  if (!email) { setMsg("පළමුව Email එක ඇතුළත් කරන්න.", false); return; }
+  auth.sendPasswordResetEmail(email).then(function() {
+    setMsg("ඔබගේ Email එකට Password reset පණිවිඩය යවන ලදී.", true);
+  }).catch(function(err) { setMsg(err.message, false); });
+});
+document.getElementById("loginBtn").addEventListener("click", function() {
+  var email = document.getElementById("loginEmail").value.trim();
+  var pass = document.getElementById("loginPass").value;
+  if (!auth) { setMsg("Loading...", false); return; }
+  if (!email || !pass) { setMsg("Email සහ Password ඇතුළත් කරන්න.", false); return; }
+  auth.signInWithEmailAndPassword(email, pass).then(function() {
+    location.href = "dashboard.html";
+  }).catch(function(err) { setMsg(err.message, false); });
+});
+document.getElementById("regSubmitBtn").addEventListener("click", function() {
+  var email = document.getElementById("regEmail").value.trim();
+  var pass = document.getElementById("regPass").value;
+  var name = document.getElementById("regName").value.trim() || "Student";
+  var school = document.getElementById("regSchool").value.trim() || "School";
+  if (!auth) { setMsg("Loading...", false); return; }
+  if (!email || pass.length < 6) {
+    setMsg("Email සහ අකුරු 6+ Password ඇතුළත් කරන්න.", false);
+    return;
+  }
+  auth.createUserWithEmailAndPassword(email, pass).then(function(cred) {
+    return db.collection("students").doc(cred.user.uid).set({
+      name: name,
+      dob: document.getElementById("regDob").value,
+      district: document.getElementById("regDist").value,
+      town: document.getElementById("regTown").value.trim(),
+      school: school,
+      phone: document.getElementById("regPhone").value.trim(),
+      photo: "",
+      score: 0,
+      quizzesCompleted: 0,
+      createdAt: Date.now()
+    });
+  }).then(function() {
+    location.href = "dashboard.html";
+  }).catch(function(err) { setMsg(err.message, false); });
+});
+applyLang();
+bootFirebase().then(function() {
+  auth.onAuthStateChanged(function(u) {
+    if (u) { location.href = "dashboard.html"; }
+  });
+}).catch(function(err) { setMsg("Load error: " + err, false); });
+</script>
+</body>
+</html>
