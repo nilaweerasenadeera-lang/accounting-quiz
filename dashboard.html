@@ -13,20 +13,21 @@
   .card { background: #ffffff; border-radius: 12px; padding: 11px; margin-bottom: 10px; border: 1px solid #cbd5e1; box-shadow: 0 2px 6px rgba(15,23,42,0.05); }
   .profHead { position: relative; overflow: hidden; border-radius: 10px; padding: 10px; color: #ffffff; background: linear-gradient(120deg, #4f46e5 0%, #2563eb 52%, #14b8a6 100%); display: flex; align-items: center; gap: 8px; }
   .doodle { position: absolute; font-size: 11px; color: rgba(255,255,255,0.36); pointer-events: none; }
-  .avatar { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; background: #dbeafe; border: 2px solid #ffffff; flex-shrink: 0; }
+  .avWrap { position: relative; flex-shrink: 0; cursor: pointer; }
+  .avatar { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; background: #dbeafe; border: 2px solid #ffffff; display: block; }
+  .avTag { position: absolute; right: -2px; bottom: -2px; background: #ff6b6b; color: #ffffff; border-radius: 50%; width: 18px; height: 18px; font-size: 10px; line-height: 18px; text-align: center; border: 1px solid #ffffff; }
   .smAv { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; background: #e2e8f0; flex-shrink: 0; }
   .pills { display: flex; gap: 6px; margin-top: 8px; }
   .pill { font-size: 11px; font-weight: bold; padding: 4px 9px; border-radius: 999px; background: #eff6ff; color: #1e3a8a; border: 1px solid #bfdbfe; }
   .lbRow { display: flex; align-items: center; gap: 7px; padding: 5px 0; border-bottom: 1px solid #e2e8f0; font-size: 12px; }
   .dotOn { color: #059669; font-size: 11px; font-weight: bold; }
   .dotOff { color: #64748b; font-size: 11px; }
-  .tabs { display: flex; align-items: center; gap: 4px; margin-bottom: 6px; }
-  .tabBtn { padding: 5px 8px; font-size: 11px; border-radius: 8px; border: 1px solid #cbd5e1; background: #f8fafc; color: #334155; cursor: pointer; font-weight: bold; }
-  .tabBtn.act { background: #eff6ff; color: #1d4ed8; border-color: #60a5fa; }
-  .chatBox { max-height: 125px; overflow-y: auto; border: 1px solid #e2e8f0; border-radius: 8px; padding: 6px; background: #f8fafc; font-size: 12px; margin-bottom: 6px; }
+  .chatBox { max-height: 135px; overflow-y: auto; border: 1px solid #e2e8f0; border-radius: 8px; padding: 6px; background: #f8fafc; font-size: 12px; margin-bottom: 6px; }
   .msgRow { padding: 4px 0; border-bottom: 1px solid #e2e8f0; }
-  .sendRow { display: flex; gap: 5px; }
-  input, select { padding: 7px 8px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 12px; box-sizing: border-box; }
+  .chatImg { max-width: 150px; border-radius: 8px; display: block; margin-top: 4px; border: 1px solid #cbd5e1; }
+  .sendRow { display: flex; align-items: center; gap: 5px; }
+  .icBtn { padding: 6px 9px; font-size: 13px; border-radius: 8px; border: 1px solid #60a5fa; background: #eff6ff; color: #1d4ed8; cursor: pointer; font-weight: bold; }
+  input { padding: 7px 8px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 12px; box-sizing: border-box; }
   .wkBtn { width: 100%; padding: 10px; border: none; border-radius: 10px; background: linear-gradient(90deg, #ff6b6b, #ff8a5b); color: #ffffff; font-weight: bold; font-size: 12px; cursor: pointer; margin-top: 6px; }
   .unBtn { width: 100%; padding: 10px; border: none; border-radius: 10px; background: linear-gradient(90deg, #0284c7, #0d9488); color: #ffffff; font-weight: bold; font-size: 12px; cursor: pointer; margin-top: 6px; }
   .admBtn { width: 100%; padding: 8px; border: none; border-radius: 8px; background: #6d28d9; color: #ffffff; font-weight: bold; font-size: 12px; cursor: pointer; margin-top: 6px; }
@@ -42,14 +43,18 @@
   </div>
   <div class="card">
     <div class="profHead">
-      <span class="doodle" style="top:3px;right:64px;">+ &pi;</span>
-      <span class="doodle" style="bottom:3px;right:62px;">&#9651; &divide;</span>
+      <span class="doodle" style="top:3px;right:66px;">+ &pi;</span>
+      <span class="doodle" style="bottom:3px;right:64px;">&#9651; &divide;</span>
       <div style="flex:1;font-size:12px;line-height:1.45;">
         <div id="myName" style="font-weight:bold;">නම: ...</div>
         <div id="mySchool">පාසල: ...</div>
         <div id="myDist">දිස්ත්‍රික්කය: ...</div>
       </div>
-      <img id="myAvatar" class="avatar" alt="avatar">
+      <div id="avPickBtn" class="avWrap" title="ඡායාරූපය මාරු කරන්න">
+        <img id="myAvatar" class="avatar" alt="avatar">
+        <span class="avTag">&#128247;</span>
+      </div>
+      <input id="avFileIn" type="file" accept="image/*" class="hide">
     </div>
     <div class="pills">
       <span id="myScore" class="pill">ලකුණු: 0</span>
@@ -65,17 +70,13 @@
     <div id="lbList"></div>
   </div>
   <div class="card">
-    <div id="chatTitle" style="font-weight:bold;font-size:12px;color:#1e3a8a;margin-bottom:5px;">කතාබහ</div>
-    <div class="tabs">
-      <button type="button" id="tabPub" class="tabBtn act">පොදු (Public)</button>
-      <button type="button" id="tabPriv" class="tabBtn">පෞද්ගලික (Private)</button>
-      <select id="peerSel" aria-label="මිතුරන්" style="flex:1;min-width:75px;padding:4px;"></select>
-    </div>
+    <div id="chatTitle" style="font-weight:bold;font-size:12px;color:#1e3a8a;margin-bottom:5px;">පොදු කතාබහ</div>
     <div id="pubBox" class="chatBox"></div>
-    <div id="privBox" class="chatBox hide"></div>
     <div class="sendRow">
+      <button type="button" id="chatCamBtn" class="icBtn" aria-label="Camera">&#128247;</button>
+      <input id="chatCamIn" type="file" accept="image/*" capture="environment" class="hide">
       <input id="chatIn" type="text" placeholder="පණිවිඩය..." style="flex:1;">
-      <button type="button" id="sendBtn" class="tabBtn act" style="padding:6px 11px;">&#10148;</button>
+      <button type="button" id="sendBtn" class="icBtn">&#10148;</button>
     </div>
   </div>
   <div class="card">
@@ -90,8 +91,6 @@
 var auth = null;
 var db = null;
 var me = null;
-var chatMode = "pub";
-var unsubPriv = null;
 var myProfile = { name: "Student", school: "", district: "", photo: "", score: 0, quizzesCompleted: 0 };
 var safeSvg = "data:image/svg+xml;utf8," + encodeURIComponent(
   "<svg xmlns='http://" + "www.w3." + "org/2000/svg' viewBox='0 0 64 64'>" +
@@ -127,10 +126,32 @@ function bootFirebase() {
     });
 }
 function safePhoto(url) {
-  if (url && (url.indexOf("https://") === 0 || url.indexOf("http://") === 0)) {
+  if (!url) { return safeSvg; }
+  if (url.indexOf("https://") === 0 || url.indexOf("http://") === 0 || url.indexOf("data:image/") === 0) {
     return url;
   }
   return safeSvg;
+}
+function shrinkImage(file, maxSide, cb) {
+  var reader = new FileReader();
+  reader.onload = function(ev) {
+    var img = new Image();
+    img.onload = function() {
+      var w = img.width;
+      var h = img.height;
+      if (w > maxSide || h > maxSide) {
+        if (w >= h) { h = Math.round((h * maxSide) / w); w = maxSide; }
+        else { w = Math.round((w * maxSide) / h); h = maxSide; }
+      }
+      var c = document.createElement("canvas");
+      c.width = w;
+      c.height = h;
+      c.getContext("2d").drawImage(img, 0, 0, w, h);
+      cb(c.toDataURL("image/jpeg", 0.72));
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
 }
 function isAdminUser(u) {
   if (!u) { return false; }
@@ -151,38 +172,16 @@ function applyLang() {
   if (l === "ta") {
     document.getElementById("noticeTitle").textContent = "அறிவிப்புகள்";
     document.getElementById("lbTitle").textContent = "மாணவர் தரவரிசை";
-    document.getElementById("chatTitle").textContent = "உரையாடல்";
+    document.getElementById("chatTitle").textContent = "பொது உரையாடல்";
   } else if (l === "en") {
     document.getElementById("noticeTitle").textContent = "Notices";
     document.getElementById("lbTitle").textContent = "Student Leaderboard";
-    document.getElementById("chatTitle").textContent = "Chat";
+    document.getElementById("chatTitle").textContent = "Public Chat";
   } else {
     document.getElementById("noticeTitle").textContent = "නිවේදන";
     document.getElementById("lbTitle").textContent = "සිසුන්ගේ ප්‍රමුඛතා පුවරුව";
-    document.getElementById("chatTitle").textContent = "කතාබහ";
+    document.getElementById("chatTitle").textContent = "පොදු කතාබහ";
   }
-}
-function uidPair(a, b) {
-  return a < b ? a + "_" + b : b + "_" + a;
-}
-function bindPrivateChat() {
-  if (unsubPriv) { unsubPriv(); unsubPriv = null; }
-  var peer = document.getElementById("peerSel").value;
-  var box = document.getElementById("privBox");
-  box.innerHTML = "";
-  if (!peer || !me) { return; }
-  unsubPriv = db.collection("private_chats").doc(uidPair(me.uid, peer)).collection("messages")
-    .orderBy("ts", "asc").limitToLast(30).onSnapshot(function(snap) {
-      box.innerHTML = "";
-      snap.forEach(function(doc) {
-        var d = doc.data();
-        var row = document.createElement("div");
-        row.className = "msgRow";
-        row.textContent = (d.sender || "Student") + ": " + (d.text || "");
-        box.appendChild(row);
-      });
-      box.scrollTop = box.scrollHeight;
-    });
 }
 function initDash(u) {
   me = u;
@@ -204,10 +203,7 @@ function initDash(u) {
   });
   db.collection("students").orderBy("score", "desc").onSnapshot(function(snap) {
     var lb = document.getElementById("lbList");
-    var sel = document.getElementById("peerSel");
-    var prev = sel.value;
     lb.innerHTML = "";
-    sel.innerHTML = "<option value=''>මිතුරන්</option>";
     var rank = 0;
     snap.forEach(function(doc) {
       var d = doc.data();
@@ -236,15 +232,7 @@ function initDash(u) {
         r.appendChild(rk);
         lb.appendChild(r);
       }
-      if (doc.id !== u.uid) {
-        var opt = document.createElement("option");
-        opt.value = doc.id;
-        opt.textContent = d.name || "Student";
-        sel.appendChild(opt);
-      }
     });
-    if (prev) { sel.value = prev; }
-    bindPrivateChat();
   });
   db.collection("maths_chat").orderBy("ts", "asc").limitToLast(30).onSnapshot(function(snap) {
     var box = document.getElementById("pubBox");
@@ -253,7 +241,15 @@ function initDash(u) {
       var d = doc.data();
       var row = document.createElement("div");
       row.className = "msgRow";
-      row.textContent = (d.sender || "Student") + ": " + (d.text || "");
+      var tx = document.createElement("div");
+      tx.textContent = (d.sender || "Student") + (d.text ? ": " + d.text : ":");
+      row.appendChild(tx);
+      if (d.photo && d.photo.indexOf("data:image/") === 0) {
+        var pic = document.createElement("img");
+        pic.className = "chatImg";
+        pic.src = d.photo;
+        row.appendChild(pic);
+      }
       box.appendChild(row);
     });
     box.scrollTop = box.scrollHeight;
@@ -268,35 +264,39 @@ function bindLang(id, code) {
 bindLang("btnSi", "si");
 bindLang("btnTa", "ta");
 bindLang("btnEn", "en");
-document.getElementById("tabPub").addEventListener("click", function() {
-  chatMode = "pub";
-  document.getElementById("tabPub").className = "tabBtn act";
-  document.getElementById("tabPriv").className = "tabBtn";
-  document.getElementById("pubBox").className = "chatBox";
-  document.getElementById("privBox").className = "chatBox hide";
+document.getElementById("avPickBtn").addEventListener("click", function() {
+  document.getElementById("avFileIn").click();
 });
-document.getElementById("tabPriv").addEventListener("click", function() {
-  chatMode = "priv";
-  document.getElementById("tabPriv").className = "tabBtn act";
-  document.getElementById("tabPub").className = "tabBtn";
-  document.getElementById("privBox").className = "chatBox";
-  document.getElementById("pubBox").className = "chatBox hide";
+document.getElementById("avFileIn").addEventListener("change", function(e) {
+  var f = e.target.files && e.target.files[0];
+  if (!f || !me) { return; }
+  shrinkImage(f, 140, function(dataUrl) {
+    db.collection("students").doc(me.uid).update({ photo: dataUrl }).catch(function() {});
+  });
 });
-document.getElementById("peerSel").addEventListener("change", bindPrivateChat);
+document.getElementById("chatCamBtn").addEventListener("click", function() {
+  document.getElementById("chatCamIn").click();
+});
+document.getElementById("chatCamIn").addEventListener("change", function(e) {
+  var f = e.target.files && e.target.files[0];
+  if (!f || !me) { return; }
+  shrinkImage(f, 320, function(dataUrl) {
+    db.collection("maths_chat").add({
+      sender: myProfile.name || "Student",
+      uid: me.uid,
+      text: "",
+      photo: dataUrl,
+      ts: Date.now()
+    });
+  });
+  e.target.value = "";
+});
 document.getElementById("sendBtn").addEventListener("click", function() {
   var inp = document.getElementById("chatIn");
   var txt = inp.value.trim();
   if (!txt || !me) { return; }
-  if (chatMode === "pub") {
-    inp.value = "";
-    db.collection("maths_chat").add({ sender: myProfile.name || "Student", uid: me.uid, text: txt, ts: Date.now() });
-  } else {
-    var peer = document.getElementById("peerSel").value;
-    if (!peer) { return; }
-    inp.value = "";
-    db.collection("private_chats").doc(uidPair(me.uid, peer)).collection("messages")
-      .add({ sender: myProfile.name || "Student", uid: me.uid, text: txt, ts: Date.now() });
-  }
+  inp.value = "";
+  db.collection("maths_chat").add({ sender: myProfile.name || "Student", uid: me.uid, text: txt, ts: Date.now() });
 });
 document.getElementById("paper1Btn").addEventListener("click", function() {
   db.collection("settings").doc("paper_locks").get().then(function(doc) {
