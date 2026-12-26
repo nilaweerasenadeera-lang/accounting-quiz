@@ -251,6 +251,17 @@ document.getElementById("lockStuBtn").addEventListener("click", function() {
   db.collection("students").doc(uid).update({ locked: next })
     .then(function() { setMsg(next ? "ශිෂ්‍යයා Lock කළා." : "ශිෂ්‍යයා Unlock කළා."); });
 });
+ document.getElementById("delStuBtn").addEventListener("click", function() {
+  var uid = document.getElementById("stuSel").value;
+  if (!uid) { return; }
+  if (me && uid === me.uid) {
+    setMsg("ඔබගේම Admin ගිණුම මැකිය නොහැක.");
+    return;
+  }
+  db.collection("students").doc(uid).delete()
+    .then(function() { setMsg("ශිෂ්‍යයා ලැයිස්තුවෙන් ඉවත් කළා."); })
+    .catch(function(err) { setMsg(err.message); });
+}); 
 document.getElementById("chatLockBtn").addEventListener("click", function() {
   var ref = db.collection("settings").doc("chat_lock");
   ref.get().then(function(doc) {
