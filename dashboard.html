@@ -6,31 +6,31 @@
 <title>O/L Maths Club - Dashboard</title>
 <style>
   body { font-family: sans-serif; margin: 0; background: #cbd5e1; color: #0f172a; }
-  .phone { width: 100%; max-width: 340px; min-height: 100vh; margin: 0 auto; box-sizing: border-box; padding: 10px 12px 22px; background: linear-gradient(160deg, #dbeafe 0%, #e0f2fe 48%, #fef3c7 100%); box-shadow: 0 4px 16px rgba(15,23,42,0.12); }
+  .phone { width: 100%; max-width: 340px; min-height: 100vh; margin: 0 auto; box-sizing: border-box; padding: 10px 12px 22px; background: linear-gradient(160deg, #e0f2fe 0%, #f0f9ff 52%, #cffafe 100%); box-shadow: 0 4px 16px rgba(12,74,110,0.14); }
   .langbar { display: flex; justify-content: flex-end; gap: 5px; margin-bottom: 10px; }
-  .lbtn { padding: 4px 9px; font-size: 11px; border: 1px solid #94a3b8; background: #ffffff; color: #334155; border-radius: 999px; cursor: pointer; }
-  .lbtn.act { background: linear-gradient(90deg, #ff6b6b, #ff8a5b); color: #ffffff; border-color: transparent; font-weight: bold; }
-  .card { background: #ffffff; border-radius: 12px; padding: 11px; margin-bottom: 10px; border: 1px solid #cbd5e1; box-shadow: 0 2px 6px rgba(15,23,42,0.05); }
-  .profHead { position: relative; overflow: hidden; border-radius: 10px; padding: 10px; color: #ffffff; background: linear-gradient(120deg, #4f46e5 0%, #2563eb 52%, #14b8a6 100%); display: flex; align-items: center; gap: 8px; }
-  .doodle { position: absolute; font-size: 11px; color: rgba(255,255,255,0.36); pointer-events: none; }
+  .lbtn { padding: 4px 9px; font-size: 11px; border: 1px solid #93c5fd; background: #ffffff; color: #1e3a8a; border-radius: 999px; cursor: pointer; }
+  .lbtn.act { background: linear-gradient(90deg, #0284c7, #06b6d4); color: #ffffff; border-color: transparent; font-weight: bold; }
+  .card { background: #ffffff; border-radius: 12px; padding: 11px; margin-bottom: 10px; border: 1px solid #bae6fd; box-shadow: 0 2px 6px rgba(12,74,110,0.06); }
+  .profHead { position: relative; overflow: hidden; border-radius: 10px; padding: 10px; color: #ffffff; background: linear-gradient(120deg, #0f172a 0%, #0369a1 52%, #06b6d4 100%); display: flex; align-items: center; gap: 8px; }
+  .doodle { position: absolute; font-size: 11px; color: rgba(255,255,255,0.38); pointer-events: none; }
   .avWrap { position: relative; flex-shrink: 0; cursor: pointer; }
-  .avatar { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; background: #dbeafe; border: 2px solid #ffffff; display: block; }
-  .avTag { position: absolute; right: -2px; bottom: -2px; background: #ff6b6b; color: #ffffff; border-radius: 50%; width: 18px; height: 18px; font-size: 10px; line-height: 18px; text-align: center; border: 1px solid #ffffff; }
-  .smAv { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; background: #e2e8f0; flex-shrink: 0; }
+  .avatar { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; background: #e0f2fe; border: 2px solid #ffffff; display: block; }
+  .avTag { position: absolute; right: -2px; bottom: -2px; background: #0284c7; color: #ffffff; border-radius: 50%; width: 18px; height: 18px; font-size: 10px; line-height: 18px; text-align: center; border: 1px solid #ffffff; }
+  .smAv { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; background: #e0f2fe; flex-shrink: 0; }
   .pills { display: flex; gap: 6px; margin-top: 8px; }
-  .pill { font-size: 11px; font-weight: bold; padding: 4px 9px; border-radius: 999px; background: #eff6ff; color: #1e3a8a; border: 1px solid #bfdbfe; }
-  .lbRow { display: flex; align-items: center; gap: 7px; padding: 5px 0; border-bottom: 1px solid #e2e8f0; font-size: 12px; }
-  .dotOn { color: #059669; font-size: 11px; font-weight: bold; }
+  .pill { font-size: 11px; font-weight: bold; padding: 4px 9px; border-radius: 999px; background: #e0f2fe; color: #0c4a6e; border: 1px solid #7dd3fc; }
+  .lbRow { display: flex; align-items: center; gap: 7px; padding: 5px 0; border-bottom: 1px solid #e0f2fe; font-size: 12px; }
+  .dotOn { color: #0284c7; font-size: 11px; font-weight: bold; }
   .dotOff { color: #64748b; font-size: 11px; }
-  .chatBox { max-height: 135px; overflow-y: auto; border: 1px solid #e2e8f0; border-radius: 8px; padding: 6px; background: #f8fafc; font-size: 12px; margin-bottom: 6px; }
-  .msgRow { padding: 4px 0; border-bottom: 1px solid #e2e8f0; }
-  .chatImg { max-width: 150px; border-radius: 8px; display: block; margin-top: 4px; border: 1px solid #cbd5e1; }
+  .chatBox { max-height: 135px; overflow-y: auto; border: 1px solid #bae6fd; border-radius: 8px; padding: 6px; background: #f0f9ff; font-size: 12px; margin-bottom: 6px; }
+  .msgRow { padding: 4px 0; border-bottom: 1px solid #e0f2fe; }
+  .chatImg { max-width: 150px; border-radius: 8px; display: block; margin-top: 4px; border: 1px solid #7dd3fc; }
   .sendRow { display: flex; align-items: center; gap: 5px; }
-  .icBtn { padding: 6px 9px; font-size: 13px; border-radius: 8px; border: 1px solid #60a5fa; background: #eff6ff; color: #1d4ed8; cursor: pointer; font-weight: bold; }
-  input { padding: 7px 8px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 12px; box-sizing: border-box; }
-  .wkBtn { width: 100%; padding: 10px; border: none; border-radius: 10px; background: linear-gradient(90deg, #ff6b6b, #ff8a5b); color: #ffffff; font-weight: bold; font-size: 12px; cursor: pointer; margin-top: 6px; }
-  .unBtn { width: 100%; padding: 10px; border: none; border-radius: 10px; background: linear-gradient(90deg, #0284c7, #0d9488); color: #ffffff; font-weight: bold; font-size: 12px; cursor: pointer; margin-top: 6px; }
-  .admBtn { width: 100%; padding: 8px; border: none; border-radius: 8px; background: #6d28d9; color: #ffffff; font-weight: bold; font-size: 12px; cursor: pointer; margin-top: 6px; }
+  .icBtn { padding: 6px 9px; font-size: 13px; border-radius: 8px; border: 1px solid #7dd3fc; background: #e0f2fe; color: #0369a1; cursor: pointer; font-weight: bold; }
+  input { padding: 7px 8px; border: 1px solid #bae6fd; border-radius: 8px; font-size: 12px; box-sizing: border-box; }
+  .wkBtn { width: 100%; padding: 10px; border: none; border-radius: 10px; background: linear-gradient(90deg, #0f172a, #0369a1); color: #ffffff; font-weight: bold; font-size: 12px; cursor: pointer; margin-top: 6px; }
+  .unBtn { width: 100%; padding: 10px; border: none; border-radius: 10px; background: linear-gradient(90deg, #0284c7, #22d3ee); color: #ffffff; font-weight: bold; font-size: 12px; cursor: pointer; margin-top: 6px; }
+  .admBtn { width: 100%; padding: 8px; border: none; border-radius: 8px; background: #0c4a6e; color: #ffffff; font-weight: bold; font-size: 12px; cursor: pointer; margin-top: 6px; }
   .hide { display: none; }
 </style>
 </head>
@@ -62,15 +62,15 @@
     </div>
   </div>
   <div class="card">
-    <div id="noticeTitle" style="font-weight:bold;font-size:12px;color:#1e3a8a;">නිවේදන</div>
+    <div id="noticeTitle" style="font-weight:bold;font-size:12px;color:#0c4a6e;">නිවේදන</div>
     <div id="noticeTxt" style="font-size:12px;margin-top:3px;">-</div>
   </div>
   <div class="card">
-    <div id="lbTitle" style="font-weight:bold;font-size:12px;color:#1e3a8a;margin-bottom:4px;">සිසුන්ගේ ප්‍රමුඛතා පුවරුව</div>
+    <div id="lbTitle" style="font-weight:bold;font-size:12px;color:#0c4a6e;margin-bottom:4px;">සිසුන්ගේ ප්‍රමුඛතා පුවරුව</div>
     <div id="lbList"></div>
   </div>
   <div class="card">
-    <div id="chatTitle" style="font-weight:bold;font-size:12px;color:#1e3a8a;margin-bottom:5px;">පොදු කතාබහ</div>
+    <div id="chatTitle" style="font-weight:bold;font-size:12px;color:#0c4a6e;margin-bottom:5px;">පොදු කතාබහ</div>
     <div id="pubBox" class="chatBox"></div>
     <div class="sendRow">
       <button type="button" id="chatCamBtn" class="icBtn" aria-label="Camera">&#128247;</button>
@@ -80,7 +80,7 @@
     </div>
   </div>
   <div class="card">
-    <div id="paperTitle" style="font-weight:bold;font-size:12px;color:#1e3a8a;">Papers / ප්‍රශ්න පත්‍ර</div>
+    <div id="paperTitle" style="font-weight:bold;font-size:12px;color:#0c4a6e;">Papers / ප්‍රශ්න පත්‍ර</div>
     <button type="button" id="paper1Btn" class="wkBtn">Weekly question paper (සතිපතා ප්‍රශ්න පත්‍රය)</button>
     <button type="button" id="unlimBtn" class="unBtn">Unlimited papers (ඕනෑම වේලාවක ප්‍රශ්න)</button>
     <button type="button" id="adminBtn" class="admBtn hide">Admin Panel</button>
@@ -91,12 +91,13 @@
 var auth = null;
 var db = null;
 var me = null;
-var myProfile = { name: "Student", school: "", district: "", photo: "", score: 0, quizzesCompleted: 0 };
+var chatLocked = false;
+var myProfile = { name: "Student", school: "", district: "", photo: "", score: 0, quizzesCompleted: 0, locked: false };
 var safeSvg = "data:image/svg+xml;utf8," + encodeURIComponent(
   "<svg xmlns='http://" + "www.w3." + "org/2000/svg' viewBox='0 0 64 64'>" +
-  "<rect width='64' height='64' fill='%23dbeafe'/>" +
-  "<circle cx='32' cy='24' r='12' fill='%232563eb'/>" +
-  "<path d='M12 56c4-12 36-12 40 0' fill='%232563eb'/></svg>"
+  "<rect width='64' height='64' fill='%23e0f2fe'/>" +
+  "<circle cx='32' cy='24' r='12' fill='%230284c7'/>" +
+  "<path d='M12 56c4-12 36-12 40 0' fill='%230284c7'/></svg>"
 );
 var fbConfig = {
   apiKey: "AIzaSyA5lAa5ENufPeqKsZ2fGwFvKDcWBR2Itwg",
@@ -183,11 +184,27 @@ function applyLang() {
     document.getElementById("chatTitle").textContent = "පොදු කතාබහ";
   }
 }
+function canSendChat() {
+  var msgEl = document.getElementById("lockMsg");
+  if (myProfile && myProfile.locked === true) {
+    msgEl.textContent = "ඔබගේ ගිණුම දැනට අගුළු දමා ඇත.";
+    return false;
+  }
+  if (chatLocked === true) {
+    msgEl.textContent = "පොදු කතාබහ දැනට අගුළු දමා ඇත.";
+    return false;
+  }
+  msgEl.textContent = "";
+  return true;
+}
 function initDash(u) {
   me = u;
   applyLang();
   if (isAdminUser(u)) { document.getElementById("adminBtn").className = "admBtn"; }
   db.collection("students").doc(u.uid).update({ online: true }).catch(function() {});
+  db.collection("settings").doc("chat_lock").onSnapshot(function(doc) {
+    chatLocked = doc.exists && doc.data().locked === true;
+  });
   db.collection("students").doc(u.uid).onSnapshot(function(doc) {
     if (doc.exists) { myProfile = doc.data(); }
     var av = document.getElementById("myAvatar");
@@ -275,11 +292,12 @@ document.getElementById("avFileIn").addEventListener("change", function(e) {
   });
 });
 document.getElementById("chatCamBtn").addEventListener("click", function() {
+  if (!canSendChat()) { return; }
   document.getElementById("chatCamIn").click();
 });
 document.getElementById("chatCamIn").addEventListener("change", function(e) {
   var f = e.target.files && e.target.files[0];
-  if (!f || !me) { return; }
+  if (!f || !me || !canSendChat()) { e.target.value = ""; return; }
   shrinkImage(f, 320, function(dataUrl) {
     db.collection("maths_chat").add({
       sender: myProfile.name || "Student",
@@ -294,7 +312,7 @@ document.getElementById("chatCamIn").addEventListener("change", function(e) {
 document.getElementById("sendBtn").addEventListener("click", function() {
   var inp = document.getElementById("chatIn");
   var txt = inp.value.trim();
-  if (!txt || !me) { return; }
+  if (!txt || !me || !canSendChat()) { return; }
   inp.value = "";
   db.collection("maths_chat").add({ sender: myProfile.name || "Student", uid: me.uid, text: txt, ts: Date.now() });
 });
