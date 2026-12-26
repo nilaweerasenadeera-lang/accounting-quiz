@@ -3,102 +3,106 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>O/L Maths Club - Dashboard</title>
+<title>O/L Maths Club - Quiz</title>
 <style>
   body { font-family: sans-serif; margin: 0; background: #cbd5e1; color: #0f172a; }
   .phone { width: 100%; max-width: 340px; min-height: 100vh; margin: 0 auto; box-sizing: border-box; padding: 10px 12px 22px; background: linear-gradient(160deg, #e0f2fe 0%, #f0f9ff 52%, #cffafe 100%); box-shadow: 0 4px 16px rgba(12,74,110,0.14); }
-  .langbar { display: flex; justify-content: flex-end; gap: 5px; margin-bottom: 10px; }
-  .lbtn { padding: 4px 9px; font-size: 11px; border: 1px solid #93c5fd; background: #ffffff; color: #1e3a8a; border-radius: 999px; cursor: pointer; }
+  .topRow { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .backIc { background: #ffffff; border: 1px solid #bae6fd; border-radius: 8px; padding: 4px 9px; font-size: 12px; color: #0c4a6e; cursor: pointer; font-weight: bold; }
+  .langbar { display: flex; gap: 4px; }
+  .lbtn { padding: 4px 8px; font-size: 11px; border: 1px solid #93c5fd; background: #ffffff; color: #1e3a8a; border-radius: 999px; cursor: pointer; }
   .lbtn.act { background: linear-gradient(90deg, #0284c7, #06b6d4); color: #ffffff; border-color: transparent; font-weight: bold; }
-  .card { background: #ffffff; border-radius: 12px; padding: 11px; margin-bottom: 10px; border: 1px solid #bae6fd; box-shadow: 0 2px 6px rgba(12,74,110,0.06); }
-  .profHead { position: relative; overflow: hidden; border-radius: 10px; padding: 10px; color: #ffffff; background: linear-gradient(120deg, #0f172a 0%, #0369a1 52%, #06b6d4 100%); display: flex; align-items: center; gap: 8px; }
-  .doodle { position: absolute; font-size: 11px; color: rgba(255,255,255,0.38); pointer-events: none; }
-  .avWrap { position: relative; flex-shrink: 0; cursor: pointer; }
-  .avatar { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; background: #e0f2fe; border: 2px solid #ffffff; display: block; }
-  .avTag { position: absolute; right: -2px; bottom: -2px; background: #0284c7; color: #ffffff; border-radius: 50%; width: 18px; height: 18px; font-size: 10px; line-height: 18px; text-align: center; border: 1px solid #ffffff; }
-  .smAv { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; background: #e0f2fe; flex-shrink: 0; }
-  .pills { display: flex; gap: 6px; margin-top: 8px; }
-  .pill { font-size: 11px; font-weight: bold; padding: 4px 9px; border-radius: 999px; background: #e0f2fe; color: #0c4a6e; border: 1px solid #7dd3fc; }
-  .lbRow { display: flex; align-items: center; gap: 7px; padding: 5px 0; border-bottom: 1px solid #e0f2fe; font-size: 12px; }
-  .dotOn { color: #0284c7; font-size: 11px; font-weight: bold; }
-  .dotOff { color: #64748b; font-size: 11px; }
-  .chatBox { max-height: 135px; overflow-y: auto; border: 1px solid #bae6fd; border-radius: 8px; padding: 6px; background: #f0f9ff; font-size: 12px; margin-bottom: 6px; }
-  .msgRow { padding: 4px 0; border-bottom: 1px solid #e0f2fe; }
-  .chatImg { max-width: 150px; border-radius: 8px; display: block; margin-top: 4px; border: 1px solid #7dd3fc; }
-  .sendRow { display: flex; align-items: center; gap: 5px; }
-  .icBtn { padding: 6px 9px; font-size: 13px; border-radius: 8px; border: 1px solid #7dd3fc; background: #e0f2fe; color: #0369a1; cursor: pointer; font-weight: bold; }
-  input { padding: 7px 8px; border: 1px solid #bae6fd; border-radius: 8px; font-size: 12px; box-sizing: border-box; }
-  .wkBtn { width: 100%; padding: 10px; border: none; border-radius: 10px; background: linear-gradient(90deg, #0f172a, #0369a1); color: #ffffff; font-weight: bold; font-size: 12px; cursor: pointer; margin-top: 6px; }
-  .unBtn { width: 100%; padding: 10px; border: none; border-radius: 10px; background: linear-gradient(90deg, #0284c7, #22d3ee); color: #ffffff; font-weight: bold; font-size: 12px; cursor: pointer; margin-top: 6px; }
-  .admBtn { width: 100%; padding: 8px; border: none; border-radius: 8px; background: #0c4a6e; color: #ffffff; font-weight: bold; font-size: 12px; cursor: pointer; margin-top: 6px; }
+  .banner { position: relative; overflow: hidden; border-radius: 12px; padding: 12px 10px; text-align: center; font-weight: bold; font-size: 15px; margin-bottom: 10px; color: #ffffff; background: linear-gradient(120deg, #0f172a 0%, #0369a1 52%, #06b6d4 100%); }
+  .doodle { position: absolute; font-size: 11px; color: rgba(255,255,255,0.4); pointer-events: none; }
+  .card { background: #ffffff; border-radius: 12px; padding: 12px; margin-bottom: 10px; border: 1px solid #bae6fd; box-shadow: 0 2px 6px rgba(12,74,110,0.06); font-size: 13px; line-height: 1.45; }
+  .timerCard { text-align: center; }
+  .timerBig { font-size: 25px; font-weight: bold; color: #0c4a6e; margin: 2px 0; }
+  .warnCard { background: #fee2e2 !important; border-color: #f87171 !important; color: #991b1b !important; }
+  .onceBox { background: #fff7ed; border: 1px solid #fdba74; color: #9a3412; font-size: 12px; }
+  .featBox { background: #f0f9ff; border: 1px solid #7dd3fc; color: #0c4a6e; font-size: 12px; }
+  .btnRow { display: flex; gap: 8px; margin-top: 10px; }
+  .priBtn { flex: 1; padding: 10px; border: none; border-radius: 9px; background: linear-gradient(90deg, #0284c7, #06b6d4); color: #ffffff; font-weight: bold; font-size: 13px; cursor: pointer; }
+  .secBtn { padding: 10px 14px; border: 1px solid #94a3b8; border-radius: 9px; background: #ffffff; color: #334155; font-weight: bold; font-size: 13px; cursor: pointer; }
+  .optBtn { display: block; width: 100%; text-align: left; padding: 9px 10px; margin: 6px 0; border-radius: 8px; border: 1px solid #bae6fd; background: #f0f9ff; color: #0f172a; font-size: 13px; cursor: pointer; }
+  .optBtn.sel { background: #bae6fd; border-color: #0284c7; font-weight: bold; }
   .hide { display: none; }
 </style>
 </head>
 <body>
 <div class="phone">
-  <div class="langbar">
-    <button type="button" id="btnSi" class="lbtn">සිංහල</button>
-    <button type="button" id="btnTa" class="lbtn">தமிழ்</button>
-    <button type="button" id="btnEn" class="lbtn">English</button>
+  <div class="topRow">
+    <button type="button" id="topBackBtn" class="backIc">&larr; Back</button>
+    <div class="langbar">
+      <button type="button" id="btnSi" class="lbtn">සිංහල</button>
+      <button type="button" id="btnTa" class="lbtn">தமிழ்</button>
+      <button type="button" id="btnEn" class="lbtn">English</button>
+    </div>
   </div>
-  <div class="card">
-    <div class="profHead">
-      <span class="doodle" style="top:3px;right:66px;">+ &pi;</span>
-      <span class="doodle" style="bottom:3px;right:64px;">&#9651; &divide;</span>
-      <div style="flex:1;font-size:12px;line-height:1.45;">
-        <div id="myName" style="font-weight:bold;">නම: ...</div>
-        <div id="mySchool">පාසල: ...</div>
-        <div id="myDist">දිස්ත්‍රික්කය: ...</div>
+  <div class="banner">
+    <span class="doodle" style="top:4px;left:10px;">+</span>
+    <span class="doodle" style="bottom:4px;left:14px;">&#9651;</span>
+    <span class="doodle" style="top:4px;right:16px;">&pi;</span>
+    <span class="doodle" style="bottom:4px;right:10px;">&divide;</span>
+    <span id="headTitle">Quiz</span>
+  </div>
+  <div id="introBox">
+    <div class="card">
+      <strong id="insHead">Instructions / උපදෙස්</strong>
+      <div id="insBody" style="margin-top:6px;"></div>
+      <div id="attemptMsg" style="color:#b91c1c;font-size:12px;font-weight:bold;margin-top:6px;"></div>
+      <div class="btnRow">
+        <button type="button" id="startBtn" class="priBtn">&#9654; ආරම්භ කරන්න</button>
+        <button type="button" id="backBtn" class="secBtn">ආපසු</button>
       </div>
-      <div id="avPickBtn" class="avWrap" title="ඡායාරූපය මාරු කරන්න">
-        <img id="myAvatar" class="avatar" alt="avatar">
-        <span class="avTag">&#128247;</span>
+    </div>
+    <div class="card timerCard">
+      <div style="font-size:12px;color:#0369a1;font-weight:bold;">Countdown Timer</div>
+      <div class="timerBig">25:00</div>
+      <div style="font-size:11px;color:#475569;">විනාඩි 3 ක අනතුරු ඇඟවීම (Alarm at 03:00)</div>
+    </div>
+    <div id="onceNote" class="card onceBox hide">
+      ඔබට මෙම පේපරය කිරීමට හැක්කේ 1 වරක් පමණි.<br>
+      (You can only attempt this paper once.)
+    </div>
+    <div id="unlimNote" class="card featBox hide">
+      <strong>Review / විශේෂාංග</strong><br>
+      &bull; ප්‍රශ්න 25 ක් (ලකුණු 50)<br>
+      &bull; නිවැරදි / වැරදි පිළිතුරු ක්ෂණිකව පෙන්වීම<br>
+      &bull; සම්පූර්ණ විවරණය (Explanation)<br>
+      &bull; ඕනෑම වාර ගණනක් උත්සාහ කළ හැක
+    </div>
+  </div>
+  <div id="quizBox" class="hide">
+    <div id="liveTimerCard" class="card timerCard" style="padding:8px;">
+      <span id="qProg" style="font-size:12px;font-weight:bold;color:#0369a1;">Q 1 / 25</span>
+      <div id="timerTxt" class="timerBig" style="font-size:22px;">25:00</div>
+    </div>
+    <div class="card">
+      <div id="qText" style="font-weight:bold;margin-bottom:8px;">Loading...</div>
+      <div id="optList"></div>
+      <div class="btnRow">
+        <button type="button" id="prevBtn" class="secBtn">Prev</button>
+        <button type="button" id="nextBtn" class="priBtn">Next</button>
       </div>
-      <input id="avFileIn" type="file" accept="image/*" class="hide">
-    </div>
-    <div class="pills">
-      <span id="myScore" class="pill">ලකුණු: 0</span>
-      <span id="myRank" class="pill">ස්ථානය: -</span>
+      <button type="button" id="finishBtn" class="priBtn" style="width:100%;margin-top:8px;">Finish Paper</button>
     </div>
   </div>
-  <div class="card">
-    <div id="noticeTitle" style="font-weight:bold;font-size:12px;color:#0c4a6e;">නිවේදන</div>
-    <div id="noticeTxt" style="font-size:12px;margin-top:3px;">-</div>
-  </div>
-  <div class="card">
-    <div id="lbTitle" style="font-weight:bold;font-size:12px;color:#0c4a6e;margin-bottom:4px;">සිසුන්ගේ ප්‍රමුඛතා පුවරුව</div>
-    <div id="lbList"></div>
-  </div>
-  <div class="card">
-    <div id="chatTitle" style="font-weight:bold;font-size:12px;color:#0c4a6e;margin-bottom:5px;">පොදු කතාබහ</div>
-    <div id="pubBox" class="chatBox"></div>
-    <div class="sendRow">
-      <button type="button" id="chatCamBtn" class="icBtn" aria-label="Camera">&#128247;</button>
-      <input id="chatCamIn" type="file" accept="image/*" capture="environment" class="hide">
-      <input id="chatIn" type="text" placeholder="පණිවිඩය..." style="flex:1;">
-      <button type="button" id="sendBtn" class="icBtn">&#10148;</button>
-    </div>
-  </div>
-  <div class="card">
-    <div id="paperTitle" style="font-weight:bold;font-size:12px;color:#0c4a6e;">Papers / ප්‍රශ්න පත්‍ර</div>
-    <button type="button" id="paper1Btn" class="wkBtn">Weekly question paper (සතිපතා ප්‍රශ්න පත්‍රය)</button>
-    <button type="button" id="unlimBtn" class="unBtn">Unlimited papers (ඕනෑම වේලාවක ප්‍රශ්න)</button>
-    <button type="button" id="adminBtn" class="admBtn hide">Admin Panel</button>
-    <div id="lockMsg" style="font-size:11px;color:#b91c1c;margin-top:5px;"></div>
-  </div>
+  <div id="reviewContainer" class="card hide"></div>
 </div>
 <script>
 var auth = null;
 var db = null;
 var me = null;
-var chatLocked = false;
-var myProfile = { name: "Student", school: "", district: "", photo: "", score: 0, quizzesCompleted: 0, locked: false };
-var safeSvg = "data:image/svg+xml;utf8," + encodeURIComponent(
-  "<svg xmlns='http://" + "www.w3." + "org/2000/svg' viewBox='0 0 64 64'>" +
-  "<rect width='64' height='64' fill='%23e0f2fe'/>" +
-  "<circle cx='32' cy='24' r='12' fill='%230284c7'/>" +
-  "<path d='M12 56c4-12 36-12 40 0' fill='%230284c7'/></svg>"
-);
+var params = new URLSearchParams(location.search);
+var mode = params.get("mode") === "paper1" ? "paper1" : "unlimited";
+var questions = new Array();
+var answers = new Array();
+var cur = 0;
+var secs = 1500;
+var alarmPlayed = false;
+var timerId = null;
+var finished = false;
+var alreadyDone = false;
 var fbConfig = {
   apiKey: "AIzaSyA5lAa5ENufPeqKsZ2fGwFvKDcWBR2Itwg",
   authDomain: "al-accounting-ba07f." + "firebaseapp.com",
@@ -126,211 +130,249 @@ function bootFirebase() {
       db = firebase.firestore();
     });
 }
-function safePhoto(url) {
-  if (!url) { return safeSvg; }
-  if (url.indexOf("https://") === 0 || url.indexOf("http://") === 0 || url.indexOf("data:image/") === 0) {
-    return url;
-  }
-  return safeSvg;
-}
-function shrinkImage(file, maxSide, cb) {
-  var reader = new FileReader();
-  reader.onload = function(ev) {
-    var img = new Image();
-    img.onload = function() {
-      var w = img.width;
-      var h = img.height;
-      if (w > maxSide || h > maxSide) {
-        if (w >= h) { h = Math.round((h * maxSide) / w); w = maxSide; }
-        else { w = Math.round((w * maxSide) / h); h = maxSide; }
-      }
-      var c = document.createElement("canvas");
-      c.width = w;
-      c.height = h;
-      c.getContext("2d").drawImage(img, 0, 0, w, h);
-      cb(c.toDataURL("image/jpeg", 0.72));
-    };
-    img.src = ev.target.result;
-  };
-  reader.readAsDataURL(file);
-}
-function isAdminUser(u) {
-  if (!u) { return false; }
-  var em = u.email || "";
-  var pref = (u.uid || "").substring(0, 4).toUpperCase();
-  return em === "admin@maths.lk" || pref === "NXXT";
-}
 function getLang() {
   var v = localStorage.getItem("ol_lang");
   if (v === "ta" || v === "en" || v === "si") { return v; }
   return "si";
+}
+function playAlarm() {
+  try {
+    var Ctx = window.AudioContext || window.webkitAudioContext;
+    var ctx = new Ctx();
+    var osc = ctx.createOscillator();
+    osc.type = "sine";
+    osc.frequency.value = 880;
+    osc.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.6);
+  } catch (e) {}
 }
 function applyLang() {
   var l = getLang();
   document.getElementById("btnSi").className = l === "si" ? "lbtn act" : "lbtn";
   document.getElementById("btnTa").className = l === "ta" ? "lbtn act" : "lbtn";
   document.getElementById("btnEn").className = l === "en" ? "lbtn act" : "lbtn";
-  if (l === "ta") {
-    document.getElementById("noticeTitle").textContent = "அறிவிப்புகள்";
-    document.getElementById("lbTitle").textContent = "மாணவர் தரவரிசை";
-    document.getElementById("chatTitle").textContent = "பொது உரையாடல்";
-  } else if (l === "en") {
-    document.getElementById("noticeTitle").textContent = "Notices";
-    document.getElementById("lbTitle").textContent = "Student Leaderboard";
-    document.getElementById("chatTitle").textContent = "Public Chat";
+  if (mode === "paper1") {
+    document.getElementById("headTitle").textContent = "Weekly Paper (සතිපතා ප්‍රශ්න පත්‍රය)";
+    document.getElementById("insBody").innerHTML =
+      "ප්‍රශ්න 25 ක් ඇත.<br>එක් ප්‍රශ්නයකට විනාඩි 1 බැගින් විනාඩි 25 ක් ලැබේ.<br>" +
+      "එක් ප්‍රශ්නයකට ලකුණු 1 බැගින් මුළු ලකුණු 25 කි.<br>ඔබ සූදානම්ද?";
+    document.getElementById("onceNote").className = "card onceBox";
+    document.getElementById("unlimNote").className = "card featBox hide";
   } else {
-    document.getElementById("noticeTitle").textContent = "නිවේදන";
-    document.getElementById("lbTitle").textContent = "සිසුන්ගේ ප්‍රමුඛතා පුවරුව";
-    document.getElementById("chatTitle").textContent = "පොදු කතාබහ";
+    document.getElementById("headTitle").textContent = "Unlimited Paper (අසීමිත ප්‍රශ්න පත්‍රය)";
+    document.getElementById("insBody").innerHTML =
+      "මෙම ප්‍රශ්න 25 සඳහා විනාඩි 25 ක් ලැබේ.<br>එක් ප්‍රශ්නයකට ලකුණු 2 බැගින් මුළු ලකුණු 50 කි.<br>ඔබ සූදානම්ද?";
+    document.getElementById("onceNote").className = "card onceBox hide";
+    document.getElementById("unlimNote").className = "card featBox";
   }
 }
-function canSendChat() {
-  var msgEl = document.getElementById("lockMsg");
-  if (myProfile && myProfile.locked === true) {
-    msgEl.textContent = "ඔබගේ ගිණුම දැනට අගුළු දමා ඇත.";
-    return false;
+function buildUnlimited() {
+  var list = new Array();
+  for (var i = 0; i < 25; i++) {
+    var k = i % 8;
+    var n = i + 2;
+    var q = { si: "", ta: "", en: "", options: new Array(), correct: 0, exp: "" };
+    if (k === 0) {
+      var a0 = n * 5;
+      q.si = (n * 50) + " න් 10% ක් කීයද?";
+      q.ta = (n * 50) + " இல் 10% எவ்வளவு?";
+      q.en = "What is 10% of " + (n * 50) + "?";
+      q.options = new Array(String(a0), String(a0 + 5), String(a0 - 5), String(a0 * 2));
+      q.exp = (n * 50) + " × 10 / 100 = " + a0;
+    } else if (k === 1) {
+      var x = n + 3;
+      q.si = "2x + 4 = " + (2 * x + 4) + " නම් x හි අගය කීයද?";
+      q.ta = "2x + 4 = " + (2 * x + 4) + " எனில் x இன் மதிப்பு?";
+      q.en = "If 2x + 4 = " + (2 * x + 4) + ", find x.";
+      q.options = new Array(String(x - 1), String(x), String(x + 1), String(x + 2));
+      q.correct = 1;
+      q.exp = "2x = " + (2 * x) + ", x = " + x;
+    } else if (k === 2) {
+      var ap = 3 + (n - 1) * 4;
+      q.si = "සමාන්තර ශ්‍රේඪිය 3, 7, 11, ... හි " + n + " වන පදය කීයද?";
+      q.ta = "கூட்டுத்தொடர் 3, 7, 11, ... இன் " + n + " ஆவது உறுப்பு?";
+      q.en = "Find term " + n + " of arithmetic progression 3, 7, 11, ...";
+      q.options = new Array(String(ap), String(ap + 4), String(ap - 2), String(ap + 2));
+      q.exp = "Tn = 3 + (" + n + " - 1) × 4 = " + ap;
+    } else if (k === 3) {
+      var gy = 2 * n + 1;
+      q.si = "y = 2x + 1 ප්‍රස්තාරයේ x = " + n + " විට y අගය කීයද?";
+      q.ta = "y = 2x + 1 வரைபடத்தில் x = " + n + " எனில் y என்ன?";
+      q.en = "For y = 2x + 1, find y when x = " + n + ".";
+      q.options = new Array(String(gy - 2), String(gy + 1), String(gy), String(gy + 3));
+      q.correct = 2;
+      q.exp = "y = 2(" + n + ") + 1 = " + gy;
+    } else if (k === 4) {
+      var hf = 30 + n;
+      q.si = "නිර්මාණ: " + (hf * 2) + "° කෝණයක් සමච්ඡේදනය කළ විට එක් කෝණයක් කීයද?";
+      q.ta = "அமைப்புகள்: " + (hf * 2) + "° கோணத்தை இருசமக்கூறிட்டால் ஒரு கோணம்?";
+      q.en = "Constructions: Bisecting a " + (hf * 2) + "° angle gives what angle?";
+      q.options = new Array(String(hf), String(hf + 10), String(hf - 5), String(hf * 2));
+      q.exp = (hf * 2) + "° / 2 = " + hf + "°";
+    } else if (k === 5) {
+      var ang = 180 - (50 + n);
+      q.si = "ත්‍රිකෝණයක කෝණ දෙකක් 50° සහ " + n + "° නම් තුන්වන කෝණය කීයද?";
+      q.ta = "முக்கோணத்தின் இரு கோணங்கள் 50° மற்றும் " + n + "° எனில் 3 ஆவது கோணம்?";
+      q.en = "Two angles of a triangle are 50° and " + n + "°. Find the third.";
+      q.options = new Array(String(ang - 10), String(ang), String(ang + 5), String(ang + 10));
+      q.correct = 1;
+      q.exp = "180° - (50° + " + n + "°) = " + ang + "°";
+    } else if (k === 6) {
+      var dn = n + 1;
+      q.si = "1/" + dn + " + 2/" + dn + " හි අගය කුමක්ද?";
+      q.ta = "1/" + dn + " + 2/" + dn + " இன் மதிப்பு?";
+      q.en = "Evaluate 1/" + dn + " + 2/" + dn + ".";
+      q.options = new Array("3/" + dn, "2/" + dn, "3/" + (dn * 2), "1/" + dn);
+      q.exp = "(1 + 2)/" + dn + " = 3/" + dn;
+    } else {
+      var ar = n * (n + 2);
+      q.si = "දිග " + (n + 2) + "cm සහ පළල " + n + "cm සෘජුකෝණාස්‍රයේ වර්ගඵලය?";
+      q.ta = "நீளம் " + (n + 2) + "cm, அகலம் " + n + "cm செவ்வகத்தின் பரப்பு?";
+      q.en = "Area of rectangle (" + (n + 2) + "cm x " + n + "cm)?";
+      q.options = new Array(String(ar + 2), String(ar - 2), String(ar + 4), String(ar));
+      q.correct = 3;
+      q.exp = (n + 2) + " × " + n + " = " + ar;
+    }
+    list.push(q);
   }
-  if (chatLocked === true) {
-    msgEl.textContent = "පොදු කතාබහ දැනට අගුළු දමා ඇත.";
-    return false;
-  }
-  msgEl.textContent = "";
-  return true;
+  return list;
 }
-function initDash(u) {
-  me = u;
-  applyLang();
-  if (isAdminUser(u)) { document.getElementById("adminBtn").className = "admBtn"; }
-  db.collection("students").doc(u.uid).update({ online: true }).catch(function() {});
-  db.collection("settings").doc("chat_lock").onSnapshot(function(doc) {
-    chatLocked = doc.exists && doc.data().locked === true;
-  });
-  db.collection("students").doc(u.uid).onSnapshot(function(doc) {
-    if (doc.exists) { myProfile = doc.data(); }
-    var av = document.getElementById("myAvatar");
-    av.onerror = function() { av.src = safeSvg; };
-    av.src = safePhoto(myProfile.photo);
-    document.getElementById("myName").textContent = "නම: " + (myProfile.name || "Student");
-    document.getElementById("mySchool").textContent = "පාසල: " + (myProfile.school || "-");
-    document.getElementById("myDist").textContent = "දිස්ත්‍රික්කය: " + (myProfile.district || "-");
-    document.getElementById("myScore").textContent = "ලකුණු: " + (myProfile.score || 0);
-  });
-  db.collection("announcements").doc("latest").onSnapshot(function(doc) {
-    document.getElementById("noticeTxt").textContent = doc.exists ? (doc.data().text || "-") : "-";
-  });
-  db.collection("students").orderBy("score", "desc").onSnapshot(function(snap) {
-    var lb = document.getElementById("lbList");
-    lb.innerHTML = "";
-    var rank = 0;
-    snap.forEach(function(doc) {
-      var d = doc.data();
-      rank = rank + 1;
-      if (doc.id === u.uid) {
-        document.getElementById("myRank").textContent = "ස්ථානය: " + (rank < 10 ? "0" + rank : rank);
-      }
-      if (rank <= 10) {
-        var r = document.createElement("div");
-        r.className = "lbRow";
-        var im = document.createElement("img");
-        im.className = "smAv";
-        im.onerror = function() { im.src = safeSvg; };
-        im.src = safePhoto(d.photo);
-        var info = document.createElement("div");
-        info.style.flex = "1";
-        info.textContent = (d.name || "Student") + " • " + (d.score || 0);
-        var st = document.createElement("span");
-        st.className = d.online ? "dotOn" : "dotOff";
-        st.textContent = d.online ? "● online" : "● offline";
-        var rk = document.createElement("strong");
-        rk.textContent = String(rank);
-        r.appendChild(im);
-        r.appendChild(info);
-        r.appendChild(st);
-        r.appendChild(rk);
-        lb.appendChild(r);
-      }
-    });
-  });
-  db.collection("maths_chat").orderBy("ts", "asc").limitToLast(30).onSnapshot(function(snap) {
-    var box = document.getElementById("pubBox");
-    box.innerHTML = "";
-    snap.forEach(function(doc) {
-      var d = doc.data();
-      var row = document.createElement("div");
-      row.className = "msgRow";
-      var tx = document.createElement("div");
-      tx.textContent = (d.sender || "Student") + (d.text ? ": " + d.text : ":");
-      row.appendChild(tx);
-      if (d.photo && d.photo.indexOf("data:image/") === 0) {
-        var pic = document.createElement("img");
-        pic.className = "chatImg";
-        pic.src = d.photo;
-        row.appendChild(pic);
-      }
-      box.appendChild(row);
-    });
-    box.scrollTop = box.scrollHeight;
-  });
+function renderQ() {
+  if (!questions.length) {
+    document.getElementById("qText").textContent = "Weekly Paper ප්‍රශ්න තවම එක් කර නැත.";
+    return;
+  }
+  var q = questions[cur];
+  var l = getLang();
+  document.getElementById("qProg").textContent = "Q " + (cur + 1) + " / " + questions.length;
+  document.getElementById("qText").textContent = q[l] || q.si || q.en || "";
+  var box = document.getElementById("optList");
+  box.innerHTML = "";
+  var opts = q.options || new Array();
+  for (var i = 0; i < opts.length; i++) {
+    (function(idx) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = answers[cur] === idx ? "optBtn sel" : "optBtn";
+      b.textContent = opts[idx];
+      b.addEventListener("click", function() {
+        answers[cur] = idx;
+        renderQ();
+      });
+      box.appendChild(b);
+    })(i);
+  }
+}
+function startTimer() {
+  timerId = setInterval(function() {
+    secs = secs - 1;
+    var m = Math.floor(secs / 60);
+    var s = secs % 60;
+    document.getElementById("timerTxt").textContent =
+      (m < 10 ? "0" + m : m) + ":" + (s < 10 ? "0" + s : s);
+    if (secs <= 180 && !alarmPlayed) {
+      alarmPlayed = true;
+      document.getElementById("liveTimerCard").className = "card timerCard warnCard";
+      playAlarm();
+    }
+    if (secs <= 0) { finishQuiz(); }
+  }, 1000);
+}
+function finishQuiz() {
+  if (finished) { return; }
+  finished = true;
+  if (timerId) { clearInterval(timerId); }
+  var perQ = mode === "paper1" ? 1 : 2;
+  var totalMax = questions.length * perQ;
+  var marks = 0;
+  var l = getLang();
+  var rev = document.getElementById("reviewContainer");
+  rev.innerHTML = "";
+  for (var i = 0; i < questions.length; i++) {
+    var q = questions[i];
+    var uIdx = answers[i];
+    var cIdx = Number(q.correct || 0);
+    if (uIdx === cIdx) { marks = marks + perQ; }
+    var opts = q.options || new Array();
+    var uAns = uIdx >= 0 ? opts[uIdx] : "-";
+    var cAns = opts[cIdx] || "-";
+    var row = document.createElement("div");
+    row.style.borderBottom = "1px solid #bae6fd";
+    row.style.padding = "7px 0";
+    row.innerHTML = "<strong>Q" + (i + 1) + ":</strong> " + (q[l] || q.si || q.en || "") +
+      "<br>Your: " + uAns + " | Correct: <strong>" + cAns + "</strong>" +
+      "<br><span style='font-size:11px;color:#334155;'>" + (q.exp || "") + "</span>";
+    rev.appendChild(row);
+  }
+  var top = document.createElement("div");
+  top.innerHTML = "<h3>ලකුණු: " + marks + " / " + totalMax + "</h3>" +
+    "<button type='button' class='priBtn' style='width:100%;margin-bottom:8px;' onclick=\"location.href='dashboard.html'\">Dashboard</button>";
+  rev.insertBefore(top, rev.firstChild);
+  document.getElementById("quizBox").className = "hide";
+  rev.className = "card";
+  if (me && db) {
+    var upd = {
+      score: firebase.firestore.FieldValue.increment(marks),
+      quizzesCompleted: firebase.firestore.FieldValue.increment(1)
+    };
+    if (mode === "paper1") { upd.paper1Done = true; }
+    db.collection("students").doc(me.uid).update(upd).catch(function() {});
+  }
 }
 function bindLang(id, code) {
   document.getElementById(id).addEventListener("click", function() {
     localStorage.setItem("ol_lang", code);
     applyLang();
+    if (!document.getElementById("quizBox").className) { renderQ(); }
   });
 }
 bindLang("btnSi", "si");
 bindLang("btnTa", "ta");
 bindLang("btnEn", "en");
-document.getElementById("avPickBtn").addEventListener("click", function() {
-  document.getElementById("avFileIn").click();
+document.getElementById("topBackBtn").addEventListener("click", function() { location.href = "dashboard.html"; });
+document.getElementById("backBtn").addEventListener("click", function() { location.href = "dashboard.html"; });
+document.getElementById("prevBtn").addEventListener("click", function() { if (cur > 0) { cur = cur - 1; renderQ(); } });
+document.getElementById("nextBtn").addEventListener("click", function() { if (cur < questions.length - 1) { cur = cur + 1; renderQ(); } });
+document.getElementById("finishBtn").addEventListener("click", finishQuiz);
+document.getElementById("startBtn").addEventListener("click", function() {
+  if (mode === "paper1") {
+    if (alreadyDone) {
+      document.getElementById("attemptMsg").textContent = "ඔබ මෙම Weekly Paper එක දැනටමත් සම්පූර්ණ කර ඇත.";
+      return;
+    }
+    db.collection("custom_questions").where("paper", "==", "paper1").orderBy("order", "asc").get()
+      .then(function(snap) {
+        questions = new Array();
+        snap.forEach(function(doc) { questions.push(doc.data()); });
+        answers = new Array(questions.length);
+        document.getElementById("introBox").className = "hide";
+        document.getElementById("quizBox").className = "";
+        renderQ();
+        if (questions.length) { startTimer(); }
+      });
+  } else {
+    questions = buildUnlimited();
+    answers = new Array(questions.length);
+    document.getElementById("introBox").className = "hide";
+    document.getElementById("quizBox").className = "";
+    renderQ();
+    startTimer();
+  }
 });
-document.getElementById("avFileIn").addEventListener("change", function(e) {
-  var f = e.target.files && e.target.files[0];
-  if (!f || !me) { return; }
-  shrinkImage(f, 140, function(dataUrl) {
-    db.collection("students").doc(me.uid).update({ photo: dataUrl }).catch(function() {});
-  });
-});
-document.getElementById("chatCamBtn").addEventListener("click", function() {
-  if (!canSendChat()) { return; }
-  document.getElementById("chatCamIn").click();
-});
-document.getElementById("chatCamIn").addEventListener("change", function(e) {
-  var f = e.target.files && e.target.files[0];
-  if (!f || !me || !canSendChat()) { e.target.value = ""; return; }
-  shrinkImage(f, 320, function(dataUrl) {
-    db.collection("maths_chat").add({
-      sender: myProfile.name || "Student",
-      uid: me.uid,
-      text: "",
-      photo: dataUrl,
-      ts: Date.now()
-    });
-  });
-  e.target.value = "";
-});
-document.getElementById("sendBtn").addEventListener("click", function() {
-  var inp = document.getElementById("chatIn");
-  var txt = inp.value.trim();
-  if (!txt || !me || !canSendChat()) { return; }
-  inp.value = "";
-  db.collection("maths_chat").add({ sender: myProfile.name || "Student", uid: me.uid, text: txt, ts: Date.now() });
-});
-document.getElementById("paper1Btn").addEventListener("click", function() {
-  db.collection("settings").doc("paper_locks").get().then(function(doc) {
-    if (doc.exists && doc.data().paper1 === true) { location.href = "quiz.html?mode=paper1"; }
-    else { document.getElementById("lockMsg").textContent = "Weekly Paper 01 දැනට අගුළු දමා ඇත."; }
-  });
-});
-document.getElementById("unlimBtn").addEventListener("click", function() {
-  location.href = "quiz.html?mode=unlimited";
-});
-document.getElementById("adminBtn").addEventListener("click", function() {
-  location.href = "admin.html";
-});
+applyLang();
 bootFirebase().then(function() {
   auth.onAuthStateChanged(function(u) {
-    if (!u) { location.href = "index.html"; } else { initDash(u); }
+    if (!u) { location.href = "index.html"; return; }
+    me = u;
+    if (mode === "paper1") {
+      db.collection("students").doc(u.uid).get().then(function(doc) {
+        if (doc.exists && doc.data().paper1Done === true) {
+          alreadyDone = true;
+          document.getElementById("attemptMsg").textContent = "ඔබ මෙම Weekly Paper එක දැනටමත් සම්පූර්ණ කර ඇත.";
+        }
+      });
+    }
   });
 });
 </script>
