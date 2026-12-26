@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>O/L Maths Club - Admin Panel</title>
+<style>
+  body { font-family: sans-serif; margin: 0; background: #cbd5e1; color: #0f172a; }
+  .phone { width: 100%; max-width: 340px; min-height: 100vh; margin: 0 auto; box-sizing: border-box; padding: 10px 12px 24px; background: linear-gradient(160deg, #e0f2fe 0%, #f0f9ff 52%, #cffafe 100%); box-shadow: 0 4px 16px rgba(12,74,110,0.14); }
+  .banner { position: relative; overflow: hidden; border-radius: 12px; padding: 12px 10px; text-align: center; font-weight: bold; font-size: 15px; margin-bottom: 10px; color: #ffffff; background: linear-gradient(120deg, #0f172a 0%, #0369a1 52%, #06b6d4 100%); }
+  .card { background: #ffffff; border-radius: 12px; padding: 11px; margin-bottom: 10px; border: 1px solid #bae6fd; box-shadow: 0 2px 6px rgba(12,74,110,0.06); font-size: 12px; }
+  .secTitle { font-weight: bold; font-size: 13px; color: #0c4a6e; margin-bottom: 6px; }
+  input, select, textarea, button { width: 100%; padding: 8px 9px; border-radius: 8px; border: 1px solid #bae6fd; box-sizing: border-box; font-size: 12px; margin-top: 5px; }
+  button { border: none; font-weight: bold; cursor: pointer; color: #ffffff; background: linear-gradient(90deg, #0284c7, #06b6d4); }
+  button.dark { background: linear-gradient(90deg, #0f172a, #0369a1); }
+  button.red { background: #dc2626; }
+  button.grn { background: #059669; }
+  button.sm { width: auto; padding: 4px 8px; font-size: 11px; margin-top: 0; }
+  .row { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-top: 6px; font-size: 11px; color: #334155; }
+  .chatItem { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 5px 0; border-bottom: 1px solid #e0f2fe; font-size: 11px; }
+  .hide { display: none; }
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="banner">Admin Panel - O/L Maths Club</div>
+  <div id="gateBox" class="card">
+    <div class="secTitle">Admin Password තහවුරු කිරීම</div>
+    <div id="gateMsg" style="color:#475569;margin-bottom:4px;">ගිණුම පරීක්ෂා කරමින්...</div>
+    <input id="adminPwIn" type="password" placeholder="Admin Password ඇතුළත් කරන්න">
+    <button type="button" id="unlockAdminBtn" class="dark">Admin පුවරුව විවෘත කරන්න</button>
+    <button type="button" onclick="location.href='dashboard.html'">Dashboard වෙත ආපසු</button>
+  </div>
+  <div id="panelBody" class="hide">
+    <div class="card">
+      <div id="statusMsg" style="color:#0369a1;font-weight:bold;">Ready</div>
+      <button type="button" class="dark" onclick="location.href='dashboard.html'">Back to Dashboard</button>
+    </div>
+    <div class="card">
+      <div class="secTitle">සිසුන්ගේ විස්තර (Student Management)</div>
+      <select id="stuSel"></select>
+      <div id="stuInfo" class="grid2"></div>
+      <div class="row">
+        <input id="editScoreIn" type="number" placeholder="ලකුණු" style="margin-top:0;">
+        <button type="button" id="updScoreBtn" class="sm grn">Update</button>
+        <button type="button" id="lockStuBtn" class="sm red">Lock / Unlock</button>
+      </div>
+      <button type="button" id="resetAllBtn" class="red" style="margin-top:8px;">Reset All Scores &amp; Quizzes to 0</button>
+    </div>
+    <div class="card">
+      <div class="secTitle">නිවේදන පළ කිරීම</div>
+      <textarea id="noticeIn" rows="2" placeholder="නව නිවේදනය මෙතැනින් ඇතුළත් කරන්න..."></textarea>
+      <button type="button" id="noticeBtn">යවන්න (Publish)</button>
+    </div>
+    <div class="card">
+      <div class="secTitle">පොදු chat පාලනය (Public Chat Control)</div>
+      <div class="row">
+        <select id="chatFilterSel" style="margin-top:0;flex:1;"></select>
+        <button type="button" id="chatLockBtn" class="sm dark">Chat Lock / Unlock</button>
+      </div>
+      <div id="chatModList" style="max-height:140px;overflow-y:auto;margin-top:6px;"></div>
+      <button type="button" id="clearChatBtn" class="red">Delete All Messages</button>
+    </div>
+    <div class="card">
+      <div class="secTitle">Weekly Paper 01 Control</div>
+      <div id="p1State" style="font-size:12px;color:#0369a1;margin-bottom:4px;">තත්ත්වය: -</div>
+      <button type="button" id="openBtn" class="grn">Open Paper 01 (paper1: true)</button>
+      <button type="button" id="lockBtn" class="red">Lock Paper 01 (paper1: false)</button>
+      <button type="button" id="clearP1Btn" class="red">Clear Paper 01 Questions</button>
+      <button type="button" id="batchGeoBtn" class="dark">Batch Upload 25 Geometry Questions</button>
+    </div>
+    <div class="card">
+      <div class="secTitle">තනි ප්‍රශ්නයක් එක් කරන්න (paper1)</div>
+      <input id="qOrder" type="number" placeholder="Order (1-25)" value="1">
+      <input id="qSi" type="text" placeholder="Sinhala question (si)">
+      <input id="qTa" type="text" placeholder="Tamil question (ta)">
+      <input id="qEn" type="text" placeholder="English question (en)">
+      <input id="qOpts" type="text" placeholder="Options comma separated (A,B,C,D)">
+      <input id="qCor" type="number" placeholder="Correct index (0-3)" value="0">
+      <input id="qExp" type="text" placeholder="Explanation (exp)">
+      <button type="button" id="addQBtn" class="grn">Add Single Question</button>
+    </div>
+  </div>
+</div>
+<script>
+var auth = null;
+var db = null;
+var me = null;
+var stuDocs = new Array();
+var chatDocs = new Array();
+var fbConfig = {
+  apiKey: "AIzaSyA5lAa5ENufPeqKsZ2fGwFvKDcWBR2Itwg",
+  authDomain: "al-accounting-ba07f." + "firebaseapp.com",
+  projectId: "al-accounting-ba07f",
+  messagingSenderId: "362474589768",
+  appId: "1:362474589768:web:1270d78fc12bf46725927d"
+};
+function loadScript(src) {
+  return new Promise(function(res, rej) {
+    var s = document.createElement("script");
+    s.src = src;
+    s.onload = res;
+    s.onerror = rej;
+    document.head.appendChild(s);
+  });
+}
+function bootFirebase() {
+  var base = "https://" + "www.gstatic." + "com/firebasejs/10.7.1/";
+  return loadScript(base + "firebase-app-compat.js")
+    .then(function() { return loadScript(base + "firebase-auth-compat.js"); })
+    .then(function() { return loadScript(base + "firebase-firestore-compat.js"); })
+    .then(function() {
+      if (!firebase.apps.length) { firebase.initializeApp(fbConfig); }
+      auth = firebase.auth();
+      db = firebase.firestore();
+    });
+}
+function isAdminUser(u) {
+  if (!u) { return false; }
+  var em = u.email || "";
+  var pref = (u.uid || "").substring(0, 4).toUpperCase();
+  return em === "admin@maths.lk" || pref === "NXXT";
+}
+function setMsg(t) {
+  document.getElementById("statusMsg").textContent = t;
+}
+function deleteDocs(snap) {
+  var batch = db.batch();
+  snap.forEach(function(doc) { batch.delete(doc.ref); });
+  return batch.commit();
+}
+function renderSelectedStudent() {
+  var uid = document.getElementById("stuSel").value;
+  var box = document.getElementById("stuInfo");
+  box.innerHTML = "";
+  for (var i = 0; i < stuDocs.length; i++) {
+    if (stuDocs[i].id === uid) {
+      var d = stuDocs[i].data;
+      document.getElementById("editScoreIn").value = d.score || 0;
+      box.innerHTML =
+        "<div>ගම: " + (d.town || "-") + "</div>" +
+        "<div>උපන් දිනය: " + (d.dob || "-") + "</div>" +
+        "<div>දිස්ත්‍රික්කය: " + (d.district || "-") + "</div>" +
+        "<div>දුරකථන: " + (d.phone || "-") + "</div>" +
+        "<div>පාසල: " + (d.school || "-") + "</div>" +
+        "<div>කළ පේපර්: " + (d.quizzesCompleted || 0) + "</div>" +
+        "<div>තත්ත්වය: " + (d.online ? "online" : "offline") + "</div>" +
+        "<div>Lock: " + (d.locked ? "LOCKED" : "OPEN") + "</div>";
+      break;
+    }
+  }
+}
+function renderChatMod() {
+  var filt = document.getElementById("chatFilterSel").value;
+  var box = document.getElementById("chatModList");
+  box.innerHTML = "";
+  for (var i = 0; i < chatDocs.length; i++) {
+    (function(item) {
+      var sender = item.data.sender || "Student";
+      if (filt && sender !== filt) { return; }
+      var row = document.createElement("div");
+      row.className = "chatItem";
+      var tx = document.createElement("span");
+      tx.textContent = "[" + sender + "] " + (item.data.text || "(photo)");
+      var del = document.createElement("button");
+      del.type = "button";
+      del.className = "sm red";
+      del.textContent = "Delete";
+      del.addEventListener("click", function() {
+        db.collection("maths_chat").doc(item.id).delete()
+          .then(function() { setMsg("පණිවිඩය මකා දැමුවා."); });
+      });
+      row.appendChild(tx);
+      row.appendChild(del);
+      box.appendChild(row);
+    })(chatDocs[i]);
+  }
+}
+function startAdminListeners() {
+  db.collection("students").orderBy("score", "desc").onSnapshot(function(snap) {
+    var sel = document.getElementById("stuSel");
+    var prev = sel.value;
+    stuDocs = new Array();
+    sel.innerHTML = "";
+    snap.forEach(function(doc) {
+      var d = doc.data();
+      stuDocs.push({ id: doc.id, data: d });
+      var opt = document.createElement("option");
+      opt.value = doc.id;
+      opt.textContent = (d.name || "Student") + " (" + (d.score || 0) + ")";
+      sel.appendChild(opt);
+    });
+    if (prev) { sel.value = prev; }
+    renderSelectedStudent();
+  });
+  db.collection("maths_chat").orderBy("ts", "desc").limit(40).onSnapshot(function(snap) {
+    var fsel = document.getElementById("chatFilterSel");
+    var prev = fsel.value;
+    var names = new Array();
+    chatDocs = new Array();
+    fsel.innerHTML = "<option value=''>සියලු නම්</option>";
+    snap.forEach(function(doc) {
+      var d = doc.data();
+      chatDocs.push({ id: doc.id, data: d });
+      var nm = d.sender || "Student";
+      if (names.indexOf(nm) === -1) {
+        names.push(nm);
+        var o = document.createElement("option");
+        o.value = nm;
+        o.textContent = nm;
+        fsel.appendChild(o);
+      }
+    });
+    if (prev) { fsel.value = prev; }
+    renderChatMod();
+  });
+  db.collection("settings").doc("paper_locks").onSnapshot(function(doc) {
+    var open = doc.exists && doc.data().paper1 === true;
+    document.getElementById("p1State").textContent = open ? "තත්ත්වය: OPEN (විවෘතයි)" : "තත්ත්වය: LOCKED (අගුළු දමා ඇත)";
+  });
+}
+document.getElementById("unlockAdminBtn").addEventListener("click", function() {
+  var pw = document.getElementById("adminPwIn").value;
+  var gm = document.getElementById("gateMsg");
+  if (!me || !pw) { gm.textContent = "Password එක ඇතුළත් කරන්න."; return; }
+  var cred = firebase.auth.EmailAuthProvider.credential(me.email, pw);
+  me.reauthenticateWithCredential(cred).then(function() {
+    document.getElementById("gateBox").className = "hide";
+    document.getElementById("panelBody").className = "";
+    startAdminListeners();
+  }).catch(function() { gm.textContent = "Password එක වැරදියි."; });
+});
+document.getElementById("stuSel").addEventListener("change", renderSelectedStudent);
+document.getElementById("chatFilterSel").addEventListener("change", renderChatMod);
+document.getElementById("updScoreBtn").addEventListener("click", function() {
+  var uid = document.getElementById("stuSel").value;
+  var sc = Number(document.getElementById("editScoreIn").value || 0);
+  if (!uid) { return; }
+  db.collection("students").doc(uid).update({ score: sc })
+    .then(function() { setMsg("ලකුණු යාවත්කාලීන කළා."); });
+});
+document.getElementById("lockStuBtn").addEventListener("click", function() {
+  var uid = document.getElementById("stuSel").value;
+  if (!uid) { return; }
+  var next = true;
+  for (var i = 0; i < stuDocs.length; i++) {
+    if (stuDocs[i].id === uid) { next = !(stuDocs[i].data.locked === true); }
+  }
+  db.collection("students").doc(uid).update({ locked: next })
+    .then(function() { setMsg(next ? "ශිෂ්‍යයා Lock කළා." : "ශිෂ්‍යයා Unlock කළා."); });
+});
+document.getElementById("chatLockBtn").addEventListener("click", function() {
+  var ref = db.collection("settings").doc("chat_lock");
+  ref.get().then(function(doc) {
+    var next = !(doc.exists && doc.data().locked === true);
+    return ref.set({ locked: next }, { merge: true }).then(function() {
+      setMsg(next ? "Public Chat Lock කළා." : "Public Chat Unlock කළා.");
+    });
+  });
+});
+document.getElementById("openBtn").addEventListener("click", function() {
+  db.collection("settings").doc("paper_locks").set({ paper1: true }, { merge: true })
+    .then(function() { setMsg("Paper 01 OPEN කළා."); });
+});
+document.getElementById("lockBtn").addEventListener("click", function() {
+  db.collection("settings").doc("paper_locks").set({ paper1: false }, { merge: true })
+    .then(function() { setMsg("Paper 01 LOCK කළා."); });
+});
+document.getElementById("clearP1Btn").addEventListener("click", function() {
+  db.collection("custom_questions").where("paper", "==", "paper1").get()
+    .then(deleteDocs).then(function() { setMsg("Paper 01 ප්‍රශ්න හිස් කළා."); });
+});
+document.getElementById("batchGeoBtn").addEventListener("click", function() {
+  var batch = db.batch();
+  for (var i = 1; i <= 25; i++) {
+    var a = 30 + i * 2;
+    var b = 180 - a;
+    batch.set(db.collection("custom_questions").doc(), {
+      paper: "paper1", order: i,
+      si: "සරල රේඛාවක " + a + "° කෝණයට පරිපූරක කෝණය කීයද?",
+      ta: "நேர்கோட்டில் " + a + "° கோணத்தின் மிகைநிரப்புக் கோணம்?",
+      en: "Find the supplementary angle of " + a + "° on a straight line.",
+      options: new Array(String(b), String(b - 10), String(b + 10), String(90 - (i * 2))),
+      correct: 0, exp: "180° - " + a + "° = " + b + "°"
+    });
+  }
+  batch.commit().then(function() { setMsg("ජ්‍යාමිතිය ප්‍රශ්න 25 Upload කළා."); });
+});
+document.getElementById("noticeBtn").addEventListener("click", function() {
+  var txt = document.getElementById("noticeIn").value.trim();
+  db.collection("announcements").doc("latest").set({ text: txt, ts: Date.now() })
+    .then(function() { setMsg("නිවේදනය යාවත්කාලීන කළා."); });
+});
+document.getElementById("clearChatBtn").addEventListener("click", function() {
+  db.collection("maths_chat").get().then(deleteDocs)
+    .then(function() { setMsg("Public chat හිස් කළා."); });
+});
+document.getElementById("addQBtn").addEventListener("click", function() {
+  var raw = document.getElementById("qOpts").value.split(",");
+  var clean = new Array();
+  for (var i = 0; i < raw.length; i++) { clean.push(raw[i].trim()); }
+  db.collection("custom_questions").add({
+    paper: "paper1", order: Number(document.getElementById("qOrder").value || 1),
+    si: document.getElementById("qSi").value.trim(),
+    ta: document.getElementById("qTa").value.trim(),
+    en: document.getElementById("qEn").value.trim(),
+    options: clean, correct: Number(document.getElementById("qCor").value || 0),
+    exp: document.getElementById("qExp").value.trim()
+  }).then(function() { setMsg("තනි ප්‍රශ්නය එක් කළා."); });
+});
+document.getElementById("resetAllBtn").addEventListener("click", function() {
+  db.collection("students").get().then(function(snap) {
+    var batch = db.batch();
+    snap.forEach(function(doc) { batch.update(doc.ref, { score: 0, quizzesCompleted: 0 }); });
+    return batch.commit();
+  }).then(function() { setMsg("සියලුම සිසුන්ගේ ලකුණු 0 කළා."); });
+});
+bootFirebase().then(function() {
+  auth.onAuthStateChanged(function(u) {
+    if (!u || !isAdminUser(u)) { location.href = "dashboard.html"; return; }
+    me = u;
+    document.getElementById("gateMsg").textContent = "Admin ගිණුම: " + (u.email || u.uid);
+  });
+});
+</script>
+</body>
+</html>
